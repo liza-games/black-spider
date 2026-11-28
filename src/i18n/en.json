@@ -1571,6 +1571,7 @@
 "'Я выиграл! Давай реванш!'": "'I won! Rematch!'",
 "'Ой! Пропустил!'": "'Oops! Missed it!'",
 "'Эх!'": "'Oh no!'",
-"'Ну ничего, отыграюсь!'": "\"That's fine, I'll get you back!\""
+"'Ну ничего, отыграюсь!'": "\"That's fine, I'll get you back!\"",
+"`<div class=\"mid14\"></div><div class=\"score14\" id=\"r-sc\" aria-label=\"Очки Фиолетового\">${'<i></i>'.repeat(5)}</div>\n    <div class=\"pad14 me\" id=\"r-p1\"></div><div class=\"pad14 him\" id=\"r-p2\"></div><div class=\"ball14\" id=\"r-ball\">${ball9('#e8483c')}</div>`": "`<div class=\"mid14\"></div><div class=\"score14\" id=\"r-sc\" aria-label=\"Purple's points\">${'<i></i>'.repeat(5)}</div>\n    <div class=\"pad14 me\" id=\"r-p1\"></div><div class=\"pad14 him\" id=\"r-p2\"></div><div class=\"ball14\" id=\"r-ball\">${ball9('#e8483c')}</div>`"
 }
 }

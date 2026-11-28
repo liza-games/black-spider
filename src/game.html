@@ -519,10 +519,13 @@ footer button:focus-visible,#replay:focus-visible{outline:2px solid var(--accent
 .sleigh24.go{transition:left 3s linear,top 3s ease-out;left:110%;top:58%}
 .room.advpong{background:linear-gradient(#d9eef9,#bfe1f3);overflow:hidden}
 .advpong .mid14{position:absolute;left:4%;right:4%;top:50%;border-top:3px dashed #ffffffcc}
-.score14{position:absolute;left:4%;top:50%;translate:0 -50%;display:flex;gap:6px;align-items:center;padding:4px 10px;border-radius:12px;background:#fff;box-shadow:0 2px 6px #0002;font:900 20px var(--display);z-index:3}
-.score14 b:first-child{color:#222}.score14 b:last-child{color:#8a3fe0}.score14 i{font-style:normal;color:#999}
+.score14{position:absolute;right:4%;top:3%;display:flex;gap:4px;padding:5px 7px;border-radius:10px;background:#ffffffcc;z-index:3}
+.score14 i{width:11px;height:11px;border-radius:50%;border:2px solid #8a3fe0;box-sizing:border-box}
+.score14 i.on{background:#8a3fe0}
 .pad14{position:absolute;left:0;top:0;height:14px;border-radius:8px;z-index:3;will-change:transform}
 .pad14.me{background:linear-gradient(#e8483c,#b8281e);box-shadow:0 3px 0 #7a1a12}
+.pad14.me::before,.pad14.me::after{content:"";position:absolute;top:100%;width:4px;height:26px;border-radius:2px;background:#141412}
+.pad14.me::before{left:34%;rotate:18deg;transform-origin:50% 0}.pad14.me::after{right:34%;rotate:-18deg;transform-origin:50% 0}
 .pad14.him{background:linear-gradient(#a56ae8,#7a3cc9);box-shadow:0 3px 0 #4f2386}
 .ball14{position:absolute;left:0;top:0;z-index:4;will-change:transform;pointer-events:none}
 .ball14 svg{display:block;width:100%}
@@ -5861,7 +5864,7 @@ SCENES.adv13=function(alive){
    Двигай свою дощечку пальцем. До 5 очков; если первым наберёт Фиолетовый — реванш ---- */
 SCENES.adv14=function(alive){
   room.className='room advpong';
-  room.innerHTML=`<div class="mid14"></div><div class="score14" id="r-sc"><b id="r-s1">0</b><i>:</i><b id="r-s2">0</b></div>
+  room.innerHTML=`<div class="mid14"></div><div class="score14" id="r-sc" aria-label="Очки Фиолетового">${'<i></i>'.repeat(5)}</div>
     <div class="pad14 me" id="r-p1"></div><div class="pad14 him" id="r-p2"></div><div class="ball14" id="r-ball">${ball9('#e8483c')}</div>`;
   const s=rr(), W=s.width, H=s.height, PW=W*.28, PH=14, BR=Math.max(13,W*.045);
   const p1=$('r-p1'), p2el=$('r-p2'), ballEl=$('r-ball'); p1.style.width=p2el.style.width=PW+'px'; ballEl.style.width=BR*2+'px';
@@ -5876,8 +5879,12 @@ SCENES.adv14=function(alive){
   let x1=W/2, x2=W/2, bx=W/2, by=H/2, vx=0, vy=0, sp=H*.5, me=0, him=0, live=false, last=performance.now(), aiErr=0;
   const draw=()=>{ p1.style.transform=`translate(${x1-PW/2}px,${Y1}px)`; p2el.style.transform=`translate(${x2-PW/2}px,${Y2-PH}px)`;
     ballEl.style.transform=`translate(${bx-BR}px,${by-BR}px)`; put(S2,{x:x1,y:Y1+PH+S2.wrap.offsetHeight*.32}); put(P,{x:x2,y:Y2-PH-P.wrap.offsetHeight*.32}) };
-  const score=()=>{ $('r-s1').textContent=me; $('r-s2').textContent=him };
-  function serve(toMe){ live=false; bx=W/2; by=H/2; vx=vy=0; sp=H*.5; draw();
+  // очки Фиолетового — пять кружочков в углу (свои очки видно на полоске сверху)
+  const score=()=>{ $('r-sc').querySelectorAll('i').forEach((d,k)=>d.classList.toggle('on',k<him)) };
+  window._pong={setMe:n=>{ me=n; p2=n; render2() }};
+  // ИИ: обычно дотягивается, а примерно каждый четвёртый раз промахивается
+  const newErr=()=>{ aiErr=Math.random()<.25?(Math.random()<.5?-1:1)*PW*(.62+Math.random()*.25):(Math.random()-.5)*PW*.5 };
+  function serve(toMe){ live=false; newErr(); bx=W/2; by=H/2; vx=vy=0; sp=H*.5; draw();
     setTimeout(()=>{ if(!alive()) return; const a=(Math.random()-.5)*.9; vx=Math.sin(a)*sp; vy=Math.cos(a)*sp*(toMe?1:-1); live=true; sfx.pop() },1100) }
   handlers2={ down(e,p){ x1=Math.max(PW/2,Math.min(W-PW/2,p.x)) }, move(e,p){ x1=Math.max(PW/2,Math.min(W-PW/2,p.x)) } };
   setHint('Води пальцем влево-вправо — отбивай шарик своей дощечкой!');
@@ -5895,12 +5902,12 @@ SCENES.adv14=function(alive){
       // отбили?
       const hit=(px,py,dir)=>{ const off=(bx-px)/(PW/2); if(Math.abs(off)>1.15) return false;
         sp=Math.min(H*1.1,sp*1.06); const a=off*1.0; vx=Math.sin(a)*sp; vy=Math.cos(a)*sp*dir; return true };
-      if(vy>0&&by+BR>=Y1&&by+BR<=Y1+PH+20){ if(hit(x1,Y1,-1)){ by=Y1-BR; sfx.boing?.(); tone(660,.06,'square',0,.03); aiErr=(Math.random()-.5)*PW*(.6+Math.random()*.9) } }
+      if(vy>0&&by+BR>=Y1&&by+BR<=Y1+PH+20){ if(hit(x1,Y1,-1)){ by=Y1-BR; tone(660,.06,'square',0,.03); newErr() } }
       if(vy<0&&by-BR<=Y2&&by-BR>=Y2-PH-20){ if(hit(x2,Y2,1)){ by=Y2+BR; tone(520,.06,'square',0,.03) } }
       if(by>H+BR){ live=false; him++; score(); chip(P,pick(['Ха-ха! Моё очко!','Хи-хи! Не поймал!','Ха-ха-ха!']),1300,'#8a3fe0'); restart(S2.btn,'shake');
         if(him>=5){ setTimeout(()=>{ if(!alive()) return; chip(P,'Я выиграл! Давай реванш!',1800,'#8a3fe0'); me=0; him=0; p2=0; render2(); score(); serve(true) },1400) } else serve(true) }
       if(by<-BR){ live=false; me++; score(); burst(s.left+bx,s.top+12,20,5,['#fff','#ffe27a','#e8483c']); tone(880,.1,'sine',0,.05); tone(1175,.12,'sine',.1,.05);
-        chip(P,pick(['Ой! Пропустил!','Эх!','Ну ничего, отыграюсь!']),1300,'#8a3fe0'); restart(P.btn,'shake'); add2(1,me<5); if(me<5) serve(false) }
+        chip(P,pick(['Ой! Пропустил!','Эх!','Ну ничего, отыграюсь!']),1300,'#8a3fe0'); restart(P.btn,'shake'); if(me>=5){ live=false; add2(1) } else { add2(1,false); serve(false) } }
     }
     draw(); requestAnimationFrame(tick);
   })();
