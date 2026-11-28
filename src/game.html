@@ -433,14 +433,25 @@ footer button:focus-visible,#replay:focus-visible{outline:2px solid var(--accent
 .view15 span{position:absolute;translate:-50% -50%;line-height:1}
 .win15 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity .8s}
 .win15::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:8px;translate:-50% 0;background:#fff;pointer-events:none}
-.letter16{position:absolute;z-index:2;left:50%;top:6%;width:min(70%,300px);translate:-50% 0;padding:16px 18px;border-radius:10px;background:#fffdf5;box-shadow:0 8px 20px #0002;font:700 18px var(--body);color:#3a3a3a;display:flex;flex-direction:column;gap:8px;transition:scale .6s,rotate .6s,opacity .6s}
+.letter16{position:absolute;z-index:2;left:4%;top:3%;width:min(76%,330px);padding:12px 14px;border-radius:10px;background:#fffdf5;box-shadow:0 8px 20px #0002;font:700 15px var(--body);color:#3a3a3a;display:flex;flex-direction:column;gap:6px;transition:scale .6s,rotate .6s,opacity .6s}
+.ln16{margin:0;min-height:1.3em;border-bottom:2px dotted #e3d9bf;color:#3a3a3a;font:700 14px var(--body)}
+.ln16.on{border-bottom-color:transparent}
+.ln16.big{font:400 16px var(--display);color:#c0392b}
+.ln16.sign{align-self:flex-end;min-width:50%;text-align:right}
+.ln16.stamp{animation:stamp .35s ease-out}
+.want16{font:700 14px var(--body);color:#888}
+.letter16 .slots16 i{width:24%;font-size:clamp(22px,6vw,32px)}
+.pick16{position:absolute;z-index:3;left:4%;right:4%;bottom:4%;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pick16.txt button{flex:1 1 100%;max-width:330px;padding:9px 12px;border:0;border-radius:14px;background:#fff;box-shadow:0 3px 8px #0002;font:800 15px var(--body);color:#333;cursor:pointer}
+.pick16.emo button{width:28%;aspect-ratio:1.4;border:0;border-radius:16px;background:#fff;box-shadow:0 4px 10px #0002;font-size:clamp(28px,8vw,40px);cursor:pointer}
+.pick16.emo button:disabled{opacity:.3}
 .letter16 b{font-family:var(--display,inherit);color:#c0392b;font-size:20px}
 .letter16 em{align-self:flex-end;font-style:normal}
 .slots16{display:flex;gap:10px;justify-content:center}
 .slots16 i{width:28%;aspect-ratio:1;border:3px dashed #d9cfae;border-radius:12px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:clamp(30px,9vw,46px)}
 .slots16 i.stamp{animation:stamp .35s ease-out}
 .letter16.fold{scale:.4;rotate:-8deg;opacity:.3}
-.letter16.env{scale:1;rotate:0deg;opacity:1;background:none;box-shadow:none;cursor:pointer;align-items:center;top:16%;animation:bellnext .9s ease-in-out infinite}
+.letter16.env{left:50%;translate:-50% 0;width:auto;scale:1;rotate:0deg;opacity:1;background:none;box-shadow:none;cursor:pointer;align-items:center;top:16%;animation:bellnext .9s ease-in-out infinite}
 .env16{font-size:clamp(90px,28vw,140px);line-height:1}
 .letter16.fly{transition:translate 1.2s ease-in,opacity 1.2s;translate:40% -160%;opacity:0;animation:none}
 .wishes16{position:absolute;z-index:2;left:4%;right:4%;bottom:5%;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;transition:opacity .4s}
@@ -5016,7 +5027,7 @@ const ADV=[null,
   {t:'С горки на санках',  o:'🛷', goal:10, unit:'',         done:'Ух, как здорово прокатились!'},
   {t:'Снежный пинг-понг', o:'🔴', goal:5,  unit:'очков',   done:'Победа! Пять очков!'},
   {t:'Морозные узоры',     o:'🌬️', goal:3,  unit:'окошка',   done:'Какие чудеса за окном!'},
-  {t:'Письмо Деду Морозу', o:'✉️', goal:4,  unit:'',         done:'Письмо улетело!'},
+  {t:'Письмо Деду Морозу', o:'✉️', goal:8,  unit:'',         done:'Письмо улетело!'},
   {t:'Мандаринка',         o:'🍊', goal:14, unit:'',         done:'Вкусно пахнет Новым годом!'},
   {t:'Упакуй подарки',     o:'🎁', goal:6,  unit:'',         done:'Подарки готовы!'},
   {t:'Снежная крепость',   o:'🏰', goal:8,  unit:'кирпичей', done:'Неприступная крепость!'},
@@ -5949,23 +5960,49 @@ SCENES.adv15=function(alive){
 
 /* ---- День 16. Письмо Деду Морозу: выбери три желания, запечатай и отправь ---- */
 SCENES.adv16=function(alive){
+  // письмо пишется по шагам: приветствие → спросить, как дела → три подарка → пожелание → подпись → отправить
   room.className='room advkitchen';
-  const W={'🧸':'мишку','🚂':'паровозик','🎨':'краски','🛷':'санки','📚':'книжку','⚽':'мячик'};
-  room.innerHTML=`<div class="letter16" id="r-letter"><b>Дедушка Мороз!</b><span>Я хочу:</span><div class="slots16"><i></i><i></i><i></i></div><em>Паук 🕷️</em></div>
-    <div class="wishes16">${Object.keys(W).map(k=>`<button aria-label="Подарок">${k}</button>`).join('')}</div>`;
-  advSpider(.88,.5,true);
-  setHint('Выбери три подарка для письма');
-  talk2(S2,'Напишем письмо Деду Морозу! Что попросим?',2400);
-  let n=0; const slots=room.querySelectorAll('.slots16 i'), letter=$('r-letter');
-  room.querySelector('.wishes16').addEventListener('click',async e=>{
-    const b=e.target.closest('button'); if(!b||b.disabled||n>=3) return; b.disabled=true;
-    const em=b.textContent, sl=slots[n++]; sl.textContent=em; restart(sl,'stamp'); sfx.page(); talk2(S2,'Хочу '+W[em]+'!',1200); add2(1,false);
-    if(n===3){ room.querySelector('.wishes16').classList.add('gone'); await wait(1300); if(!alive()) return;
-      letter.classList.add('fold'); sfx.page(); await wait(700); if(!alive()) return;
-      letter.innerHTML='<span class="env16">✉️</span>'; letter.classList.add('env'); setHint('Нажми на конверт — отправим письмо!'); talk2(S2,'Готово! Отправляем!',1400);
-      letter.addEventListener('click',async ()=>{ if(letter.classList.contains('fly')) return; letter.classList.add('fly'); sfx.whoosh();
-        await wait(1200); if(!alive()) return; talk2(S2,'Полетело к Деду Морозу!',1600); add2(1) },{once:true}) }
-  });
+  const W={'🧸':'Мишка!','🚂':'Паровозик!','🎨':'Краски!','🛷':'Санки!','📚':'Книжка!','⚽':'Мячик!'};
+  room.innerHTML=`<div class="letter16" id="r-letter"><p class="ln16 big" id="r-l0"></p><p class="ln16" id="r-l1"></p>
+      <span class="want16">Я хочу:</span><div class="slots16"><i></i><i></i><i></i></div><p class="ln16" id="r-l3"></p><p class="ln16 sign" id="r-l4"></p></div>
+    <div class="pick16" id="r-pick"></div>`;
+  advSpider(.9,.2,true);
+  const say2v=t=>{ speak(t,S2.pitch,S2.rate,S2.who,S2.voice); restart(S2.btn,'jump') };
+  const pick=$('r-pick'), letter=$('r-letter'), slots=room.querySelectorAll('.slots16 i');
+  // печатаем строку по буквам
+  async function type(el,t){ el.classList.add('on'); for(let k=1;k<=t.length;k++){ if(!alive()) return; el.textContent=t.slice(0,k); if(k%2) tone(1800+Math.random()*400,.02,'square',0,.008); await wait(32) } }
+  // на низких экранах письмо чуть уменьшается, чтобы кнопки выбора его не закрывали
+  function fit(){ letter.style.scale=''; const lb=letter.getBoundingClientRect(), pt=pick.getBoundingClientRect(); if(!pick.children.length) return;
+    const k=Math.min(1,(pt.top-8-lb.top)/lb.height); if(k<1){ letter.style.transformOrigin='0 0'; letter.style.scale=Math.max(.62,k) } }
+  function choose(opts){ return new Promise(res=>{ pick.className='pick16 txt'; pick.innerHTML=opts.map(o=>`<button>${o}</button>`).join(''); restart(pick,'pop'); fit();
+    pick.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; pick.onclick=null; pick.innerHTML=''; sfx.page(); res(b.textContent) } }) }
+  (async()=>{
+    say2v('Напишем письмо Деду Морозу! Как начнём?'); setHint('Выбери, как начать письмо');
+    let t=await choose(['Здравствуй, Дедушка Мороз!','Привет, Дедушка Мороз!','Дорогой Дедушка Мороз!']); if(!alive()) return;
+    speak(t,S2.pitch,S2.rate,S2.who,S2.voice); await type($('r-l0'),t); add2(1,false); await wait(500); if(!alive()) return;
+    say2v('Спросим, как у него дела!'); setHint('Выбери вопрос Деду Морозу');
+    t=await choose(['Как у тебя дела?','Как поживают твои олени?','Тебе не холодно на севере?']); if(!alive()) return;
+    speak(t,S2.pitch,S2.rate,S2.who,S2.voice); await type($('r-l1'),t); add2(1,false); await wait(500); if(!alive()) return;
+    // подарки
+    say2v('Что попросим в подарок? Выбери три!'); setHint('Выбери три подарка');
+    letter.classList.add('gifts');
+    await new Promise(res=>{ let n=0; pick.className='pick16 emo'; pick.innerHTML=Object.keys(W).map(k=>`<button>${k}</button>`).join(''); restart(pick,'pop'); fit();
+      pick.onclick=e=>{ const b=e.target.closest('button'); if(!b||b.disabled||n>=3) return; b.disabled=true;
+        const em=b.textContent, sl=slots[n++]; sl.textContent=em; restart(sl,'stamp'); sfx.page(); speak(W[em],S2.pitch,S2.rate,S2.who,S2.voice); add2(1,false);
+        if(n===3){ pick.onclick=null; setTimeout(()=>{ pick.innerHTML=''; res() },600) } } });
+    if(!alive()) return; await wait(400);
+    say2v('А теперь пожелаем что-нибудь Деду Морозу!'); setHint('Выбери пожелание');
+    t=await choose(['Желаю тебе тёплых варежек!','Счастливого Нового года!','Пусть олени не устают!']); if(!alive()) return;
+    speak(t,S2.pitch,S2.rate,S2.who,S2.voice); await type($('r-l3'),t); add2(1,false); await wait(500); if(!alive()) return;
+    say2v('Осталось подписаться!'); setHint('Нажми «Подписать»');
+    await choose(['Подписать 🐾']); if(!alive()) return;
+    await type($('r-l4'),'Твой Чёрный паук 🐾'); restart($('r-l4'),'stamp'); noise(.08,900,400,.08); add2(1,false); await wait(900); if(!alive()) return;
+    // складываем и отправляем
+    letter.style.scale=''; letter.classList.add('fold'); sfx.page(); await wait(700); if(!alive()) return;
+    letter.innerHTML='<span class="env16">✉️</span>'; letter.classList.remove('fold','gifts'); letter.classList.add('env'); setHint('Нажми на конверт — отправим письмо!'); talk2(S2,'Готово! Отправляем!',1400);
+    letter.addEventListener('click',async ()=>{ if(letter.classList.contains('fly')) return; letter.classList.add('fly'); sfx.whoosh();
+      await wait(1200); if(!alive()) return; talk2(S2,'Полетело к Деду Морозу!',1600); add2(1) },{once:true});
+  })();
 };
 
 /* ---- День 17. Мандарин: почисти кожуру и съешь дольки, считая их ---- */
