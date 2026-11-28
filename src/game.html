@@ -5878,11 +5878,14 @@ SCENES.adv14=function(alive){
     ballEl.style.transform=`translate(${bx-BR}px,${by-BR}px)`; put(S2,{x:x1,y:Y1-S2.wrap.offsetHeight*.32}); put(P,{x:x2,y:Y2-PH-P.wrap.offsetHeight*.32}) };
   // счёт как в настоящем Pong — крупные цифры в центре поля: сверху Фиолетовый, снизу ты
   const score=()=>{ $('r-s1').textContent=me; $('r-s2').textContent=him };
-  window._pong={setMe:n=>{ me=n; p2=n; render2() }};
+  window._pong={setMe:n=>{ me=n; p2=n; render2() }, serve:(t,x)=>{ if(x!=null) x2=x; serve(t) }, st:()=>({vy,by,him})};
   // ИИ: обычно дотягивается, а примерно каждый четвёртый раз промахивается
   const newErr=()=>{ aiErr=Math.random()<.25?(Math.random()<.5?-1:1)*PW*(.62+Math.random()*.25):(Math.random()-.5)*PW*.5 };
-  function serve(toMe){ live=false; newErr(); bx=W/2; by=H/2; vx=vy=0; sp=H*.5; draw();
-    setTimeout(()=>{ if(!alive()) return; const a=(Math.random()-.5)*.9; vx=Math.sin(a)*sp; vy=Math.cos(a)*sp*(toMe?1:-1); live=true; sfx.pop() },1100) }
+  // подача: Фиолетовому — без ошибки и примерно туда, где он стоит, чтобы он не пропускал первый же мяч
+  function serve(toMe){ live=false; aiErr=toMe?0:(Math.random()-.5)*PW*.3; bx=W/2; by=H/2; vx=vy=0; sp=H*.5; draw();
+    setTimeout(()=>{ if(!alive()) return; let a=(Math.random()-.5)*.9;
+      if(!toMe){ const dy=H/2-Y2, want=x2+(Math.random()-.5)*PW*.4; a=Math.max(-.45,Math.min(.45,Math.atan2(want-W/2,dy))) }
+      vx=Math.sin(a)*sp; vy=Math.cos(a)*sp*(toMe?1:-1); live=true; sfx.pop() },1100) }
   handlers2={ down(e,p){ x1=Math.max(PW/2,Math.min(W-PW/2,p.x)) }, move(e,p){ x1=Math.max(PW/2,Math.min(W-PW/2,p.x)) } };
   setHint('Води пальцем влево-вправо — отбивай шарик своей дощечкой!');
   talk2(S2,'Сыграем в снежный пинг-понг! До пяти очков!',2200);
