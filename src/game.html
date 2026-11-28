@@ -5866,8 +5866,8 @@ SCENES.adv14=function(alive){
   const s=rr(), W=s.width, H=s.height, PW=W*.28, PH=14, BR=Math.max(13,W*.045);
   const p1=$('r-p1'), p2el=$('r-p2'), ballEl=$('r-ball'); p1.style.width=p2el.style.width=PW+'px'; ballEl.style.width=BR*2+'px';
   const Y1=H*.84, Y2=H*.14;
-  S2=makeMain('small'); wearAll(S2,['santa']); S2.wrap.classList.add('noanim');
-  const P=makeWalker('purple small',{pitch:1.7,rate:1.15,who:'purple',voice:1,label:'Фиолетовый паук'}); wearAll(P,['santa']); P.wrap.classList.add('noanim');
+  S2=makeMain('small'); wearAll(S2,['santa']); S2.wrap.style.transition='none';
+  const P=makeWalker('purple small',{pitch:1.7,rate:1.15,who:'purple',voice:1,label:'Фиолетовый паук'}); wearAll(P,['santa']); P.wrap.style.transition='none';
   // реплики — маленьким облачком рядом с пауком
   const chips={};
   function chip(t,txt,ms=1400,col='#222'){ chips[t.who||'me']?.remove(); const c=document.createElement('div'); c.className='chip9'; c.style.setProperty('--wc',col); c.innerHTML=bold(txt);
