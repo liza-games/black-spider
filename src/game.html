@@ -638,11 +638,11 @@ footer button:focus-visible,#replay:focus-visible{outline:2px solid var(--accent
 .advmagic{position:absolute;left:3%;top:3%;display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:14px;background:#fff3;color:#fff;font:800 13px var(--body);z-index:4}
 .advmagic button{width:28px;height:28px;border-radius:50%;border:0;background:#fff;color:#22335c;font:900 16px var(--body);cursor:pointer}
 .flake{position:absolute;left:0;top:0;border:0;background:none;padding:6px;color:#fff;text-shadow:0 0 6px #7fb8e8,0 0 2px #5a9fd6;cursor:pointer;z-index:4;line-height:1;will-change:transform}
-.flake.gold1{color:#ffd84a;text-shadow:0 0 10px #ffb300,0 0 3px #e09a00}
 .flake.leaf1{text-shadow:none}
 .flake.bad1{opacity:.5}
-.flake.poof1{animation:pop .4s}
-.room.magic1{box-shadow:inset 0 0 60px #ffd84a88;transition:box-shadow .4s}
+.flake.lay1{pointer-events:none;z-index:1;opacity:.9}
+.drifts1{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:1}
+.drifts1 i{position:absolute;width:22%;height:0;translate:-50% 0;background:linear-gradient(#fff 55%,#eef6fc);border-radius:50% 50% 0 0/100% 100% 0 0;box-shadow:inset 0 3px 0 #dcecf8,0 -2px 4px #9cc4e420;transition:height .35s cubic-bezier(.3,1.5,.5,1),width .35s}
 .sball{position:absolute;left:0;top:0;will-change:transform;border-radius:50%;z-index:4;background:radial-gradient(circle at 35% 30%,#fff,#e3eef7);box-shadow:inset -4px -6px 0 #cfdfec;z-index:3}
 .sball::after{content:"";position:absolute;left:30%;top:20%;width:14%;height:14%;border-radius:50%;background:#d6e6f2}
 .sman{position:absolute;left:70%;bottom:13%;width:34%;height:70%;translate:-50% 0;z-index:2}
@@ -5194,47 +5194,59 @@ SCENES.cal=function(alive){
 
 /* ---- День 1. Первый снег: ловить снежинки — они летят пауку в рот.
    Вместе со снегом падают последние осенние листики — их трогать нельзя (паук плюётся, минус снежинка).
-   Иногда летит золотая волшебная снежинка: поймал — все листики превращаются в снежинки, и на несколько секунд
-   начинается волшебный медленный снегопад без листиков. Чем ближе к концу, тем быстрее снег и больше листиков ---- */
+   Пропущенные снежинки ложатся на землю и наметают сугробы; листики остаются лежать на снегу;
+   а если снежинка упадёт прямо на паука — он чихает. Чем ближе к концу, тем быстрее снег и больше листиков ---- */
 SCENES.adv1=function(alive){
   room.className='room advday';
-  room.innerHTML=`<div class="snowground"></div>`;
+  room.innerHTML=`<div class="snowground"></div><div class="drifts1" id="r-drifts"></div>`;
   S2=makeMain('small'); wearAll(S2,['santa']); const s=rr(); put(S2,{x:s.width*.5,y:s.height*.74});
   setHint('Нажимай на снежинки — паук их поймает! Листики не трогай');
   talk2(S2,'Ура, первый снег! Давай ловить снежинки! Только листики — фу, невкусные!',2800);
+  // сугробы: делим землю на полоски, каждая упавшая снежинка подсыпает снега в свою полоску (и чуть-чуть в соседние)
+  const groundY=x=>{ const W=s.width, u=(x/W-.5)*2; return s.height*(.835+.035*u*u) };
+  const NB=9, heap=Array(NB).fill(0), dr=$('r-drifts');
+  dr.innerHTML=heap.map((_,k)=>`<i style="left:${(k+.5)/NB*100}%;bottom:${((1-groundY((k+.5)/NB*s.width)/s.height)*100-1.2).toFixed(1)}%"></i>`).join(''); const HB=[...dr.children];
+  const bin=x=>Math.max(0,Math.min(NB-1,Math.floor(x/s.width*NB)));
+  function land(o){
+    const k=bin(o.x), f=o.el;
+    if(o.kind==='leaf'){ f.classList.add('lay1'); f.style.transform=`translate(${(o.x-f.offsetWidth/2).toFixed(1)}px,${(groundY(o.x)-heap[k]-f.offsetHeight*.6).toFixed(1)}px) rotate(${rand(-70,70).toFixed(0)}deg) scale(.7)`; return }
+    heap[k]+=9; if(k>0) heap[k-1]+=4; if(k<NB-1) heap[k+1]+=4;
+    HB.forEach((h,j)=>{ h.style.height=Math.min(110,heap[j])+'px'; h.style.width=(22+Math.min(110,heap[j])/5)+'%' }); restart(HB[k],'pop');
+    // паук стоит на сугробе: когда снега под ним много, он забирается повыше
+    { const u=Math.min(110,heap[bin(s.width*.5)]); put(S2,{x:s.width*.5,y:s.height*.74-Math.max(0,u-28)}) }
+    noise(.12,1800,600,.03,0,'highpass',.5); f.remove();
+  }
+  // снежинка упала прямо на паука — он чихает и стряхивает снег
+  let sneezeT=0;
+  function onSpider(o){ o.el.remove(); const now=performance.now(); restart(S2.btn,'shake');
+    if(now-sneezeT>2500){ sneezeT=now; say(S2,pick(['<b>Апчхи!</b>','<b>Ой, прямо на нос!</b>','<b>Апчхи!</b> Холодно!']),1000); tone(600,.08,'sine',0,.04,900); noise(.25,2500,500,.08,.1,'bandpass',.6) } }
   // снежинки двигаем сами (не CSS-анимацией): тогда точно знаем, где снежинка в момент нажатия, и летит она к пауку оттуда
-  let caught=0, n=0, leafSaid=0, goldSaid=0, magic=0; const flakes=[];
+  let caught=0, n=0, leafSaid=0; const flakes=[];
   (function spawn(){
     if(!alive()||p2>=EPX[l2].goal) return;
-    n++; const r=Math.random(), pr=p2/EPX[l2].goal, kind=n<4?'flake':magic>performance.now()?'flake':n===8?'gold':r<.18+pr*.17?'leaf':r<.23+pr*.17?'gold':'flake';
-    const f=document.createElement('button'); f.className='flake'+(kind==='gold'?' gold1':kind==='leaf'?' leaf1':''); f.setAttribute('aria-label',kind==='leaf'?'Листик':'Снежинка');
+    n++; const r=Math.random(), pr=p2/EPX[l2].goal, kind=n<4?'flake':r<.18+pr*.17?'leaf':'flake';
+    const f=document.createElement('button'); f.className='flake'+(kind==='leaf'?' leaf1':''); f.setAttribute('aria-label',kind==='leaf'?'Листик':'Снежинка');
     f.textContent=kind==='leaf'?pick(['🍂','🍁']):'❄';
-    const st=rr(), mg=magic>performance.now(), sp=(1+pr*.7)*(mg?.6:1), o={el:f,kind,x:rand(.08,.92)*st.width,y:-30,vy:rand(60,95)*sp*(kind==='gold'?1.35:kind==='leaf'?.85:1),sway:rand(15,35)*(kind==='leaf'?1.8:1),ph:rand(0,6),rot:0,vr:rand(-60,60)*(kind==='leaf'?2:1),eat:0};
-    f.style.fontSize=(kind==='gold'?rand(40,48):kind==='leaf'?rand(30,38):rand(30,44))+'px'; room.appendChild(f); flakes.push(o);
+    const st=rr(), sp=1+pr*.7, o={el:f,kind,x:rand(.08,.92)*st.width,y:-30,vy:rand(60,95)*sp*(kind==='leaf'?.85:1),sway:rand(15,35)*(kind==='leaf'?1.8:1),ph:rand(0,6),rot:0,vr:rand(-60,60)*(kind==='leaf'?2:1),eat:0};
+    f.style.fontSize=(kind==='leaf'?rand(30,38):rand(30,44))+'px'; room.appendChild(f); flakes.push(o);
     f.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); if(o.eat||o.bad) return;
       if(kind==='leaf'){ o.bad=1; f.classList.add('bad1'); o.vy=420; o.vr=600; restart(S2.btn,'shake'); tone(220,.18,'sawtooth',0,.04,140);
         say(S2,leafSaid++?pick(['<b>Фу!</b>','<b>Тьфу!</b>','<b>Это листик!</b>']):'<b>Фу! Это же листик!</b> Его не едят',1100);
         if(caught>0){ caught--; add2(-1) } return }
-      const m=anchor(S2.btn,.5,.62); o.eat=1; o.fx=o.x; o.fy=o.y; o.tx=m.x; o.ty=m.y; o.t=0; f.classList.add('eaten'); tone(rand(1500,2100),.08,'sine',0,.04);
-      if(kind==='gold') [1568,2093,2637].forEach((h,i)=>tone(h,.1,'sine',i*.07,.035)) };
-    setTimeout(spawn,rand(550,900)/(mg?2.4:sp));
+      const m=anchor(S2.btn,.5,.62); o.eat=1; o.fx=o.x; o.fy=o.y; o.tx=m.x; o.ty=m.y; o.t=0; f.classList.add('eaten'); tone(rand(1500,2100),.08,'sine',0,.04) };
+    setTimeout(spawn,rand(550,900)/sp);
   })();
   let last=performance.now();
   (function tick(now){
-    if(!alive()) return; const dt=Math.min(.05,(now-last)/1000); last=now; const H=rr().height;
+    if(!alive()) return; const dt=Math.min(.05,(now-last)/1000); last=now;
+    const sx0=parseFloat(S2.wrap.style.left), sy0=parseFloat(S2.wrap.style.top);
     for(let i=flakes.length-1;i>=0;i--){ const o=flakes[i], f=o.el;
       if(o.eat){ o.t=Math.min(1,o.t+dt/.4); const k=o.t*o.t; o.x=o.fx+(o.tx-o.fx)*k; o.y=o.fy+(o.ty-o.fy)*k;
         if(o.t>=1){ f.remove(); flakes.splice(i,1); sfx.chomp(1.3); restart(S2.btn,'jump');
-          if(o.kind==='gold'){ const c=center(S2.btn); burst(c.cx,c.cy,20,4,['#ffd84a','#fff4b0','#fff']); caught++;
-            // волшебство: все листики превращаются в снежинки, снег замедляется и валит гуще
-            magic=performance.now()+4500; room.classList.add('magic1'); setTimeout(()=>room.classList.remove('magic1'),4500);
-            [1047,1319,1568,2093,2637].forEach((h,k)=>tone(h,.14,'sine',k*.07,.035));
-            for(const q of flakes) if(q.kind==='leaf'&&!q.bad){ q.kind='flake'; q.el.className='flake poof1'; q.el.textContent='❄'; q.vy*=.6; q.vr/=2; q.sway/=1.8; q.el.setAttribute('aria-label','Снежинка');
-              const r=q.el.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,8,3,['#ffd84a','#fff']) }
-            for(const q of flakes) if(!q.eat) q.vy*=.6;
-            say(S2,goldSaid++?'<b>Волшебство!</b>':'<b>Волшебная снежинка!</b> Листики стали снежинками!',1400); add2(1); continue }
           caught++; if(caught%4===2) say(S2,pick(['<b>Ням!</b>','<b>Холодненько!</b>','<b>Вкусно!</b>','<b>Ещё!</b>']),800); add2(1); continue } }
-      else { o.y+=o.vy*dt; o.ph+=dt*1.3; o.rot+=o.vr*dt; if(o.y>H+40){ f.remove(); flakes.splice(i,1); continue } }
+      else { o.y+=o.vy*dt; o.ph+=dt*1.3; o.rot+=o.vr*dt; const x=o.x+Math.sin(o.ph)*o.sway;
+        if(o.kind==='flake'&&!o.bad&&Math.abs(x-sx0)<32&&Math.abs(o.y-(sy0-28))<14){ flakes.splice(i,1); onSpider(o); continue }
+        if(o.y>groundY(x)-heap[bin(x)]){ o.x=x; flakes.splice(i,1); land(o); continue } }
       const sx=o.eat?0:Math.sin(o.ph)*o.sway;
       f.style.transform=`translate(${(o.x+sx-f.offsetWidth/2).toFixed(1)}px,${(o.y-f.offsetHeight/2).toFixed(1)}px) rotate(${o.rot.toFixed(0)}deg) scale(${o.eat?1-.7*o.t:1})`; }
     requestAnimationFrame(tick);

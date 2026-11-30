@@ -1741,6 +1741,9 @@
 "'<b>Золотая — за две!</b>'": "'<b>Golden — counts as two!</b>'",
 "'<b>Волшебная снежинка!</b> Она за две!'": "'<b>A magic snowflake!</b> It counts as two!'",
 "'<b>Волшебство!</b>'": "'<b>Magic!</b>'",
-"'<b>Волшебная снежинка!</b> Листики стали снежинками!'": "'<b>A magic snowflake!</b> The leaves turned into snowflakes!'"
+"'<b>Волшебная снежинка!</b> Листики стали снежинками!'": "'<b>A magic snowflake!</b> The leaves turned into snowflakes!'",
+"'<b>Апчхи!</b>'": "'<b>Achoo!</b>'",
+"'<b>Ой, прямо на нос!</b>'": "'<b>Oops, right on my nose!</b>'",
+"'<b>Апчхи!</b> Холодно!'": "\"<b>Achoo!</b> It's cold!\""
 }
 }
