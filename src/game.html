@@ -553,6 +553,9 @@ footer button:focus-visible,#replay:focus-visible{outline:2px solid var(--accent
 .ball14 svg{display:block;width:100%}
 .plate17{position:absolute;width:76px;min-height:30px;translate:-50% 0;padding:6px;border-radius:50%/40%;background:#fff;box-shadow:inset 0 -4px 0 #e6e0d2,0 3px 8px #0002;display:flex;flex-wrap:wrap;gap:2px;justify-content:center;align-content:center;cursor:pointer;z-index:3}
 .plate17 .sl{width:16px;height:10px;border-radius:10px 10px 2px 2px;background:#ffb347;border:1.5px solid #fff3d6;box-sizing:border-box;animation:pop .25s}
+.hearts18{position:absolute;left:4%;top:36%;display:grid;grid-template-columns:repeat(2,auto);gap:2px 4px;z-index:3;font-size:22px}
+.hearts18 i{font-style:normal;color:#d9cfc0}.hearts18 i.on{color:#e8483c;animation:pop .4s}
+.papers18{gap:7px!important}.papers18 button{width:13.5%}
 .items18{position:absolute;left:4%;right:4%;bottom:5%;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;z-index:2}
 .items18 button{aspect-ratio:1.4;border:0;border-radius:16px;background:#fff;box-shadow:0 4px 10px #0002;font-size:clamp(28px,8vw,40px);cursor:pointer}
 .papers18[hidden],.items18[hidden]{display:none}
@@ -563,6 +566,7 @@ footer button:focus-visible,#replay:focus-visible{outline:2px solid var(--accent
 .run20{animation:run20 .7s ease-in forwards}
 @keyframes run20{to{translate:-160px -30px;opacity:0}}
 .tug23{position:absolute;left:50%;top:46%;width:40%;height:50px;display:flex;align-items:center;z-index:2}
+.tug23 b{clip-path:polygon(0 0,50% calc(var(--t,0)*34%),100% 0,100% 100%,50% calc(100% - var(--t,0)*34%),0 100%)}
 .tug23 i{width:20%;height:70%;background:var(--c);clip-path:polygon(0 0,100% 20%,100% 80%,0 100%);transition:translate .3s,opacity .4s}
 .tug23 i:last-child{clip-path:polygon(0 20%,100% 0,100% 100%,0 80%)}
 .tug23 b{flex:1;height:100%;border-radius:8px;background:repeating-linear-gradient(90deg,var(--c) 0 12px,#fff6 12px 16px),var(--c)}
@@ -6161,49 +6165,58 @@ SCENES.adv17=function(alive){
   setup();
 };
 
-/* ---- День 18. Подарки друзьям: угадай по подсказке, что хочет друг, упакуй и подари ---- */
+/* ---- День 18. Подарки друзьям: угадай подарок и любимый цвет. Понравилось ли — узнаём только по реакции ---- */
 SCENES.adv18=function(alive){
   room.className='room advkitchen';
-  const P=[['#e8483c','#fff'],['#3d8fe0','#ffd84a'],['#4fae5a','#ff7ab0']];
-  room.innerHTML=`<div class="gift18" id="r-gift"><span id="r-in"></span><i class="bow18"></i></div>
+  const P=[['#e8483c','#fff'],['#3d8fe0','#fff'],['#4fae5a','#fff'],['#ffd23a','#fff'],['#8a3fe0','#fff']];
+  room.innerHTML=`<div class="hearts18" id="r-hearts">${'<i>❤</i>'.repeat(6)}</div><div class="gift18" id="r-gift"><span id="r-in"></span><i class="bow18"></i></div>
     <div class="items18" id="r-items"></div>
     <div class="papers18" id="r-papers" hidden>${P.map(([a,b],k)=>`<button data-k="${k}" style="--a:${a};--b:${b}" aria-label="Бумага"></button>`).join('')}<button class="rib18" aria-label="Бантик">🎀</button></div>`;
   const s=advSpider(.12,.14,true);
-  const REC=[{cls:'purple',col:'#8a3fe0',pitch:1.7,want:'🧦',ask:'Брр! У меня лапки мёрзнут…',no:'Хм… а лапкам всё равно холодно!',yes:'Тёплые носочки! Спасибо!'},
-             {cls:'red',col:'#d62a1e',pitch:1.05,want:'🛷',ask:'Я люблю быстро-быстро кататься с горки!',no:'С этим с горки не скатишься!',yes:'Санки! Ура, на горку!'},
-             {cls:'blue',col:'#2f7fd6',pitch:.9,want:'📚',ask:'Я люблю, когда мне читают сказки…',no:'А сказку тут не почитать…',yes:'Книжка со сказками! Спасибо!'}];
+  const REC=[{cls:'purple',col:'#8a3fe0',pitch:1.7,want:'🧦',fav:2,ask:'Брр! У меня лапки мёрзнут… А люблю я всё зелёное, как ёлочка!'},
+             {cls:'red',col:'#d62a1e',pitch:1.05,want:'🛷',fav:1,ask:'Я люблю быстро кататься с горки! И голубое небо!'},
+             {cls:'blue',col:'#2f7fd6',pitch:.9,want:'📚',fav:3,ask:'Я люблю сказки перед сном… И всё жёлтое, как солнышко!'}];
+  const RE={both:'Ура! Это то, что я хотел! И мой любимый цвет!',item:'Спасибо, подарок классный! Только упаковка… не мой цвет.',
+            color:'Какая красивая упаковка! А внутри… ну… спасибо.',none:'Эм… спасибо…'};
   const ITEMS=['🧦','🛷','📚','🧸','⚽','🎨'];
-  const gift=$('r-gift'), inn=$('r-in'), items=$('r-items'), papers=$('r-papers');
-  let r=0, R=null, step='';
+  const gift=$('r-gift'), inn=$('r-in'), items=$('r-items'), papers=$('r-papers'), H=[...room.querySelectorAll('.hearts18 i')];
+  let r=0, R=null, step='', item='', paper=-1, hearts=0;
   function guest(){
     const g=REC[r]; step='item'; gift.className='gift18'; inn.textContent='?'; gift.style.removeProperty('--a');
     R=makeWalker(g.cls+' small',{pitch:g.pitch,rate:1.15,who:g.cls,voice:1,label:''}); wearAll(R,['santa']); R.wrap.style.transition='top .8s cubic-bezier(.3,1.3,.5,1)';
-    put(R,{x:s.width*.86,y:-60}); setTimeout(()=>{ put(R,{x:s.width*.86,y:s.height*.16}); setTimeout(()=>alive()&&advChip(R,g.ask,2600,g.col),700) },60);
+    put(R,{x:s.width*.86,y:-60}); setTimeout(()=>{ put(R,{x:s.width*.86,y:s.height*.16}); setTimeout(()=>alive()&&advChip(R,g.ask,3600,g.col),700) },60);
+    R.btn.addEventListener('click',()=>{ if(step==='item'||step==='paper') advChip(R,g.ask,3600,g.col) });
     items.hidden=false; papers.hidden=true; items.innerHTML=[...ITEMS].sort(()=>Math.random()-.5).map(e=>`<button aria-label="Подарок">${e}</button>`).join(''); restart(items,'pop');
-    setHint('Угадай, что хочет друг, и выбери подарок');
+    setHint('Слушай намёк и выбери подарок. Нажми на друга — он повторит');
   }
-  items.addEventListener('click',async e=>{
-    const b=e.target.closest('button'); if(!b||step!=='item') return; const g=REC[r];
-    if(b.textContent!==g.want){ restart(b,'shake'); restart(R.btn,'shake'); advChip(R,g.no,1800,g.col); tone(260,.15,'triangle',0,.04,200); return }
-    step='paper'; inn.textContent=g.want; restart(gift,'pop'); sfx.magic(); add2(1,false); items.hidden=true; papers.hidden=false; setHint('Выбери бумагу для подарка');
-    talk2(S2,'Угадали! Теперь упакуем.',1500);
+  items.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b||step!=='item') return;
+    item=b.textContent; step='paper'; inn.textContent=item; restart(gift,'pop'); sfx.page(); add2(1,false); items.hidden=true; papers.hidden=false; setHint('Какого цвета будет упаковка?');
   });
   papers.addEventListener('click',async e=>{
     const b=e.target.closest('button'); if(!b) return;
     if(b.classList.contains('rib18')){ if(step!=='bow'){ restart(b,'shake'); return }
-      step='fly'; gift.classList.add('tied'); sfx.magic(); add2(1,false); await wait(800); if(!alive()) return;
-      // подарок летит к другу
+      step='fly'; papers.hidden=true; setHint(''); gift.classList.add('tied'); sfx.magic(); add2(1,false); await wait(800); if(!alive()) return;
       const g=REC[r], rg=gift.getBoundingClientRect(), rs=R.btn.getBoundingClientRect();
       gift.style.transition='transform .7s ease-in, opacity .7s'; gift.style.transform=`translate(${rs.left-rg.left}px,${rs.top-rg.top}px) scale(.3)`; gift.style.opacity='0';
-      await wait(750); if(!alive()) return; restart(R.btn,'jump'); advChip(R,g.yes,1800,g.col); [880,1175,1318].forEach((f,i)=>tone(f,.12,'sine',i*.08,.05));
-      await wait(1900); if(!alive()) return; put(R,{x:s.width*.86,y:-80}); const old=R; setTimeout(()=>old.wrap.remove(),900);
+      await wait(750); if(!alive()) return;
+      const okI=item===g.want, okC=paper===g.fav, k=okI&&okC?'both':okI?'item':okC?'color':'none';
+      advChip(R,RE[k],2600,g.col);
+      if(k==='both'){ restart(R.btn,'jump'); [880,1175,1318,1760].forEach((f,i)=>tone(f,.12,'sine',i*.08,.05)) }
+      else if(k==='none'){ restart(R.btn,'shake'); tone(300,.25,'triangle',0,.04,220) }
+      else { restart(R.btn,'jump'); [660,880].forEach((f,i)=>tone(f,.12,'sine',i*.1,.04)) }
+      for(let i=0;i<okI+okC;i++){ setTimeout(()=>{ const h=H[hearts++]; h.classList.add('on'); const c=center(h); burst(c.cx,c.cy,6,3,['#e8483c','#ffb3c0']) },500+i*350) }
+      await wait(2900); if(!alive()) return; put(R,{x:s.width*.86,y:-80}); const old=R; setTimeout(()=>old.wrap.remove(),900);
       gift.style.transition='none'; gift.style.transform=''; gift.style.opacity='';
-      if(++r<REC.length){ await wait(500); if(alive()) guest() } else { papers.hidden=true; talk2(S2,'Все друзья с подарками!',1800); add2(0) }
+      if(++r<REC.length){ await wait(500); if(alive()) guest() }
+      else { papers.hidden=true; await wait(400);
+        talk2(S2,hearts===6?'Все друзья счастливы! Ты всё угадал!':hearts>=3?`Друзья довольны: ${hearts} сердечек из 6!`:`${hearts} из 6… В следующий раз послушаем внимательнее!`,2600);
+        await wait(1800); if(alive()) add2(0) }
       return }
-    if(step!=='paper') return; step='bow'; gift.style.setProperty('--a',P[b.dataset.k][0]); gift.style.setProperty('--b',P[b.dataset.k][1]); gift.classList.add('wrapped'); sfx.page(); add2(1,false); setHint('Теперь завяжи бантик 🎀');
+    if(step!=='paper') return; step='bow'; paper=+b.dataset.k; gift.style.setProperty('--a',P[paper][0]); gift.style.setProperty('--b',P[paper][1]); gift.classList.add('wrapped'); sfx.page(); add2(1,false); setHint('Теперь завяжи бантик 🎀');
   });
-  talk2(S2,'Подарим друзьям подарки! Слушай, кто что любит.',2400);
-  setTimeout(()=>alive()&&guest(),1400);
+  talk2(S2,'Подарим друзьям подарки! Слушай: кто что любит и какой цвет.',2600);
+  setTimeout(()=>alive()&&guest(),1600);
 };
 
 /* ---- День 21. Фонарики на ветру: зажигай фонарики, а ветер их задувает. Нужно, чтобы загорелись все сразу ---- */
@@ -6243,21 +6256,28 @@ SCENES.adv23=function(alive){
   const P=makeWalker('purple small',{pitch:1.7,rate:1.15,who:'purple',voice:1,label:''}); wearAll(P,['santa']); P.wrap.style.transition='none';
   const COL=['#e8483c','#3d8fe0','#4fae5a','#8a3fe0','#f5a03a'];
   const SURP=[['👑','Корона! Я король пауков!'],['🎈','Шарик! Ой, улетает…'],['🎺','Дудочка! Ду-ду-ду!'],['🦆','Уточка! Кря!'],['🍬','Конфетка! Ням!']];
-  let n=0, m=0, live=false, mine=0, his=0, last=performance.now();
+  let n=0, m=0, ten=0, live=false, mine=0, his=0, last=performance.now(), t0=0, jerk=0;
   const Y=s.height*.46;
-  function place(){ const off=m*s.width*.07; tug.style.transform=`translate(calc(-50% + ${off}px),-50%)`; put(S2,{x:s.width*.17+off,y:Y}); put(P,{x:s.width*.83+off,y:Y}) }
+  // m>0 — перетягиваю я (всё едет ко мне, влево), m<0 — Фиолетовый (вправо).
+  // ten — натяжение: чем дольше тянут, тем сильнее хлопушка растягивается и истончается посередине
+  function place(){ const W=s.width, c=W*.5-m*W*.07, half=W*(.26+.05*ten), sh=ten>.6?(Math.random()-.5)*ten*3:0;
+    tug.style.width=Math.max(40,2*half-W*.17)+'px'; tug.style.left=c+'px'; tug.style.transform=`translate(-50%,calc(-50% + ${sh}px))`; tug.style.setProperty('--t',ten);
+    put(S2,{x:c-half,y:Y}); put(P,{x:c+half,y:Y}) }
   const score=()=>{ $('r-score').innerHTML=`<span>🕷️ ${mine}</span><span style="color:#8a3fe0">${his} 🟣</span>` };
   async function round(){
-    m=0; place(); tug.style.setProperty('--c',COL[n]); tug.className='tug23'; score();
+    m=0; ten=0; place(); tug.style.setProperty('--c',COL[n]); tug.className='tug23'; score();
     setHint('Часто-часто нажимай — тяни хлопушку на себя!');
     const cd=document.createElement('div'); cd.className='cd9'; room.appendChild(cd);
     for(const t of ['3','2','1','Тяни!']){ if(!alive()) return; cd.textContent=t; restart(cd,'pop'); tone(t.length>1?880:520,.15,'sine',0,.05); await wait(t.length>1?500:600) }
-    cd.remove(); live=true; last=performance.now(); tick();
+    cd.remove(); live=true; last=t0=performance.now(); jerk=now0()+rand(1500,3000); tick();
   }
-  handlers2={down(){ if(!live) return; m=Math.min(1,m+.075); tone(300+m*120,.04,'sawtooth',0,.015); restart(S2.btn,'shake') }};
+  const now0=()=>performance.now();
+  handlers2={down(){ if(!live) return; m=Math.min(1,m+.1); tone(300+m*120,.04,'sawtooth',0,.015); restart(S2.btn,'shake') }};
   function tick(){
     if(!alive()||!live) return; const now=performance.now(), dt=Math.min(.05,(now-last)/1000); last=now;
-    m-=(.38+n*.07)*dt; if(Math.random()<dt*2) restart(P.btn,'shake');
+    // Фиолетовый тянет ровно и иногда делает рывок
+    m-=(.2+n*.045+Math.min(.25,(now-t0)/1000*.02))*dt; ten=Math.min(1,(now-t0)/5000);
+    if(now>jerk){ m-=.12+n*.02; restart(P.btn,'shake'); tone(180,.08,'sawtooth',0,.03,120); jerk=now+rand(1600,2800)-n*150 }
     place(); if(m>=.95) bang(true); else if(m<=-.95) bang(false); else requestAnimationFrame(tick);
   }
   async function bang(me){

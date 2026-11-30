@@ -1686,6 +1686,21 @@
 "'Ничья!'": "\"It's a draw!\"",
 "'Фиолетовый сильнее… В следующий раз перетяну!'": "\"Purple is stronger… I'll win next time!\"",
 "'Хлопушки! Тянем с Фиолетовым — кто перетянет, тому сюрприз!'": "\"Crackers! Let's pull with Purple — whoever wins gets the surprise!\"",
-"'Я тебя перетяну!'": "\"I'll out-pull you!\""
+"'Я тебя перетяну!'": "\"I'll out-pull you!\"",
+"`<div class=\"hearts18\" id=\"r-hearts\"></div><div class=\"gift18\" id=\"r-gift\"><span id=\"r-in\"></span><i class=\"bow18\"></i></div>\n    <div class=\"items18\" id=\"r-items\"></div>\n    <div class=\"papers18\" id=\"r-papers\" hidden>${P.map(([a,b],k)=>`<button data-k=\"${k}\" style=\"--a:${a};--b:${b}\" aria-label=\"Бумага\"></button>`).join('')}<button class=\"rib18\" aria-label=\"Бантик\">🎀</button></div>`": "`<div class=\"hearts18\" id=\"r-hearts\"></div><div class=\"gift18\" id=\"r-gift\"><span id=\"r-in\"></span><i class=\"bow18\"></i></div>\n    <div class=\"items18\" id=\"r-items\"></div>\n    <div class=\"papers18\" id=\"r-papers\" hidden>${P.map(([a,b],k)=>`<button data-k=\"${k}\" style=\"--a:${a};--b:${b}\" aria-label=\"Paper\"></button>`).join('')}<button class=\"rib18\" aria-label=\"Bow\">🎀</button></div>`",
+"'Брр! У меня лапки мёрзнут… А люблю я всё зелёное, как ёлочка!'": "'Brr! My paws are freezing… And I love everything green, like a Christmas tree!'",
+"'Я люблю быстро кататься с горки! И голубое небо!'": "'I love zooming down the hill! And the blue sky!'",
+"'Я люблю сказки перед сном… И всё жёлтое, как солнышко!'": "'I love bedtime stories… And everything yellow, like the sun!'",
+"'Ура! Это то, что я хотел! И мой любимый цвет!'": "\"Hooray! That's just what I wanted! And my favourite colour!\"",
+"'Спасибо, подарок классный! Только упаковка… не мой цвет.'": "\"Thank you, great present! Only the wrapping… isn't my colour.\"",
+"'Какая красивая упаковка! А внутри… ну… спасибо.'": "'What lovely wrapping! And inside… well… thanks.'",
+"'Эм… спасибо…'": "'Um… thanks…'",
+"'Слушай намёк и выбери подарок. Нажми на друга — он повторит'": "'Listen to the hint and pick a present. Tap your friend to hear it again'",
+"'Какого цвета будет упаковка?'": "'What colour wrapping?'",
+"'Все друзья счастливы! Ты всё угадал!'": "'All your friends are happy! You guessed everything!'",
+"`Друзья довольны: ${hearts} сердечек из 6!`": "`Your friends are pleased: ${hearts} hearts out of 6!`",
+"`${hearts} из 6… В следующий раз послушаем внимательнее!`": "`${hearts} of 6… Next time we'll listen more carefully!`",
+"'Подарим друзьям подарки! Слушай: кто что любит и какой цвет.'": "\"Let's give our friends presents! Listen to what each one likes and their colour.\"",
+"`<div class=\"hearts18\" id=\"r-hearts\">${'<i>❤</i>'.repeat(6)}</div><div class=\"gift18\" id=\"r-gift\"><span id=\"r-in\"></span><i class=\"bow18\"></i></div>\n    <div class=\"items18\" id=\"r-items\"></div>\n    <div class=\"papers18\" id=\"r-papers\" hidden>${P.map(([a,b],k)=>`<button data-k=\"${k}\" style=\"--a:${a};--b:${b}\" aria-label=\"Бумага\"></button>`).join('')}<button class=\"rib18\" aria-label=\"Бантик\">🎀</button></div>`": "`<div class=\"hearts18\" id=\"r-hearts\">${'<i>❤</i>'.repeat(6)}</div><div class=\"gift18\" id=\"r-gift\"><span id=\"r-in\"></span><i class=\"bow18\"></i></div>\n    <div class=\"items18\" id=\"r-items\"></div>\n    <div class=\"papers18\" id=\"r-papers\" hidden>${P.map(([a,b],k)=>`<button data-k=\"${k}\" style=\"--a:${a};--b:${b}\" aria-label=\"Paper\"></button>`).join('')}<button class=\"rib18\" aria-label=\"Bow\">🎀</button></div>`"
 }
 }
