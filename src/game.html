@@ -5588,7 +5588,7 @@ SCENES.adv7=function(alive){
   $('r-serve').addEventListener('click',async()=>{
     if(lock) return; const O=ORDERS[o], m=cnt('m'), c=cnt('c'), W=G||S2, col=O.col||'#222';
     if(m===O.m&&c===O.c){ lock=true; sfx.magic(); restart(W.btn,'jump'); const msg=pick(['Спасибо! Вкуснятина!','Ровно сколько надо!','Ура, шоколад!']); G?advChip(G,msg,1600,col):talk2(S2,msg,1600); add2(1,false);
-      await wait(1900); if(!alive()) return; if(++o<ORDERS.length) order(); else { $('r-serve').hidden=true; talk2(S2,'Всем хватило шоколада!',1600); add2(0) } return }
+      await wait(1900); if(!alive()) return; if(++o<ORDERS.length) order(); else { $('r-serve').hidden=true; add2(0) } return }
     restart(W.btn,'shake'); tone(260,.15,'triangle',0,.04,200);
     const msg=m<O.m?'Маловато зефирок!':m>O.m?'Ой, многовато зефирок!':c<O.c?'А где печенье?':'Печенья не надо!';
     G?advChip(G,msg,1600,col):talk2(S2,msg+(O.self?' Посчитай мои лапки!':''),1800);
