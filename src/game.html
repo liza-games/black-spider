@@ -5074,7 +5074,7 @@ const ADV=[null,
   {t:'Морозные узоры',     o:'🌬️', goal:3,  unit:'окошка',   done:'Какие чудеса за окном!'},
   {t:'Письмо Санте', o:'✉️', goal:8,  unit:'',         done:'Письмо улетело!'},
   {t:'Мандаринка',         o:'🍊', goal:4,  unit:'',         done:'Вкусно и поровну!'},
-  {t:'Подарки друзьям',    o:'🎁', goal:9,  unit:'',         done:'Все друзья с подарками!'},
+  {t:'Подарки друзьям',    o:'🎁', goal:3,  unit:'подарка',         done:'Все друзья с подарками!'},
   {t:'Снежная крепость',   o:'🏰', goal:8,  unit:'кирпичей', done:'Неприступная крепость!'},
   {t:'Олени Санты',  o:'🦌', goal:8,  unit:'оленей',   done:'Упряжка готова!'},
   {t:'Фонарики на ветру',  o:'🏮', goal:8,  unit:'фонариков', done:'Как светло и красиво!'},
@@ -6198,17 +6198,17 @@ SCENES.adv18=function(alive){
   }
   items.addEventListener('click',e=>{
     const b=e.target.closest('button'); if(!b||step!=='item') return;
-    item=b.textContent; step='paper'; inn.textContent=item; restart(gift,'pop'); sfx.page(); add2(1,false); items.hidden=true; papers.hidden=false; setHint('Какого цвета будет упаковка?');
+    item=b.textContent; step='paper'; inn.textContent=item; restart(gift,'pop'); sfx.page(); items.hidden=true; papers.hidden=false; setHint('Какого цвета будет упаковка?');
   });
   papers.addEventListener('click',async e=>{
     const b=e.target.closest('button'); if(!b) return;
     if(b.classList.contains('rib18')){ if(step!=='bow'){ restart(b,'shake'); return }
-      step='fly'; papers.hidden=true; setHint(''); gift.classList.add('tied'); sfx.magic(); add2(1,false); await wait(800); if(!alive()) return;
+      step='fly'; papers.hidden=true; setHint(''); gift.classList.add('tied'); sfx.magic(); await wait(800); if(!alive()) return;
       const g=REC[r], rg=gift.getBoundingClientRect(), rs=R.btn.getBoundingClientRect();
       gift.style.transition='transform .7s ease-in, opacity .7s'; gift.style.transform=`translate(${rs.left-rg.left}px,${rs.top-rg.top}px) scale(.3)`; gift.style.opacity='0';
       await wait(750); if(!alive()) return;
       const okI=item===g.want, okC=paper===g.fav, k=okI&&okC?'both':okI?'item':okC?'color':'none';
-      advChip(R,RE[k],2600,g.col);
+      advChip(R,RE[k],2600,g.col); add2(1,false);
       if(k==='both'){ restart(R.btn,'jump'); [880,1175,1318,1760].forEach((f,i)=>tone(f,.12,'sine',i*.08,.05)) }
       else if(k==='none'){ restart(R.btn,'shake'); tone(300,.25,'triangle',0,.04,220) }
       else { restart(R.btn,'jump'); [660,880].forEach((f,i)=>tone(f,.12,'sine',i*.1,.04)) }
@@ -6220,7 +6220,7 @@ SCENES.adv18=function(alive){
         talk2(S2,hearts===6?'Все друзья счастливы! Ты всё угадал!':hearts>=3?`Друзья довольны: ${hearts} сердечек из 6!`:`${hearts} из 6… В следующий раз послушаем внимательнее!`,2600);
         await wait(1800); if(alive()) add2(0) }
       return }
-    if(step!=='paper') return; step='bow'; paper=+b.dataset.k; gift.style.setProperty('--a',P[paper][0]); gift.style.setProperty('--b',P[paper][1]); gift.classList.add('wrapped'); sfx.page(); add2(1,false); setHint('Теперь завяжи бантик 🎀');
+    if(step!=='paper') return; step='bow'; paper=+b.dataset.k; gift.style.setProperty('--a',P[paper][0]); gift.style.setProperty('--b',P[paper][1]); gift.classList.add('wrapped'); sfx.page(); setHint('Теперь завяжи бантик 🎀');
   });
   talk2(S2,'Подарим друзьям подарки! Слушай: кто что любит и какой цвет.',2600);
   setTimeout(()=>alive()&&guest(),1600);
