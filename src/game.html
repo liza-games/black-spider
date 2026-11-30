@@ -2446,6 +2446,8 @@ function startEp1(){
 function startStory(n,at){
   EPS=STORIES[n]; EPX=EPS.levels; showScreen(n);
   let l=at??Math.max(0,lsGet(EPS.store,0)|0); if(l>=EPX.length) l=at==null?0:EPX.length-1;
+  // календарь всегда открывается с ёлки: «последний день» общий для обычного и волшебного режима и мог бы оказаться закрытым
+  if(EPS.hub&&at==null) l=0;
   enter2(l);
 }
 $('m1').addEventListener('click',()=>{unlockAudio();startEp1()});
@@ -5113,9 +5115,13 @@ const ADV=[null,
   {t:'Рождественская звезда',o:'⭐',goal:24, unit:'',         done:'С Рождеством!'}
 ];
 var EP8=[{key:'cal',title:'Адвент-календарь',goal:1,unit:'',done:''},...ADV.slice(1).map((d,i)=>({key:'adv'+(i+1),title:d.t,goal:d.goal,unit:d.unit,done:d.done,ownBar:d.ownBar}))];
-// в волшебном режиме прогресс отдельный и стирается при выключении — настоящий не трогаем
+// Прогресс календаря — это только номера пройденных дней. Поэтому дни можно переделывать, менять им цели и содержимое —
+// прогресс не сломается. НЕ переименовывать ключи и не менять номера дней!
+// Настоящий прогресс — в своём ключе на каждый год (старый 'spider-adv-done' мог содержать записи ранних проверок).
+// В волшебном режиме прогресс отдельный ('-test') и стирается при включении/выключении — настоящий не трогаем.
+const ADV_YEAR=2026;
 const advMagic=()=>lsGet('spider-adv-magic',0)===1;
-const advKey=()=>advMagic()?'spider-adv-done-test':'spider-adv-done';
+const advKey=()=>advMagic()?'spider-adv-done-test':'spider-adv-done-'+ADV_YEAR;
 // настоящий прогресс не может опережать дату: дни «из будущего» (остались от проверок) не считаем
 const advDone=()=>{try{const m=advMagic(), t=m?24:advToday(); return new Set((localStorage.getItem(advKey())||'').split(',').filter(Boolean).map(Number).filter(d=>d<=t))}catch(e){return new Set()}};
 const advMark=d=>{const s=advDone(); s.add(d); lsSet(advKey(),[...s].join(','))};
