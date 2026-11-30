@@ -1772,6 +1772,17 @@
 "'<b>Не пара!</b> Резинка другая'": "'<b>Not a pair!</b> Different cuff'",
 "'<b>Не пара!</b> Узор другой'": "'<b>Not a pair!</b> Different pattern'",
 "'Снегопад'": "'Snowfall'",
-"'Ура, снегопад! Давай ловить снежинки! Только листики — фу, невкусные!'": "\"Hooray, it's snowing! Let's catch snowflakes! But leaves — yuck, not tasty!\""
+"'Ура, снегопад! Давай ловить снежинки! Только листики — фу, невкусные!'": "\"Hooray, it's snowing! Let's catch snowflakes! But leaves — yuck, not tasty!\"",
+"`<div class=\"mug\" id=\"r-mug\">${CUP7}<div class=\"cocoa\"><div class=\"mallows\" id=\"r-ml\"></div></div><i class=\"handle\"></i><div class=\"steam\"><i></i><i></i><i></i></div></div>\n    <div class=\"mlbag\" id=\"r-bag\" role=\"button\" aria-label=\"Пакет с зефирками\"><span>зефир</span></div>\n    <div class=\"ckjar7\" id=\"r-ck\" role=\"button\" aria-label=\"Печенье\"><span>🍪</span></div>\n    <div class=\"mugnum\" id=\"r-num\"></div><button class=\"serve7\" id=\"r-serve\">Подать ☕</button>`": "`<div class=\"mug\" id=\"r-mug\">${CUP7}<div class=\"cocoa\"><div class=\"mallows\" id=\"r-ml\"></div></div><i class=\"handle\"></i><div class=\"steam\"><i></i><i></i><i></i></div></div>\n    <div class=\"mlbag\" id=\"r-bag\" role=\"button\" aria-label=\"Bag of marshmallows\"><span>marshmallows</span></div>\n    <div class=\"ckjar7\" id=\"r-ck\" role=\"button\" aria-label=\"Cookies\"><span>🍪</span></div>\n    <div class=\"mugnum\" id=\"r-num\"></div><button class=\"serve7\" id=\"r-serve\">Serve ☕</button>`",
+"'Зелёному: столько зефирок, сколько раз он пощекочет'": "'For Green: as many marshmallows as times he tickles'",
+"'Хи-хи! Я люблю щекотать! Сколько раз пощекочу — столько зефирок мне!'": "'Hee-hee! I love tickling! As many tickles — that many marshmallows for me!'",
+"'Сколько раз я пощекотал? Столько зефирок!'": "'How many times did I tickle? That many marshmallows!'",
+"' Нажми на меня — пощекочу ещё!'": "\" Tap me — I'll tickle again!\"",
+"'Ура! Все вместе пьём горячий шоколад!'": "\"Hooray! Let's all drink hot chocolate together!\"",
+"'Ммм!'": "'Mmm!'",
+"'Вкуснотища!'": "'Yummy!'",
+"'Горяченький!'": "'Nice and hot!'",
+"'Спасибо!'": "'Thank you!'",
+"'Ммм, зефирки!'": "'Mmm, marshmallows!'"
 }
 }
