@@ -1072,7 +1072,7 @@ footer button:focus-visible,#replay:focus-visible{outline:2px solid var(--accent
 .sbank{position:absolute;left:5%;top:5%;font-family:var(--display);font-size:clamp(20px,6vw,26px);color:#8a5a12;text-shadow:0 2px 0 #fff;z-index:3}
 .shop7{position:absolute;left:3%;right:3%;top:14%;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;z-index:3}
 .sitem{border:0;border-radius:12px;background:#fff;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;font:800 11px/1.15 Nunito,sans-serif;text-align:center;color:#333;box-shadow:0 3px 0 rgb(0 0 0/.15);cursor:pointer}
-.sitem .se{font-size:clamp(22px,7vw,30px)} .sitem .spr{color:#b8860b;font-size:12px} .sitem .sd{font-weight:600;font-size:10px;color:#777}
+.sitem .se{font-size:clamp(22px,7vw,30px)} .sitem .spr{color:#b8860b;font-size:12px} .sitem .sdesc{font-weight:600;font-size:10px;color:#777}
 .sitem.own{background:#e3f4da} .sitem.own .spr{color:#2f9e44}
 .sdone{position:absolute;right:5%;bottom:5%;z-index:5;border:0;border-radius:999px;background:var(--accent);color:#fff;font:900 18px Nunito,sans-serif;padding:10px 20px;box-shadow:0 4px 0 #8a2a1c}
 
@@ -5015,7 +5015,7 @@ function shop7(alive,last){
   let bank=lsGet('spider-ep7-bank',0); const own=items7();
   room.className='room locker';
   room.innerHTML=`<div class="wall"></div><div class="floor"></div><div class="sbank" id="r-sbank"></div>
-    <div class="shop7">${SHOP7.map(it=>`<button class="sitem${own.includes(it.k)?' own':''}" data-k="${it.k}"><span class="se">${it.e}</span><span class="sn">${it.n}</span><span class="sd">${it.d}</span><span class="spr">${own.includes(it.k)?'✓ есть':it.p+' £'}</span></button>`).join('')}</div>
+    <div class="shop7">${SHOP7.map(it=>`<button class="sitem${own.includes(it.k)?' own':''}" data-k="${it.k}"><span class="se">${it.e}</span><span class="sn">${it.n}</span><span class="sdesc">${it.d}</span><span class="spr">${own.includes(it.k)?'✓ есть':it.p+' £'}</span></button>`).join('')}</div>
     <button class="sdone" id="r-sdone">Готово ›</button>`;
   const s=rr(); S2=makeMain(); wearAll(S2,own.filter(k=>LOOK7.includes(k))); put(S2,{x:s.width*.22,y:s.height*.82});
   const md=medals7(), mt=['spr7','sling7','climb7'].map(k=>md[k]?MED7[md[k]-1]:'').join('');
