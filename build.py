@@ -16,6 +16,9 @@ import json, subprocess, sys
 from pathlib import Path
 
 root = Path(__file__).parent
+# не дать новому уровню задеть старые общими CSS-классами (см. tools/classcheck.py)
+if subprocess.run([sys.executable, str(root / "tools" / "classcheck.py")]).returncode:
+    sys.exit(1)
 data = json.loads(subprocess.run(["node", str(root / "tools" / "i18n.mjs"), "build"],
                                  check=True, capture_output=True, text=True, encoding="utf-8").stdout)
 if data["missing"]:
