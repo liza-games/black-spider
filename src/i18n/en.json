@@ -1739,6 +1739,8 @@
 "'<b>Это листик!</b>'": "\"<b>That's a leaf!</b>\"",
 "'<b>Фу! Это же листик!</b> Его не едят'": "\"<b>Yuck! That's a leaf!</b> You can't eat it\"",
 "'<b>Золотая — за две!</b>'": "'<b>Golden — counts as two!</b>'",
-"'<b>Волшебная снежинка!</b> Она за две!'": "'<b>A magic snowflake!</b> It counts as two!'"
+"'<b>Волшебная снежинка!</b> Она за две!'": "'<b>A magic snowflake!</b> It counts as two!'",
+"'<b>Волшебство!</b>'": "'<b>Magic!</b>'",
+"'<b>Волшебная снежинка!</b> Листики стали снежинками!'": "'<b>A magic snowflake!</b> The leaves turned into snowflakes!'"
 }
 }
