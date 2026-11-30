@@ -499,7 +499,7 @@ footer button:focus-visible,#replay:focus-visible{outline:2px solid var(--accent
 .lan21.on i{background:radial-gradient(#fff6c2,#ffc83a);box-shadow:0 0 24px #ffd84a,0 0 60px #ffb84a88}
 .lan21.on b{color:#8a5a12}
 .lit21{background:linear-gradient(#22305e,#3d4e8a 75%)}
-.mem22{position:absolute;z-index:2;left:5%;right:5%;top:5%;bottom:28%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:8px}
+.mem22{position:absolute;z-index:2;left:5%;right:5%;top:4%;bottom:26%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:8px}
 .c22{border:0;border-radius:14px;background:linear-gradient(135deg,#c0392b,#e8483c);box-shadow:0 4px 10px #0002;cursor:pointer;font-size:clamp(30px,9vw,46px);position:relative;transition:rotate .25s,background .25s}
 .c22::before{content:"❄";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff8;font-size:.8em}
 .c22 span{opacity:0;transition:opacity .2s}
@@ -507,6 +507,9 @@ footer button:focus-visible,#replay:focus-visible{outline:2px solid var(--accent
 .c22.up::before{opacity:0}
 .c22.up span{opacity:1;display:inline-block;transform:scaleX(-1)}
 .c22.ok{box-shadow:0 0 0 3px #4fae5a,0 4px 10px #0002}
+.score23.score22{top:auto;bottom:7%;width:max-content;white-space:nowrap}.score22 span{padding:2px 8px;border-radius:10px}.score22 span.on{background:#ffe9a8}
+.c22.ok.by-him{box-shadow:0 0 0 3px #8a3fe0,0 4px 10px #0002}
+
 .crk23{position:absolute;z-index:2;left:6%;right:6%;top:6%;bottom:24%;display:flex;flex-direction:column;justify-content:space-around;align-items:center}
 .cr23{position:relative;width:70%;height:13%;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:width .25s}
 .cr23 i{width:22%;height:70%;background:var(--c);clip-path:polygon(0 0,100% 20%,100% 80%,0 100%);transition:translate .3s,opacity .4s}
@@ -5065,7 +5068,7 @@ const ADV=[null,
   {t:'Волшебная гирлянда', o:'💡', goal:7,  unit:'',         done:'Гирлянда сияет!'},
   {t:'Горячий шоколад',    o:'☕', goal:3,  unit:'кружки',   done:'Всем хватило шоколада!'},
   {t:'Каток',              o:'⛸️', goal:21, unit:'',          done:'Чемпион катка!'},
-  {t:'Кормушка',           o:'🐦', goal:6,  unit:'птичек',   done:'Все птички сыты!'},
+  {t:'Кормушка',           o:'🐦', goal:8,  unit:'птичек',   done:'Все птички сыты!'},
   {t:'Ёжик в сугробе',     o:'🦔', goal:5,  unit:'раз',      done:'Ёжик нашёлся!'},
   {t:'Снежинки из бумаги', o:'❄️', goal:3,  unit:'снежинки',         done:'Какие красивые снежинки!'},
   {t:'Колокольчики',       o:'🔔', goal:4,  unit:'',         done:'Вот это концерт!'},
@@ -5635,30 +5638,40 @@ const birdSVG=b=>`<svg viewBox="0 0 80 64" aria-hidden="true"><path d="M8 34 L0 
   <circle cx="58" cy="23" r="3" fill="#111"/><circle cx="59" cy="22" r="1" fill="#fff"/><path d="M66 26 L76 28 L66 31 Z" fill="#e0a52a"/>
   <path d="M22 34 Q32 28 44 36 Q32 40 22 34Z" fill="#0002"/><path d="M30 55 v7 M40 55 v7" stroke="#c8812a" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 SCENES.adv9=function(alive){
+  // Сначала три птички прилетают по очереди и показывают в облачке, что любят, — запоминаем.
+  // Потом птички прилетают без облачка: надо вспомнить, кто что ест. Ошибёшься дважды — паук подскажет
   room.className='room advday';
   room.innerHTML=`<div class="snowground"></div><div class="branch9"></div><i class="rope9"></i><div class="feeder"><i class="roof"></i><i class="tray"></i></div><div class="bird9" id="r-bird"></div><div class="want9" id="r-want"></div>
     <div class="foods">${Object.entries(FOOD).map(([k,e])=>`<button data-f="${k}" aria-label="Корм">${e}</button>`).join('')}</div>`;
   S2=makeMain('small'); wearAll(S2,['santa']); const s=rr(); put(S2,{x:s.width*.16,y:s.height*.86});
   setHint('Посмотри, что хочет птичка, и нажми на этот корм');
-  talk2(S2,'Повесим кормушку! Птички прилетят — покормим их!',2400);
-  const order=['snegir','sinica','vorob','sinica','snegir','vorob'];
-  let i=0, cur=null, lock=true;
+  talk2(S2,'Повесим кормушку! Птички прилетят — покормим их! Запоминай, кто что любит!',2800);
+  const order=['snegir','sinica','vorob', ...['snegir','sinica','vorob','vorob','snegir'].sort(()=>Math.random()-.5)];
+  let i=0, cur=null, lock=true, miss=0;
   const bird=$('r-bird'), want=$('r-want');
+  const showWant=()=>{ want.innerHTML=`<span>${FOOD[BIRDS[cur].food]}</span>`; want.className='want9 show' };
   async function arrive(){
-    if(!alive()) return; cur=order[i]; const b=BIRDS[cur];
-    bird.innerHTML=birdSVG(b); bird.className='bird9 in'; want.innerHTML=''; tone(2200,.06,'sine',0,.03); tone(2600,.06,'sine',.1,.03);
-    await wait(900); if(!alive()) return; want.innerHTML=`<span>${FOOD[b.food]}</span>`; want.className='want9 show';
-    if(i<3) talk2(S2,b.say,1800); lock=false;
+    if(!alive()) return; cur=order[i]; miss=0; const b=BIRDS[cur];
+    bird.innerHTML=birdSVG(b); bird.className='bird9 in'; want.innerHTML=''; want.className='want9'; tone(2200,.06,'sine',0,.03); tone(2600,.06,'sine',.1,.03);
+    await wait(900); if(!alive()) return;
+    if(i<3){ showWant(); talk2(S2,b.say,1900) }
+    else { if(i===3){ talk2(S2,'А теперь без подсказок! Помнишь, кто что любит?',2200); setHint('Вспомни, что любит эта птичка, и нажми на корм') }
+      else talk2(S2,pick(['Кто прилетел?','Чем угостим?','Помнишь, что он любит?']),1200) }
+    lock=false;
   }
   room.querySelector('.foods').addEventListener('click',async e=>{
     const btn=e.target.closest('button'); if(!btn||lock) return; const b=BIRDS[cur];
-    if(btn.dataset.f!==b.food){ restart(btn,'shake'); restart(bird,'shake'); tone(260,.15,'triangle',0,.04,200); say(S2,'<b>Не то!</b> Посмотри в облачко',1000); return }
+    if(btn.dataset.f!==b.food){ restart(btn,'shake'); restart(bird,'shake'); tone(260,.15,'triangle',0,.04,200); miss++;
+      if(i<3) say(S2,'<b>Не то!</b> Посмотри в облачко',1000);
+      else if(miss<2) say(S2,`<b>Не то!</b> Что же любит ${b.name.toLowerCase()}?`,1400);
+      else { showWant(); say(S2,'Подскажу! Вот что он хочет',1400) }
+      return }
     lock=true; want.className='want9'; const f=document.createElement('i'); f.className='crumb9'; f.textContent=FOOD[b.food]; room.appendChild(f);
     await wait(500); if(!alive()) return; f.remove(); bird.classList.add('peck'); [2400,2900,2600].forEach((h,k)=>tone(h,.07,'sine',k*.12,.035)); await wait(900); if(!alive()) return;
-    say(S2,pick(['<b>Чик-чирик!</b>','<b>Спасибо!</b>','<b>Ням!</b>']),800); bird.className='bird9 out'; add2(1,false); i++;
+    say(S2,i>=3&&miss===0?pick(['<b>Запомнил!</b>','<b>Точно!</b>','<b>Молодец!</b>']):pick(['<b>Чик-чирик!</b>','<b>Спасибо!</b>','<b>Ням!</b>']),800); bird.className='bird9 out'; add2(1,false); i++;
     await wait(800); if(!alive()) return; if(i<order.length) arrive(); else add2(0);
   });
-  setTimeout(arrive,2400);
+  setTimeout(arrive,2800);
 };
 
 /* ---- День 10. Прятки: ёжик прячется в сугробе — найди его по примете (колючки, следы, пар, яблочко).
@@ -6102,20 +6115,65 @@ SCENES.adv20=function(alive){
 
 /* ---- День 22. Печенье для Санты: найди пары — переворачивай карточки ---- */
 SCENES.adv22=function(alive){
+  // Мемори по очереди с Фиолетовым: нашёл пару — ходишь ещё раз, не нашёл — ход Фиолетового.
+  // Фиолетовый запоминает открытые карточки, но не всегда (иногда забывает) — его можно обыграть
   room.className='room advkitchen';
   const E=['🍪','🥛','⭐','🎄','⛄','🔔'], cards=[...E,...E].sort(()=>Math.random()-.5);
-  room.innerHTML=`<div class="mem22">${cards.map((c,k)=>`<button class="c22" data-e="${c}" aria-label="Карточка"><span>${c}</span></button>`).join('')}</div>`;
-  advSpider(.14,.9,false);
-  setHint('Открывай карточки и ищи одинаковые');
-  talk2(S2,'Приготовим угощение для Санты! Найди пары!',2400);
-  let open=[], lock=false;
+  room.innerHTML=`<div class="score23 score22" id="r-score"></div><div class="mem22">${cards.map((c,k)=>`<button class="c22" data-k="${k}" data-e="${c}" aria-label="Карточка"><span>${c}</span></button>`).join('')}</div>`;
+  const s=advSpider(.14,.9,false);
+  const P=makeWalker('purple small',{pitch:1.7,rate:1.15,who:'purple',voice:1,label:''}); wearAll(P,['santa']); put(P,{x:s.width*.86,y:s.height*.9});
+  const B=[...room.querySelectorAll('.c22')], seen=new Map();
+  let open=[], lock=true, turn='me', mine=0, his=0;
+  const score=()=>{ $('r-score').innerHTML=`<span class="${turn==='me'?'on':''}">🕷️ ${mine}</span><span class="${turn==='him'?'on':''}" style="color:#8a3fe0">${his} 🟣</span>` };
+  const left=()=>B.filter(b=>!b.classList.contains('ok'));
+  // Фиолетовый запоминает карточку с вероятностью .45
+  const remember=b=>{ if(Math.random()<.45) seen.set(b.dataset.k,b.dataset.e) };
+  async function flip(b){ b.classList.add('up'); sfx.page(); remember(b); open.push(b) }
+  async function check(){
+    const [a,c]=open; open=[];
+    if(a.dataset.e===c.dataset.e){ await wait(350); if(!alive()) return false; a.classList.add('ok','by-'+turn); c.classList.add('ok','by-'+turn); sfx.magic(); seen.delete(a.dataset.k); seen.delete(c.dataset.k);
+      turn==='me'?mine++:his++; p2=mine+his; render2(); score();
+      if(turn==='me') { if(mine===1) talk2(S2,'Ура, пара! Ходи ещё!',1100) } else advChip(P,pick(['Ха! Моя пара!','Я запомнил!','Ещё одна!']),1200,'#8a3fe0');
+      return true }
+    await wait(900); if(!alive()) return false; a.classList.remove('up'); c.classList.remove('up'); return false
+  }
+  async function end(){ lock=true; await wait(600); if(!alive()) return;
+    talk2(S2,mine>his?`Я победил! Счёт ${mine}:${his}!`:mine===his?'Ничья! Поровну угощения для Санты!':`Фиолетовый нашёл больше… Зато Санте всё досталось!`,2600);
+    if(mine<his) advChip(P,'Хи-хи! Я лучше всех запоминаю!',1800,'#8a3fe0'); await wait(2200); if(alive()) add2(0) }
+  async function himTurn(){
+    turn='him'; score(); setHint('Ходит Фиолетовый — смотри и запоминай!'); await wait(900);
+    let chain=0;
+    while(alive()){
+      const L=left(); if(!L.length) return end();
+      const known=L.filter(b=>seen.has(b.dataset.k));
+      // знает пару целиком?
+      let pair=null; for(const x of known) { const y=known.find(z=>z!==x&&z.dataset.e===x.dataset.e); if(y){ pair=[x,y]; break } }
+      let a,c;
+      if(pair){ [a,c]=pair } else { const unk=L.filter(b=>!seen.has(b.dataset.k)); a=pick(unk.length?unk:L) }
+      restart(P.btn,'jump'); await flip(a); await wait(700); if(!alive()) return;
+      if(!c){ const m=L.find(b=>b!==a&&seen.has(b.dataset.k)&&seen.get(b.dataset.k)===a.dataset.e);
+        const unk=L.filter(b=>b!==a&&!seen.has(b.dataset.k)); c=m||pick(unk.length?unk:L.filter(b=>b!==a)) }
+      await flip(c); await wait(500); if(!alive()) return;
+      const ok=await check(); if(!left().length) return end();
+      if(!ok){ advChip(P,pick(['Ой, не то!','Хм…','Эх!']),1000,'#8a3fe0'); break }
+      // больше двух пар подряд он не находит — «устаёт»
+      if(++chain>=2){ await wait(500); advChip(P,'Уф, твой ход!',1000,'#8a3fe0'); break }
+      await wait(600);
+    }
+    if(!alive()) return; turn='me'; score(); setHint('Твой ход! Открой две карточки'); lock=false;
+  }
   room.querySelector('.mem22').addEventListener('click',async e=>{
-    const b=e.target.closest('.c22'); if(!b||lock||b.classList.contains('up')) return;
-    b.classList.add('up'); sfx.page(); open.push(b); if(open.length<2) return;
-    lock=true; const [a,c]=open; open=[];
-    if(a.dataset.e===c.dataset.e){ await wait(300); a.classList.add('ok'); c.classList.add('ok'); sfx.magic(); add2(1); if(p2===2) talk2(S2,'Ура, пара!',900); lock=false }
-    else { await wait(900); if(!alive()) return; a.classList.remove('up'); c.classList.remove('up'); lock=false }
+    const b=e.target.closest('.c22'); if(!b||lock||turn!=='me'||b.classList.contains('up')) return;
+    await flip(b); if(open.length<2) return;
+    lock=true; const ok=await check(); if(!alive()) return;
+    if(!left().length) return end();
+    if(ok){ lock=false; return }
+    himTurn();
   });
+  score(); setHint('Открывай две карточки. Нашёл пару — ходи ещё, нет — ход Фиолетового');
+  talk2(S2,'Соберём угощение для Санты! Играем с Фиолетовым — кто найдёт больше пар?',2800);
+  setTimeout(()=>alive()&&advChip(P,'Я всё-всё запомню!',1500,'#8a3fe0'),2400);
+  setTimeout(()=>{ if(alive()){ lock=false; setHint('Твой ход! Открой две карточки') } },3200);
 };
 
 // реплика любого паука маленьким облачком рядом с ним (чтобы большие облачка не закрывали сцену)
