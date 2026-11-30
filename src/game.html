@@ -5089,13 +5089,13 @@ const ORN_PURPLE=`<svg class="ornsvg" viewBox="0 0 40 44" aria-hidden="true"><pa
   <circle cx="17.9" cy="17.9" r="1" fill="#222"/><circle cx="22.7" cy="17.9" r="1" fill="#222"/><path d="M17.5 21.5 Q20 23.5 22.5 21.5" stroke="#222" stroke-width="1" fill="none" stroke-linecap="round"/>
   <circle cx="16" cy="27" r="2" fill="#fff" opacity=".35"/></svg>`;
 const ADV=[null,
-  {t:'Первый снег',        o:'❄️', goal:15, unit:'снежинок', done:'Ням! Холодненько и вкусно!'},
+  {t:'Горячий шоколад',    o:'☕', goal:4,  unit:'кружки',   done:'Всем хватило шоколада!'},
   {t:'Слепи снеговика',    o:'⛄', goal:6,  unit:'',         done:'Привет, снеговик!'},
   {t:'Найди пары варежкам',o:'🧤', goal:4,  unit:'пары',     done:'Все лапки в тепле!'},
   {t:'Печём пряники',      o:'🍪', goal:9,  unit:'',         done:'Вкусные пряники!'},
   {t:'Снежки с Фиолетовым',o:ORN_PURPLE, goal:1,  unit:'', done:'Вот это меткость!', ownBar:true},
   {t:'Волшебная гирлянда', o:'💡', goal:7,  unit:'',         done:'Гирлянда сияет!'},
-  {t:'Горячий шоколад',    o:'☕', goal:4,  unit:'кружки',   done:'Всем хватило шоколада!'},
+  {t:'Снегопад',           o:'❄️', goal:15, unit:'снежинок', done:'Ням! Холодненько и вкусно!'},
   {t:'Каток',              o:'⛸️', goal:21, unit:'',          done:'Чемпион катка!'},
   {t:'Кормушка',           o:'🐦', goal:8,  unit:'птичек',   done:'Все птички сыты!'},
   {t:'Ёжик в сугробе',     o:'🦔', goal:5,  unit:'раз',      done:'Ёжик нашёлся!'},
@@ -5215,16 +5215,16 @@ SCENES.cal=function(alive){
   })();
 };
 
-/* ---- День 1. Первый снег: ловить снежинки — они летят пауку в рот.
+/* ---- День 7. Снегопад: ловить снежинки — они летят пауку в рот.
    Вместе со снегом падают последние осенние листики — их трогать нельзя (паук плюётся, минус снежинка).
    Пропущенные снежинки ложатся на землю и наметают сугробы; листики остаются лежать на снегу;
    а если снежинка упадёт прямо на паука — он чихает. Чем ближе к концу, тем быстрее снег и больше листиков ---- */
-SCENES.adv1=function(alive){
+SCENES.adv7=function(alive){
   room.className='room advday';
   room.innerHTML=`<div class="snowground"></div><div class="drifts1" id="r-drifts"></div>`;
   S2=makeMain('small'); wearAll(S2,['santa']); const s=rr(); put(S2,{x:s.width*.5,y:s.height*.74});
   setHint('Нажимай на снежинки — паук их поймает! Листики не трогай');
-  talk2(S2,'Ура, первый снег! Давай ловить снежинки! Только листики — фу, невкусные!',2800);
+  talk2(S2,'Ура, снегопад! Давай ловить снежинки! Только листики — фу, невкусные!',2800);
   // сугробы: делим землю на полоски, каждая упавшая снежинка подсыпает снега в свою полоску (и чуть-чуть в соседние)
   const groundY=x=>{ const W=s.width, u=(x/W-.5)*2; return s.height*(.835+.035*u*u) };
   const NB=9, heap=Array(NB).fill(0), dr=$('r-drifts');
@@ -5570,10 +5570,10 @@ SCENES.adv6=function(alive){
   setTimeout(()=>alive()&&next(),500);
 };
 
-/* ---- День 7. Горячий шоколад: кафе для пауков. Каждый гость заказывает зефирки (а потом и печенье).
+/* ---- День 1. Горячий шоколад: кафе для пауков. Каждый гость заказывает зефирки (а потом и печенье).
    Кружка сама не закрывается — надо самому нажать «Подать», так что лишнее легко положить; лишнюю зефирку
    можно съесть (нажать на неё). Заказы усложняются: «на одну больше, чем Красному», «сколько у паука лапок» ---- */
-SCENES.adv7=function(alive){
+SCENES.adv1=function(alive){
   room.className='room advkitchen cafe7';
   room.innerHTML=`<div class="mug" id="r-mug"><svg class="cup7" viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="57" cy="91" rx="54" ry="7" fill="#0002"/><ellipse cx="57" cy="88" rx="54" ry="9" fill="#fbf6ee" stroke="#d6c7b2" stroke-width="1.2"/><ellipse cx="57" cy="86.5" rx="40" ry="5.5" fill="#efe4d3"/><ellipse cx="57" cy="88" rx="54" ry="9" fill="none" stroke="#d9a63a" stroke-width="1"/><path d="M99 30 C116 26 121 44 110 56 C104 62 94 64 88 63" fill="none" stroke="#e8ddd0" stroke-width="7" stroke-linecap="round"/><path d="M99 30 C116 26 121 44 110 56 C104 62 94 64 88 63" fill="none" stroke="#fbf6ee" stroke-width="4.5" stroke-linecap="round"/><path d="M13 20 C14 52 26 78 44 84 L70 84 C88 78 100 52 101 20 Z" fill="url(#cupg7)" stroke="#d6c7b2" stroke-width="1"/><path d="M15.5 36 C 40 44 74 44 99 36 L98 46 C74 54 40 54 16.5 46 Z" fill="#d23a32"/><g fill="#fff" opacity=".9"><circle cx="30" cy="45" r="1.4"/><circle cx="44" cy="48" r="1.4"/><circle cx="57" cy="49" r="1.4"/><circle cx="70" cy="48" r="1.4"/><circle cx="84" cy="45" r="1.4"/></g><path d="M24 58 C28 70 34 77 40 80" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/><ellipse cx="57" cy="20" rx="44" ry="9.5" fill="#fbf6ee" stroke="#d9a63a" stroke-width="1.6"/><defs><linearGradient id="cupg7" x1="0" x2="1"><stop offset="0" stop-color="#efe6da"/><stop offset=".35" stop-color="#fffdf9"/><stop offset="1" stop-color="#e4d8c8"/></linearGradient></defs></svg><div class="cocoa"><div class="mallows" id="r-ml"></div></div><i class="handle"></i><div class="steam"><i></i><i></i><i></i></div></div>
     <div class="mlbag" id="r-bag" role="button" aria-label="Пакет с зефирками"><span>зефир</span></div>
