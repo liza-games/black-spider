@@ -732,7 +732,11 @@ footer button:focus-visible,#replay:focus-visible{outline:2px solid var(--accent
 .serve7:active{translate:-50% 3px;box-shadow:0 1px 0 #8f1f19}
 .serve7[hidden]{display:none}
 .cafe7 .mugnum{top:2.5%;font-size:clamp(13px,3.8vw,16px);bottom:auto;white-space:normal;text-align:center;width:max-content;max-width:88%;line-height:1.3}
-.cafe7 .mug{left:42%;top:27%;width:min(40%,24vh)}
+.cafe7 .mug{left:44%;top:27%;width:min(56%,34vh);aspect-ratio:120/100;background:none;box-shadow:none;border-radius:0}
+.cafe7 .mug .handle{display:none}
+.cafe7 .cup7{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 6px 8px #0002)}
+.cafe7 .cocoa{left:13%;width:69%;top:11.3%;height:16%;background:radial-gradient(ellipse at 50% 40%,#8a5030,#4f2a16 80%)}
+.cafe7 .steam{left:10%;right:28%;top:-24%}
 .cafe7 .mlbag{right:4%;top:22%;width:21%}
 .cafe7 .ckjar7{left:auto;right:5%;top:52%;width:19%}
 @keyframes squish{50%{scale:1.08 .9}}
@@ -5549,7 +5553,7 @@ SCENES.adv6=function(alive){
    можно съесть (нажать на неё). Заказы усложняются: «на одну больше, чем Красному», «сколько у паука лапок» ---- */
 SCENES.adv7=function(alive){
   room.className='room advkitchen cafe7';
-  room.innerHTML=`<div class="mug" id="r-mug"><div class="cocoa"><div class="mallows" id="r-ml"></div></div><i class="handle"></i><div class="steam"><i></i><i></i><i></i></div></div>
+  room.innerHTML=`<div class="mug" id="r-mug"><svg class="cup7" viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="57" cy="91" rx="54" ry="7" fill="#0002"/><ellipse cx="57" cy="88" rx="54" ry="9" fill="#fbf6ee" stroke="#d6c7b2" stroke-width="1.2"/><ellipse cx="57" cy="86.5" rx="40" ry="5.5" fill="#efe4d3"/><ellipse cx="57" cy="88" rx="54" ry="9" fill="none" stroke="#d9a63a" stroke-width="1"/><path d="M99 30 C116 26 121 44 110 56 C104 62 94 64 88 63" fill="none" stroke="#e8ddd0" stroke-width="7" stroke-linecap="round"/><path d="M99 30 C116 26 121 44 110 56 C104 62 94 64 88 63" fill="none" stroke="#fbf6ee" stroke-width="4.5" stroke-linecap="round"/><path d="M13 20 C14 52 26 78 44 84 L70 84 C88 78 100 52 101 20 Z" fill="url(#cupg7)" stroke="#d6c7b2" stroke-width="1"/><path d="M15.5 36 C 40 44 74 44 99 36 L98 46 C74 54 40 54 16.5 46 Z" fill="#d23a32"/><g fill="#fff" opacity=".9"><circle cx="30" cy="45" r="1.4"/><circle cx="44" cy="48" r="1.4"/><circle cx="57" cy="49" r="1.4"/><circle cx="70" cy="48" r="1.4"/><circle cx="84" cy="45" r="1.4"/></g><path d="M24 58 C28 70 34 77 40 80" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/><ellipse cx="57" cy="20" rx="44" ry="9.5" fill="#fbf6ee" stroke="#d9a63a" stroke-width="1.6"/><defs><linearGradient id="cupg7" x1="0" x2="1"><stop offset="0" stop-color="#efe6da"/><stop offset=".35" stop-color="#fffdf9"/><stop offset="1" stop-color="#e4d8c8"/></linearGradient></defs></svg><div class="cocoa"><div class="mallows" id="r-ml"></div></div><i class="handle"></i><div class="steam"><i></i><i></i><i></i></div></div>
     <div class="mlbag" id="r-bag" role="button" aria-label="Пакет с зефирками"><span>зефир</span></div>
     <div class="ckjar7" id="r-ck" role="button" aria-label="Печенье"><span>🍪</span></div>
     <div class="mugnum" id="r-num"></div><button class="serve7" id="r-serve">Подать ☕</button>`;
