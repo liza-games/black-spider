@@ -1730,6 +1730,15 @@
 "'Открывай две карточки. Нашёл пару — ходи ещё, нет — ход Фиолетового'": "\"Open two cards. Found a pair — go again; if not — Purple's turn\"",
 "'Соберём угощение для Санты! Играем с Фиолетовым — кто найдёт больше пар?'": "\"Let's gather treats for Santa! Playing with Purple — who finds more pairs?\"",
 "'Я всё-всё запомню!'": "\"I'll remember everything!\"",
-"'Уф, твой ход!'": "'Phew, your turn!'"
+"'Уф, твой ход!'": "'Phew, your turn!'",
+"'Нажимай на снежинки — паук их поймает! Листики не трогай'": "'Tap the snowflakes — the spider will catch them! Leave the leaves alone'",
+"'Ура, первый снег! Давай ловить снежинки! Только листики — фу, невкусные!'": "\"Hooray, first snow! Let's catch snowflakes! But leaves — yuck, not tasty!\"",
+"'Листик'": "'Leaf'",
+"'<b>Фу!</b>'": "'<b>Yuck!</b>'",
+"'<b>Тьфу!</b>'": "'<b>Ptooey!</b>'",
+"'<b>Это листик!</b>'": "\"<b>That's a leaf!</b>\"",
+"'<b>Фу! Это же листик!</b> Его не едят'": "\"<b>Yuck! That's a leaf!</b> You can't eat it\"",
+"'<b>Золотая — за две!</b>'": "'<b>Golden — counts as two!</b>'",
+"'<b>Волшебная снежинка!</b> Она за две!'": "'<b>A magic snowflake!</b> It counts as two!'"
 }
 }

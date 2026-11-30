@@ -638,6 +638,9 @@ footer button:focus-visible,#replay:focus-visible{outline:2px solid var(--accent
 .advmagic{position:absolute;left:3%;top:3%;display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:14px;background:#fff3;color:#fff;font:800 13px var(--body);z-index:4}
 .advmagic button{width:28px;height:28px;border-radius:50%;border:0;background:#fff;color:#22335c;font:900 16px var(--body);cursor:pointer}
 .flake{position:absolute;left:0;top:0;border:0;background:none;padding:6px;color:#fff;text-shadow:0 0 6px #7fb8e8,0 0 2px #5a9fd6;cursor:pointer;z-index:4;line-height:1;will-change:transform}
+.flake.gold1{color:#ffd84a;text-shadow:0 0 10px #ffb300,0 0 3px #e09a00}
+.flake.leaf1{text-shadow:none}
+.flake.bad1{opacity:.5}
 .sball{position:absolute;left:0;top:0;will-change:transform;border-radius:50%;z-index:4;background:radial-gradient(circle at 35% 30%,#fff,#e3eef7);box-shadow:inset -4px -6px 0 #cfdfec;z-index:3}
 .sball::after{content:"";position:absolute;left:30%;top:20%;width:14%;height:14%;border-radius:50%;background:#d6e6f2}
 .sman{position:absolute;left:70%;bottom:13%;width:34%;height:70%;translate:-50% 0;z-index:2}
@@ -5060,7 +5063,7 @@ const ORN_PURPLE=`<svg class="ornsvg" viewBox="0 0 40 44" aria-hidden="true"><pa
   <circle cx="17.9" cy="17.9" r="1" fill="#222"/><circle cx="22.7" cy="17.9" r="1" fill="#222"/><path d="M17.5 21.5 Q20 23.5 22.5 21.5" stroke="#222" stroke-width="1" fill="none" stroke-linecap="round"/>
   <circle cx="16" cy="27" r="2" fill="#fff" opacity=".35"/></svg>`;
 const ADV=[null,
-  {t:'Первый снег',        o:'❄️', goal:10, unit:'снежинок', done:'Ням! Холодненько и вкусно!'},
+  {t:'Первый снег',        o:'❄️', goal:12, unit:'снежинок', done:'Ням! Холодненько и вкусно!'},
   {t:'Слепи снеговика',    o:'⛄', goal:6,  unit:'',         done:'Привет, снеговик!'},
   {t:'Найди пары варежкам',o:'🧤', goal:4,  unit:'пары',     done:'Все лапки в тепле!'},
   {t:'Печём пряники',      o:'🍪', goal:9,  unit:'',         done:'Вкусные пряники!'},
@@ -5182,31 +5185,41 @@ SCENES.cal=function(alive){
   })();
 };
 
-/* ---- День 1. Первый снег: ловить снежинки — они летят пауку в рот ---- */
+/* ---- День 1. Первый снег: ловить снежинки — они летят пауку в рот.
+   Вместе со снегом падают последние осенние листики — их трогать нельзя (паук плюётся, минус снежинка).
+   Иногда летит золотая волшебная снежинка — она за две. Чем ближе к концу, тем быстрее снегопад ---- */
 SCENES.adv1=function(alive){
   room.className='room advday';
   room.innerHTML=`<div class="snowground"></div>`;
   S2=makeMain('small'); wearAll(S2,['santa']); const s=rr(); put(S2,{x:s.width*.5,y:s.height*.74});
-  setHint('Нажимай на снежинки — паук их поймает!');
-  talk2(S2,'Ура, первый снег! Давай ловить снежинки!',2400);
+  setHint('Нажимай на снежинки — паук их поймает! Листики не трогай');
+  talk2(S2,'Ура, первый снег! Давай ловить снежинки! Только листики — фу, невкусные!',2800);
   // снежинки двигаем сами (не CSS-анимацией): тогда точно знаем, где снежинка в момент нажатия, и летит она к пауку оттуда
-  let caught=0; const flakes=[];
+  let caught=0, n=0, leafSaid=0, goldSaid=0; const flakes=[];
   (function spawn(){
     if(!alive()||p2>=EPX[l2].goal) return;
-    const f=document.createElement('button'); f.className='flake'; f.setAttribute('aria-label','Снежинка'); f.textContent='❄';
-    const st=rr(), o={el:f,x:rand(.08,.92)*st.width,y:-30,vy:rand(60,95),sway:rand(15,35),ph:rand(0,6),rot:0,vr:rand(-60,60),eat:0};
-    f.style.fontSize=rand(30,44)+'px'; room.appendChild(f); flakes.push(o);
-    f.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); if(o.eat) return;
-      const m=anchor(S2.btn,.5,.62); o.eat=1; o.fx=o.x; o.fy=o.y; o.tx=m.x; o.ty=m.y; o.t=0; f.classList.add('eaten'); tone(rand(1500,2100),.08,'sine',0,.04) };
-    setTimeout(spawn,rand(550,900));
+    n++; const r=Math.random(), kind=n<4?'flake':n===7?'gold':r<.26?'leaf':r<.31?'gold':'flake';
+    const f=document.createElement('button'); f.className='flake'+(kind==='gold'?' gold1':kind==='leaf'?' leaf1':''); f.setAttribute('aria-label',kind==='leaf'?'Листик':'Снежинка');
+    f.textContent=kind==='leaf'?pick(['🍂','🍁']):'❄';
+    const st=rr(), sp=1+p2/EPX[l2].goal*.7, o={el:f,kind,x:rand(.08,.92)*st.width,y:-30,vy:rand(60,95)*sp*(kind==='gold'?1.35:kind==='leaf'?.85:1),sway:rand(15,35)*(kind==='leaf'?1.8:1),ph:rand(0,6),rot:0,vr:rand(-60,60)*(kind==='leaf'?2:1),eat:0};
+    f.style.fontSize=(kind==='gold'?rand(40,48):kind==='leaf'?rand(30,38):rand(30,44))+'px'; room.appendChild(f); flakes.push(o);
+    f.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); if(o.eat||o.bad) return;
+      if(kind==='leaf'){ o.bad=1; f.classList.add('bad1'); o.vy=420; o.vr=600; restart(S2.btn,'shake'); tone(220,.18,'sawtooth',0,.04,140);
+        say(S2,leafSaid++?pick(['<b>Фу!</b>','<b>Тьфу!</b>','<b>Это листик!</b>']):'<b>Фу! Это же листик!</b> Его не едят',1100);
+        if(caught>0){ caught--; add2(-1) } return }
+      const m=anchor(S2.btn,.5,.62); o.eat=1; o.fx=o.x; o.fy=o.y; o.tx=m.x; o.ty=m.y; o.t=0; f.classList.add('eaten'); tone(rand(1500,2100),.08,'sine',0,.04);
+      if(kind==='gold') [1568,2093,2637].forEach((h,i)=>tone(h,.1,'sine',i*.07,.035)) };
+    setTimeout(spawn,rand(550,900)/sp);
   })();
   let last=performance.now();
   (function tick(now){
     if(!alive()) return; const dt=Math.min(.05,(now-last)/1000); last=now; const H=rr().height;
     for(let i=flakes.length-1;i>=0;i--){ const o=flakes[i], f=o.el;
       if(o.eat){ o.t=Math.min(1,o.t+dt/.4); const k=o.t*o.t; o.x=o.fx+(o.tx-o.fx)*k; o.y=o.fy+(o.ty-o.fy)*k;
-        if(o.t>=1){ f.remove(); flakes.splice(i,1); sfx.chomp(1.3); restart(S2.btn,'jump'); caught++;
-          if(caught%4===2) say(S2,pick(['<b>Ням!</b>','<b>Холодненько!</b>','<b>Вкусно!</b>','<b>Ещё!</b>']),800); add2(1); continue } }
+        if(o.t>=1){ f.remove(); flakes.splice(i,1); sfx.chomp(1.3); restart(S2.btn,'jump');
+          if(o.kind==='gold'){ const c=center(S2.btn); burst(c.cx,c.cy,16,4,['#ffd84a','#fff4b0','#fff']); const k2=Math.min(2,EPX[l2].goal-p2); caught+=k2;
+            say(S2,goldSaid++?'<b>Золотая — за две!</b>':'<b>Волшебная снежинка!</b> Она за две!',1100); add2(k2); continue }
+          caught++; if(caught%4===2) say(S2,pick(['<b>Ням!</b>','<b>Холодненько!</b>','<b>Вкусно!</b>','<b>Ещё!</b>']),800); add2(1); continue } }
       else { o.y+=o.vy*dt; o.ph+=dt*1.3; o.rot+=o.vr*dt; if(o.y>H+40){ f.remove(); flakes.splice(i,1); continue } }
       const sx=o.eat?0:Math.sin(o.ph)*o.sway;
       f.style.transform=`translate(${(o.x+sx-f.offsetWidth/2).toFixed(1)}px,${(o.y-f.offsetHeight/2).toFixed(1)}px) rotate(${o.rot.toFixed(0)}deg) scale(${o.eat?1-.7*o.t:1})`; }
