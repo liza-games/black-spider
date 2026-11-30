@@ -458,7 +458,7 @@ footer button:focus-visible,#replay:focus-visible{outline:2px solid var(--accent
 .wishes16.gone{opacity:0;pointer-events:none}
 .wishes16 button{aspect-ratio:1.3;border:0;border-radius:16px;background:#fff;box-shadow:0 4px 10px #0002;font-size:clamp(30px,9vw,44px);cursor:pointer}
 .wishes16 button:disabled{opacity:.3}
-.mand17{position:absolute;z-index:2;left:50%;top:6%;width:min(78%,52vh);translate:-50% 0;overflow:visible}
+.room svg.mand17,.mand17{position:absolute;z-index:2;left:50%;top:4%;width:min(54%,30vh);translate:-50% 0;overflow:visible}
 .sl17{fill:#ffb347;stroke:#fff3d6;stroke-width:3;cursor:pointer;transition:opacity .3s,scale .3s;transform-origin:100px 100px}
 .sl17.off{opacity:0;scale:.6;pointer-events:none}
 .pe17{fill:#ff8c1a;stroke:#e8740a;stroke-width:2;cursor:pointer;transition:translate .6s ease-in,opacity .6s,rotate .6s;transform-box:fill-box;transform-origin:center}
@@ -551,6 +551,26 @@ footer button:focus-visible,#replay:focus-visible{outline:2px solid var(--accent
 .pad14.him{background:linear-gradient(#a56ae8,#7a3cc9);box-shadow:0 3px 0 #4f2386}
 .ball14{position:absolute;left:0;top:0;z-index:4;will-change:transform;pointer-events:none}
 .ball14 svg{display:block;width:100%}
+.plate17{position:absolute;width:76px;min-height:30px;translate:-50% 0;padding:6px;border-radius:50%/40%;background:#fff;box-shadow:inset 0 -4px 0 #e6e0d2,0 3px 8px #0002;display:flex;flex-wrap:wrap;gap:2px;justify-content:center;align-content:center;cursor:pointer;z-index:3}
+.plate17 .sl{width:16px;height:10px;border-radius:10px 10px 2px 2px;background:#ffb347;border:1.5px solid #fff3d6;box-sizing:border-box;animation:pop .25s}
+.items18{position:absolute;left:4%;right:4%;bottom:5%;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;z-index:2}
+.items18 button{aspect-ratio:1.4;border:0;border-radius:16px;background:#fff;box-shadow:0 4px 10px #0002;font-size:clamp(28px,8vw,40px);cursor:pointer}
+.papers18[hidden],.items18[hidden]{display:none}
+.wind21{position:absolute;left:-60%;top:20%;width:60%;height:50%;z-index:4;pointer-events:none;opacity:0;background:repeating-linear-gradient(transparent 0 18px,#ffffff55 18px 20px,transparent 20px 44px);filter:blur(1px)}
+.wind21.go{animation:wind21 .9s ease-in forwards}.wind21.go.rev{animation-name:wind21r}
+@keyframes wind21{0%{left:-60%;opacity:0}20%{opacity:1}100%{left:110%;opacity:0}}
+@keyframes wind21r{0%{left:110%;opacity:0}20%{opacity:1}100%{left:-60%;opacity:0}}
+.run20{animation:run20 .7s ease-in forwards}
+@keyframes run20{to{translate:-160px -30px;opacity:0}}
+.tug23{position:absolute;left:50%;top:46%;width:40%;height:50px;display:flex;align-items:center;z-index:2}
+.tug23 i{width:20%;height:70%;background:var(--c);clip-path:polygon(0 0,100% 20%,100% 80%,0 100%);transition:translate .3s,opacity .4s}
+.tug23 i:last-child{clip-path:polygon(0 20%,100% 0,100% 100%,0 80%)}
+.tug23 b{flex:1;height:100%;border-radius:8px;background:repeating-linear-gradient(90deg,var(--c) 0 12px,#fff6 12px 16px),var(--c)}
+.tug23.bang i:first-child{translate:-60px 0;opacity:0}.tug23.bang i:last-child{translate:60px 0;opacity:0}.tug23.bang b{opacity:0;transition:opacity .3s}
+.surp23{position:absolute;translate:-50% -50%;font-size:clamp(34px,10vw,48px);line-height:1;z-index:6;transition:left .5s ease-out,top .5s ease-out;pointer-events:none}
+.surp23.fly{animation:fly23 2.4s ease-in .5s forwards}
+@keyframes fly23{to{translate:-50% -400px;opacity:0}}
+.score23{position:absolute;left:50%;top:6%;translate:-50% 0;display:flex;gap:18px;padding:6px 14px;border-radius:14px;background:#fff;box-shadow:0 3px 8px #0002;font:900 18px var(--body);z-index:3}
 .room.advday{background:linear-gradient(#bfe3f5,#e8f4fb 70%)}
 .room.advkitchen{background:linear-gradient(#f6e3c8,#efd2ad);}
 .room.advkitchen::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:repeating-linear-gradient(90deg,#d9b48a 0 40px,#cfa678 40px 80px);z-index:0}
@@ -5042,13 +5062,13 @@ const ADV=[null,
   {t:'Снежный пинг-понг', o:'🔴', goal:5,  unit:'очков',   done:'Победа! Пять очков!'},
   {t:'Морозные узоры',     o:'🌬️', goal:3,  unit:'окошка',   done:'Какие чудеса за окном!'},
   {t:'Письмо Санте', o:'✉️', goal:8,  unit:'',         done:'Письмо улетело!'},
-  {t:'Мандаринка',         o:'🍊', goal:14, unit:'',         done:'Вкусно пахнет Рождеством!'},
-  {t:'Упакуй подарки',     o:'🎁', goal:6,  unit:'',         done:'Подарки готовы!'},
+  {t:'Мандаринка',         o:'🍊', goal:4,  unit:'',         done:'Вкусно и поровну!'},
+  {t:'Подарки друзьям',    o:'🎁', goal:9,  unit:'',         done:'Все друзья с подарками!'},
   {t:'Снежная крепость',   o:'🏰', goal:8,  unit:'кирпичей', done:'Неприступная крепость!'},
   {t:'Олени Санты',  o:'🦌', goal:8,  unit:'оленей',   done:'Упряжка готова!'},
-  {t:'Фонарики',           o:'🏮', goal:10, unit:'',         done:'Как светло и красиво!'},
+  {t:'Фонарики на ветру',  o:'🏮', goal:8,  unit:'фонариков', done:'Как светло и красиво!'},
   {t:'Угощение для Санты',o:'🍪',goal:6,unit:'пар',     done:'Санта будет рад!'},
-  {t:'Хлопушки',           o:'🎉', goal:5,  unit:'',         done:'Бах! Бах! Ура!'},
+  {t:'Хлопушки',           o:'🎉', goal:5,  unit:'хлопушек', done:'Бах! Бах! Ура!'},
   {t:'Рождественская звезда',o:'⭐',goal:24, unit:'',         done:'С Рождеством!'}
 ];
 var EP8=[{key:'cal',title:'Адвент-календарь',goal:1,unit:'',done:''},...ADV.slice(1).map((d,i)=>({key:'adv'+(i+1),title:d.t,goal:d.goal,unit:d.unit,done:d.done,ownBar:d.ownBar}))];
@@ -6019,49 +6039,6 @@ SCENES.adv16=function(alive){
   })();
 };
 
-/* ---- День 17. Мандарин: почисти кожуру и съешь дольки, считая их ---- */
-SCENES.adv17=function(alive){
-  room.className='room advkitchen';
-  const seg=(a0,a1,r)=>{ const p=a=>[100+Math.cos(a)*r,100+Math.sin(a)*r]; const [x0,y0]=p(a0),[x1,y1]=p(a1); return `M100 100 L${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z` };
-  const TAU=Math.PI*2;
-  room.innerHTML=`<svg class="mand17" viewBox="0 0 200 200" id="r-mand">
-    <g id="r-sl">${Array.from({length:8},(_,k)=>`<path class="sl17" d="${seg(k*TAU/8+.03,(k+1)*TAU/8-.03,74)}"/>`).join('')}</g>
-    <g id="r-peel">${Array.from({length:6},(_,k)=>`<path class="pe17" d="${seg(k*TAU/6,(k+1)*TAU/6+.01,82)}"/>`).join('')}</g>
-    <path d="M100 18 q8 -14 22 -12 q-8 12 -22 12" fill="#4fae5a"/></svg>`;
-  advSpider(.86,.84,false);
-  setHint('Нажимай на кожуру — чисти мандарин');
-  talk2(S2,'Мандаринка! Сначала почистим!',2000);
-  let peel=6, eaten=0; const NUM=['раз','два','три','четыре','пять','шесть','семь','восемь'];
-  $('r-mand').addEventListener('pointerdown',e=>{
-    const t=e.target;
-    if(t.classList.contains('pe17')&&!t.classList.contains('off')){ t.classList.add('off'); t.style.setProperty('--dx',rand(-60,60)+'px'); noise(.12,3000,1200,.05); burst(e.clientX,e.clientY,8,3,['#ff9a2e','#ffd28a']); add2(1,false);
-      if(--peel===0){ setHint('Нажимай на дольки — паук их съест'); talk2(S2,'Какой сочный! Будем есть по долечке!',2000) } return }
-    if(!peel&&t.classList.contains('sl17')&&!t.classList.contains('off')){ t.classList.add('off'); sfx.chomp(1); restart(S2.btn,'jump');
-      const w=NUM[eaten++]; say(S2,`<b>${w}!</b>`,700); speak(w,S2.pitch,S2.rate,S2.who,S2.voice); add2(1) }
-  });
-};
-
-/* ---- День 18. Упакуй подарки: выбери бумагу и завяжи бантик ---- */
-SCENES.adv18=function(alive){
-  room.className='room advkitchen';
-  const P=[['#e8483c','#fff'],['#3d8fe0','#ffd84a'],['#4fae5a','#ff7ab0']];
-  room.innerHTML=`<div class="gift18" id="r-gift"><span id="r-in"></span><i class="bow18"></i></div><div class="pile18" id="r-pile"></div>
-    <div class="papers18">${P.map(([a,b],k)=>`<button data-k="${k}" style="--a:${a};--b:${b}" aria-label="Бумага"></button>`).join('')}<button class="rib18" aria-label="Бантик">🎀</button></div>`;
-  advSpider(.86,.15,true);
-  const ITEMS=[['🧸','Мишка — для мамы!'],['🚂','Паровоз — для папы!'],['🧦','Носочки — для Фиолетового!']];
-  let g=0, step=0; const gift=$('r-gift'), inn=$('r-in');
-  function next(){ step=0; gift.className='gift18'; gift.style.removeProperty('--a'); inn.textContent=ITEMS[g][0]; restart(gift,'pop'); talk2(S2,ITEMS[g][1],1800); setHint('Выбери бумагу для подарка') }
-  room.querySelector('.papers18').addEventListener('click',async e=>{
-    const b=e.target.closest('button'); if(!b) return;
-    if(b.classList.contains('rib18')){ if(step!==1){ restart(b,'shake'); say(S2,'Сначала бумагу!',900); return }
-      step=2; gift.classList.add('tied'); sfx.magic(); add2(1,false); await wait(900); if(!alive()) return;
-      const m=document.createElement('i'); m.style.background=`repeating-linear-gradient(45deg,${gift.style.getPropertyValue('--a')} 0 6px,${gift.style.getPropertyValue('--b')} 6px 10px)`; $('r-pile').appendChild(m);
-      if(++g<ITEMS.length) next(); else { talk2(S2,'Все подарки готовы!',1600); add2(0) } return }
-    if(step!==0) return; step=1; gift.style.setProperty('--a',P[b.dataset.k][0]); gift.style.setProperty('--b',P[b.dataset.k][1]); gift.classList.add('wrapped'); sfx.page(); add2(1,false); setHint('Теперь завяжи бантик 🎀')
-  });
-  setHint('Выбери бумагу для подарка'); setTimeout(()=>alive()&&next(),500);
-};
-
 /* ---- День 19. Снежная крепость: блок ездит туда-сюда, нажми — он ляжет на башню ---- */
 SCENES.adv19=function(alive){
   room.className='room advday';
@@ -6090,36 +6067,26 @@ SCENES.adv20=function(alive){
   room.className='room advday';
   room.innerHTML=`<div class="snowground"></div><div class="trees20">${Array.from({length:5},(_,k)=>`<div class="t20" data-k="${k}"><span class="deer20">🦌</span><b>🌲</b></div>`).join('')}</div><div class="team20" id="r-team">🛷</div>`;
   advSpider(.86,.14,true);
-  setHint('Нажимай на оленей, когда они выглядывают');
+  setHint('Лови только оленей! Других зверей не трогай');
   talk2(S2,'Олени разбежались! Соберём упряжку Санте!',2400);
   const T=room.querySelectorAll('.t20'); let cur=null, hideT=0, n=0;
-  function peek(){ if(!alive()||n>=8) return; const k=Math.floor(Math.random()*T.length); cur=T[k]; cur.classList.add('up'); if(n===7) cur.classList.add('rudy');
+  // из-за ёлок выглядывают и другие звери — их ловить не надо, а то олень в упряжке испугается и убежит
+  const DEC=[['🐇','Я заяц, а не олень!'],['🦊','Я лиса! Какой я тебе олень?'],['🦉','Угу! Я сова!'],['🐿️','Я белка! Мне некогда!']];
+  function peek(){ if(!alive()||n>=8) return; const k=Math.floor(Math.random()*T.length); cur=T[k];
+    const dec=n>=1&&n<7&&Math.random()<.35?pick(DEC):null; cur.dataset.dec=dec?dec[1]:''; cur.querySelector('.deer20').textContent=dec?dec[0]:'🦌';
+    cur.classList.add('up'); if(n===7) cur.classList.add('rudy');
     hideT=setTimeout(()=>{ if(!alive()) return; cur?.classList.remove('up'); cur=null; setTimeout(peek,rand(300,700)) },Math.max(900,1600-n*80)) }
   room.querySelector('.trees20').addEventListener('pointerdown',async e=>{
     const t=e.target.closest('.t20'); if(!t||t!==cur) return; clearTimeout(hideT); cur=null; t.classList.remove('up');
+    if(t.dataset.dec){ const q=document.createElement('span'); q.className='q10'; q.textContent=t.dataset.dec; t.appendChild(q); setTimeout(()=>q.remove(),1600); speak(t.dataset.dec,1.5,1.15,'B',1); sfx.boing();
+      const runner=$('r-team').querySelector('span:not(.rudy)'); if(runner){ runner.classList.add('run20'); setTimeout(()=>runner.remove(),700); n--; p2=n; render2(); talk2(S2,'Ой! Олень испугался и убежал!',1500) }
+      setTimeout(peek,900); return }
     const rudy=t.classList.contains('rudy'); t.classList.remove('rudy');
     n++; $('r-team').insertAdjacentHTML('afterbegin',`<span${rudy?' class="rudy"':''}>🦌</span>`); [880,1175,1318].forEach((f,i)=>tone(f,.1,'sine',i*.07,.04));
     if(rudy) talk2(S2,'А это Рудольф с красным носом! Он ведёт упряжку!',2200); else if(n%3===0) talk2(S2,pick(['Попался!','Ещё один!','Скорее в упряжку!']),1100);
-    add2(1); if(n<8) setTimeout(peek,500);
+    p2=n; render2(); if(n>=8) add2(0); else setTimeout(peek,500);
   });
   setTimeout(peek,2000);
-};
-
-/* ---- День 21. Фонарики: зажги их по порядку — от 1 до 10 ---- */
-SCENES.adv21=function(alive){
-  room.className='room advnight';
-  const pos=[[18,30],[48,22],[78,30],[30,48],[62,44],[86,56],[14,64],[44,66],[72,74],[24,84]].sort(()=>Math.random()-.5);
-  room.innerHTML=`<div class="snowground"></div>${pos.map(([x,y],k)=>`<button class="lan21" data-n="${k+1}" style="left:${x}%;top:${y}%" aria-label="Фонарик"><i></i><b>${k+1}</b></button>`).join('')}`;
-  advSpider(.9,.12,true);
-  setHint('Зажигай фонарики по порядку: 1, 2, 3…');
-  talk2(S2,'Темно! Зажжём фонарики по порядку — от одного до десяти!',2600);
-  let want=1;
-  room.addEventListener('click',e=>{
-    const b=e.target.closest('.lan21'); if(!b||b.classList.contains('on')) return;
-    if(+b.dataset.n!==want){ restart(b,'shake'); tone(220,.15,'triangle',0,.04); say(S2,`Сначала <b>${want}</b>!`,900); return }
-    b.classList.add('on'); jingle9(want-1); speak(String(want),S2.pitch,S2.rate,S2.who,S2.voice); const c=center(b); burst(c.cx,c.cy,10,3,['#ffe27a','#fff']);
-    if(want===10) room.classList.add('lit21'); want++; add2(1);
-  });
 };
 
 /* ---- День 22. Печенье для Санты: найди пары — переворачивай карточки ---- */
@@ -6140,21 +6107,176 @@ SCENES.adv22=function(alive){
   });
 };
 
-/* ---- День 23. Хлопушки: нажми — потяни, нажми ещё — БАХ! и сюрприз ---- */
+// реплика любого паука маленьким облачком рядом с ним (чтобы большие облачка не закрывали сцену)
+function advChip(P,txt,ms=1600,col='#222'){ P._chip?.remove(); const s=rr(), c=document.createElement('div'); c.className='chip9'; c.style.setProperty('--wc',col); c.innerHTML=bold(txt);
+  const x=parseFloat(P.wrap.style.left), y=parseFloat(P.wrap.style.top); c.style.top=Math.max(4,y-74)+'px';
+  if(x<s.width/2) c.style.left=Math.max(4,x-36)+'px'; else c.style.right=Math.max(4,s.width-x-36)+'px';
+  room.appendChild(c); P._chip=c; speak(txt,P.pitch,P.rate,P.who,P.voice); setTimeout(()=>c.remove(),ms) }
+
+/* ---- День 17. Мандаринка: почистить и поделить дольки поровну — сначала на двоих, потом на четверых ---- */
+SCENES.adv17=function(alive){
+  room.className='room advkitchen';
+  const seg=(a0,a1,r)=>{ const p=a=>[100+Math.cos(a)*r,100+Math.sin(a)*r]; const [x0,y0]=p(a0),[x1,y1]=p(a1); return `M100 100 L${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z` };
+  const TAU=Math.PI*2;
+  room.innerHTML=`<svg class="mand17" viewBox="0 0 200 200" id="r-mand"></svg><div id="r-plates"></div>`;
+  const s=rr(), svg=$('r-mand'), platesBox=$('r-plates');
+  S2=makeMain('small'); wearAll(S2,['santa']);
+  const FR=[{P:S2,col:'#222'}];
+  [['purple','#8a3fe0',1.7],['red','#d62a1e',1.05],['blue','#2f7fd6',.9]].forEach(([cls,col,pitch])=>{ const P=makeWalker(cls+' small',{pitch,rate:1.15,who:cls,voice:1,label:''}); wearAll(P,['santa']); P.wrap.style.display='none'; FR.push({P,col}) });
+  let round=0, peel=0, stage='', cnt=[];
+  function fresh(){ svg.innerHTML=`<g>${Array.from({length:8},(_,k)=>`<path class="sl17" d="${seg(k*TAU/8+.03,(k+1)*TAU/8-.03,74)}"/>`).join('')}</g>
+    <g>${Array.from({length:6},(_,k)=>`<path class="pe17" d="${seg(k*TAU/6,(k+1)*TAU/6+.01,82)}"/>`).join('')}</g><path d="M100 18 q8 -14 22 -12 q-8 12 -22 12" fill="#4fae5a"/>`; peel=6 }
+  function setup(){
+    round++; fresh(); stage='peel'; const n=round===1?2:4, xs=n===2?[.3,.7]:[.13,.38,.62,.87];
+    cnt=Array(n).fill(0); platesBox.innerHTML='';
+    FR.forEach((f,i)=>{ if(i<n){ f.P.wrap.style.display=''; put(f.P,{x:s.width*xs[i],y:s.height*.66});
+        const pl=document.createElement('div'); pl.className='plate17'; pl.dataset.i=i; pl.style.left=(s.width*xs[i])+'px'; pl.style.top=(s.height*.79)+'px'; platesBox.appendChild(pl) }
+      else f.P.wrap.style.display='none' });
+    setHint('Нажимай на кожуру — чисти мандаринку');
+    if(round===1) talk2(S2,'Мандаринка! Почистим и поделимся с Фиолетовым — поровну!',2600);
+    else { talk2(S2,'Ещё одна! Теперь нас четверо — дели поровну!',2400); restart(FR[2].P.btn,'jump'); restart(FR[3].P.btn,'jump') }
+  }
+  svg.addEventListener('pointerdown',e=>{
+    const t=e.target; if(stage!=='peel'||!t.classList.contains('pe17')||t.classList.contains('off')) return;
+    t.classList.add('off'); t.style.setProperty('--dx',rand(-60,60)+'px'); noise(.12,3000,1200,.05); burst(e.clientX,e.clientY,8,3,['#ff9a2e','#ffd28a']);
+    if(--peel===0){ stage='share'; add2(1,false); setHint('Нажимай на тарелку — клади туда дольку. Раздели поровну!'); talk2(S2,'Теперь дели дольки: нажимай на тарелки!',2200) }
+  });
+  platesBox.addEventListener('pointerdown',e=>{
+    if(stage!=='share') return; const pl=e.target.closest('.plate17'); if(!pl) return; const i=+pl.dataset.i;
+    // нажали на дольку на тарелке — она возвращается в мандаринку
+    if(e.target.classList.contains('sl')){ e.target.remove(); cnt[i]--; const off=[...svg.querySelectorAll('.sl17.off')].pop(); off?.classList.remove('off'); tone(500,.06,'sine',0,.03); return }
+    const sl=svg.querySelector('.sl17:not(.off)'); if(!sl) return;
+    sl.classList.add('off'); cnt[i]++; pl.insertAdjacentHTML('beforeend','<i class="sl"></i>'); tone(700+cnt[i]*60,.07,'sine',0,.04);
+    if(!svg.querySelector('.sl17:not(.off)')) check();
+  });
+  async function check(){
+    const mn=Math.min(...cnt), mx=Math.max(...cnt);
+    if(mn!==mx){ const who=cnt.indexOf(mn); advChip(FR[who].P,pick(['Нечестно! У меня меньше!','Эй, мне мало!','А мне?']),1800,FR[who].col); restart(FR[who].P.btn,'shake');
+      setHint('Нажми на дольку на тарелке — она вернётся. Сделай поровну!'); return }
+    stage='eat'; sfx.magic(); talk2(S2,`Поровну! Каждому по ${mx}!`,1800);
+    for(let i=0;i<cnt.length;i++){ await wait(420); if(!alive()) return; restart(FR[i].P.btn,'jump'); sfx.chomp(1); platesBox.children[i].innerHTML='' }
+    add2(1,false); await wait(1200); if(!alive()) return;
+    if(round<2) setup(); else { talk2(S2,'Вкусно и честно!',1600); add2(0) }
+  }
+  setup();
+};
+
+/* ---- День 18. Подарки друзьям: угадай по подсказке, что хочет друг, упакуй и подари ---- */
+SCENES.adv18=function(alive){
+  room.className='room advkitchen';
+  const P=[['#e8483c','#fff'],['#3d8fe0','#ffd84a'],['#4fae5a','#ff7ab0']];
+  room.innerHTML=`<div class="gift18" id="r-gift"><span id="r-in"></span><i class="bow18"></i></div>
+    <div class="items18" id="r-items"></div>
+    <div class="papers18" id="r-papers" hidden>${P.map(([a,b],k)=>`<button data-k="${k}" style="--a:${a};--b:${b}" aria-label="Бумага"></button>`).join('')}<button class="rib18" aria-label="Бантик">🎀</button></div>`;
+  const s=advSpider(.12,.14,true);
+  const REC=[{cls:'purple',col:'#8a3fe0',pitch:1.7,want:'🧦',ask:'Брр! У меня лапки мёрзнут…',no:'Хм… а лапкам всё равно холодно!',yes:'Тёплые носочки! Спасибо!'},
+             {cls:'red',col:'#d62a1e',pitch:1.05,want:'🛷',ask:'Я люблю быстро-быстро кататься с горки!',no:'С этим с горки не скатишься!',yes:'Санки! Ура, на горку!'},
+             {cls:'blue',col:'#2f7fd6',pitch:.9,want:'📚',ask:'Я люблю, когда мне читают сказки…',no:'А сказку тут не почитать…',yes:'Книжка со сказками! Спасибо!'}];
+  const ITEMS=['🧦','🛷','📚','🧸','⚽','🎨'];
+  const gift=$('r-gift'), inn=$('r-in'), items=$('r-items'), papers=$('r-papers');
+  let r=0, R=null, step='';
+  function guest(){
+    const g=REC[r]; step='item'; gift.className='gift18'; inn.textContent='?'; gift.style.removeProperty('--a');
+    R=makeWalker(g.cls+' small',{pitch:g.pitch,rate:1.15,who:g.cls,voice:1,label:''}); wearAll(R,['santa']); R.wrap.style.transition='top .8s cubic-bezier(.3,1.3,.5,1)';
+    put(R,{x:s.width*.86,y:-60}); setTimeout(()=>{ put(R,{x:s.width*.86,y:s.height*.16}); setTimeout(()=>alive()&&advChip(R,g.ask,2600,g.col),700) },60);
+    items.hidden=false; papers.hidden=true; items.innerHTML=[...ITEMS].sort(()=>Math.random()-.5).map(e=>`<button aria-label="Подарок">${e}</button>`).join(''); restart(items,'pop');
+    setHint('Угадай, что хочет друг, и выбери подарок');
+  }
+  items.addEventListener('click',async e=>{
+    const b=e.target.closest('button'); if(!b||step!=='item') return; const g=REC[r];
+    if(b.textContent!==g.want){ restart(b,'shake'); restart(R.btn,'shake'); advChip(R,g.no,1800,g.col); tone(260,.15,'triangle',0,.04,200); return }
+    step='paper'; inn.textContent=g.want; restart(gift,'pop'); sfx.magic(); add2(1,false); items.hidden=true; papers.hidden=false; setHint('Выбери бумагу для подарка');
+    talk2(S2,'Угадали! Теперь упакуем.',1500);
+  });
+  papers.addEventListener('click',async e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    if(b.classList.contains('rib18')){ if(step!=='bow'){ restart(b,'shake'); return }
+      step='fly'; gift.classList.add('tied'); sfx.magic(); add2(1,false); await wait(800); if(!alive()) return;
+      // подарок летит к другу
+      const g=REC[r], rg=gift.getBoundingClientRect(), rs=R.btn.getBoundingClientRect();
+      gift.style.transition='transform .7s ease-in, opacity .7s'; gift.style.transform=`translate(${rs.left-rg.left}px,${rs.top-rg.top}px) scale(.3)`; gift.style.opacity='0';
+      await wait(750); if(!alive()) return; restart(R.btn,'jump'); advChip(R,g.yes,1800,g.col); [880,1175,1318].forEach((f,i)=>tone(f,.12,'sine',i*.08,.05));
+      await wait(1900); if(!alive()) return; put(R,{x:s.width*.86,y:-80}); const old=R; setTimeout(()=>old.wrap.remove(),900);
+      gift.style.transition='none'; gift.style.transform=''; gift.style.opacity='';
+      if(++r<REC.length){ await wait(500); if(alive()) guest() } else { papers.hidden=true; talk2(S2,'Все друзья с подарками!',1800); add2(0) }
+      return }
+    if(step!=='paper') return; step='bow'; gift.style.setProperty('--a',P[b.dataset.k][0]); gift.style.setProperty('--b',P[b.dataset.k][1]); gift.classList.add('wrapped'); sfx.page(); add2(1,false); setHint('Теперь завяжи бантик 🎀');
+  });
+  talk2(S2,'Подарим друзьям подарки! Слушай, кто что любит.',2400);
+  setTimeout(()=>alive()&&guest(),1400);
+};
+
+/* ---- День 21. Фонарики на ветру: зажигай фонарики, а ветер их задувает. Нужно, чтобы загорелись все сразу ---- */
+SCENES.adv21=function(alive){
+  room.className='room advnight';
+  const pos=[[16,26],[50,20],[84,28],[30,44],[70,42],[14,62],[50,58],[86,64]];
+  room.innerHTML=`<div class="snowground"></div><div class="wind21" id="r-wind"></div>${pos.map(([x,y],k)=>`<button class="lan21" data-k="${k}" style="left:${x}%;top:${y}%" aria-label="Фонарик"><i></i></button>`).join('')}`;
+  const s=advSpider(.5,.86,false), L=[...room.querySelectorAll('.lan21')], wind=$('r-wind');
+  let lit=0, done=false, gustT=0, gap=2600;
+  const sync=()=>{ lit=L.filter(b=>b.classList.contains('on')).length; p2=lit; render2() };
+  setHint('Зажигай фонарики! Ветер их задувает — нужно, чтобы горели все сразу');
+  talk2(S2,'Зажжём фонарики! Только ветер сильный — не дай им погаснуть!',2600);
+  room.addEventListener('click',e=>{
+    const b=e.target.closest('.lan21'); if(!b||done||b.classList.contains('on')) return;
+    b.classList.add('on'); restart(b,'pop'); jingle9(lit); const c=center(b); burst(c.cx,c.cy,8,3,['#ffe27a','#fff']); sync();
+    if(lit===L.length) win();
+  });
+  // порыв ветра: проносится полоса, один-два горящих фонарика гаснут
+  function gust(){
+    if(!alive()||done) return;
+    const on=L.filter(b=>b.classList.contains('on'));
+    if(on.length>=2){ const dir=Math.random()<.5?1:-1; wind.className='wind21 go'+(dir<0?' rev':''); void wind.offsetWidth; noise(.9,800,300,.08,0,'bandpass',.7);
+      const k=on.length>=5?2:1; [...on].sort(()=>Math.random()-.5).slice(0,k).forEach((b,i)=>setTimeout(()=>{ if(done) return; b.classList.remove('on'); restart(b,'shake'); sync() },300+i*200));
+      if(Math.random()<.4) talk2(S2,pick(['Ой, ветер!','Скорее, зажигай!','Не гасни, фонарик!']),1100) }
+    gap=Math.max(1500,gap-90); gustT=setTimeout(gust,gap+rand(-300,300));
+  }
+  gustT=setTimeout(gust,4200);
+  async function win(){ done=true; clearTimeout(gustT); room.classList.add('lit21'); sfx.magic(); talk2(S2,'Ура! Ветер стих — все фонарики горят!',2400); await wait(1800); if(alive()) add2(0) }
+};
+
+/* ---- День 23. Хлопушки: тянем хлопушку с Фиолетовым — часто-часто нажимай! Кто перетянет, тому и сюрприз ---- */
 SCENES.adv23=function(alive){
   room.className='room advkitchen';
-  const COL=['#e8483c','#3d8fe0','#4fae5a','#8a3fe0','#f5a03a'], GIFTS=[['👑','Корона!'],['🎈','Шарик!'],['🦆','Уточка!'],['🍬','Конфетка!'],['🎺','Дудочка!']];
-  room.innerHTML=`<div class="crk23">${COL.map((c,k)=>`<button class="cr23" style="--c:${c}" data-k="${k}" aria-label="Хлопушка"><i></i><b></b><i></i></button>`).join('')}</div>`;
-  advSpider(.86,.14,true);
-  setHint('Нажми на хлопушку два раза');
-  talk2(S2,'Хлопушки! Нажми — и потяни ещё разок!',2200);
-  room.querySelector('.crk23').addEventListener('click',e=>{
-    const b=e.target.closest('.cr23'); if(!b||b.classList.contains('bang')) return;
-    if(!b.classList.contains('pull')){ b.classList.add('pull'); tone(200,.25,'sawtooth',0,.02,320); return }
-    b.classList.add('bang'); const c=center(b); noise(.25,3000,200,.18,0,'lowpass',.6); tone(90,.2,'sine',0,.12,40);
-    burst(c.cx,c.cy,50,8); const [g,t]=GIFTS[+b.dataset.k]; b.querySelector('b').textContent=g; talk2(S2,t,1100);
-    add2(1);
-  });
+  room.innerHTML=`<div class="tug23" id="r-tug"><i></i><b></b><i></i></div><div class="score23" id="r-score"></div>`;
+  const s=rr(), tug=$('r-tug');
+  S2=makeMain('small'); wearAll(S2,['santa']); S2.wrap.style.transition='none';
+  const P=makeWalker('purple small',{pitch:1.7,rate:1.15,who:'purple',voice:1,label:''}); wearAll(P,['santa']); P.wrap.style.transition='none';
+  const COL=['#e8483c','#3d8fe0','#4fae5a','#8a3fe0','#f5a03a'];
+  const SURP=[['👑','Корона! Я король пауков!'],['🎈','Шарик! Ой, улетает…'],['🎺','Дудочка! Ду-ду-ду!'],['🦆','Уточка! Кря!'],['🍬','Конфетка! Ням!']];
+  let n=0, m=0, live=false, mine=0, his=0, last=performance.now();
+  const Y=s.height*.46;
+  function place(){ const off=m*s.width*.07; tug.style.transform=`translate(calc(-50% + ${off}px),-50%)`; put(S2,{x:s.width*.17+off,y:Y}); put(P,{x:s.width*.83+off,y:Y}) }
+  const score=()=>{ $('r-score').innerHTML=`<span>🕷️ ${mine}</span><span style="color:#8a3fe0">${his} 🟣</span>` };
+  async function round(){
+    m=0; place(); tug.style.setProperty('--c',COL[n]); tug.className='tug23'; score();
+    setHint('Часто-часто нажимай — тяни хлопушку на себя!');
+    const cd=document.createElement('div'); cd.className='cd9'; room.appendChild(cd);
+    for(const t of ['3','2','1','Тяни!']){ if(!alive()) return; cd.textContent=t; restart(cd,'pop'); tone(t.length>1?880:520,.15,'sine',0,.05); await wait(t.length>1?500:600) }
+    cd.remove(); live=true; last=performance.now(); tick();
+  }
+  handlers2={down(){ if(!live) return; m=Math.min(1,m+.075); tone(300+m*120,.04,'sawtooth',0,.015); restart(S2.btn,'shake') }};
+  function tick(){
+    if(!alive()||!live) return; const now=performance.now(), dt=Math.min(.05,(now-last)/1000); last=now;
+    m-=(.38+n*.07)*dt; if(Math.random()<dt*2) restart(P.btn,'shake');
+    place(); if(m>=.95) bang(true); else if(m<=-.95) bang(false); else requestAnimationFrame(tick);
+  }
+  async function bang(me){
+    live=false; const [em,txt]=SURP[n], c=center(tug); tug.classList.add('bang');
+    noise(.3,3000,200,.2,0,'lowpass',.6); tone(90,.25,'sine',0,.12,40); burst(c.cx,c.cy,50,8);
+    const W=me?S2:P, sp=document.createElement('div'); sp.className='surp23'+(em==='🎈'?' fly':''); sp.textContent=em; room.appendChild(sp);
+    sp.style.left=c.x+'px'; sp.style.top=c.y+'px'; requestAnimationFrame(()=>{ sp.style.left=parseFloat(W.wrap.style.left)+'px'; sp.style.top=(parseFloat(W.wrap.style.top)-48)+'px' });
+    me?mine++:his++; score(); n++; add2(1,false);
+    await wait(500); if(!alive()) return;
+    if(me){ advChip(S2,txt,1800); if(em==='🎺') [523,659,784].forEach((f,i)=>tone(f,.18,'square',i*.2,.04)); if(em==='🦆') tone(500,.18,'sawtooth',0,.06,300); if(em==='🍬') sfx.chomp(1) }
+    else { advChip(P,pick(['Ха-ха! Моё!','Хи-хи! Я сильнее!']),1600,'#8a3fe0'); sfx.laugh() }
+    await wait(2000); if(!alive()) return; sp.remove();
+    if(n<SURP.length) round();
+    else { talk2(S2,mine>his?`Ура! У меня больше сюрпризов: ${mine} из 5!`:mine===his?'Ничья!':'Фиолетовый сильнее… В следующий раз перетяну!',2200); await wait(2300); if(alive()) add2(0) }
+  }
+  place(); score();
+  talk2(S2,'Хлопушки! Тянем с Фиолетовым — кто перетянет, тому сюрприз!',2600);
+  setTimeout(()=>alive()&&advChip(P,'Я тебя перетяну!',1500,'#8a3fe0'),2000);
+  setTimeout(()=>alive()&&round(),3600);
 };
 
 /* ---- День 24. Звезда: соедини звёздочки по порядку — и засияет Рождественская звезда ---- */
