@@ -1744,6 +1744,24 @@
 "'<b>Волшебная снежинка!</b> Листики стали снежинками!'": "'<b>A magic snowflake!</b> The leaves turned into snowflakes!'",
 "'<b>Апчхи!</b>'": "'<b>Achoo!</b>'",
 "'<b>Ой, прямо на нос!</b>'": "'<b>Oops, right on my nose!</b>'",
-"'<b>Апчхи!</b> Холодно!'": "\"<b>Achoo!</b> It's cold!\""
+"'<b>Апчхи!</b> Холодно!'": "\"<b>Achoo!</b> It's cold!\"",
+"`<div class=\"mug\" id=\"r-mug\"><div class=\"cocoa\"><div class=\"mallows\" id=\"r-ml\"></div></div><i class=\"handle\"></i><div class=\"steam\"><i></i><i></i><i></i></div></div>\n    <div class=\"mlbag\" id=\"r-bag\" role=\"button\" aria-label=\"Пакет с зефирками\"><span>зефир</span></div>\n    <div class=\"ckjar7\" id=\"r-ck\" role=\"button\" aria-label=\"Печенье\"><span>🍪</span></div>\n    <div class=\"mugnum\" id=\"r-num\"></div><button class=\"serve7\" id=\"r-serve\">Подать ☕</button>`": "`<div class=\"mug\" id=\"r-mug\"><div class=\"cocoa\"><div class=\"mallows\" id=\"r-ml\"></div></div><i class=\"handle\"></i><div class=\"steam\"><i></i><i></i><i></i></div></div>\n    <div class=\"mlbag\" id=\"r-bag\" role=\"button\" aria-label=\"Bag of marshmallows\"><span>marshmallows</span></div>\n    <div class=\"ckjar7\" id=\"r-ck\" role=\"button\" aria-label=\"Cookies\"><span>🍪</span></div>\n    <div class=\"mugnum\" id=\"r-num\"></div><button class=\"serve7\" id=\"r-serve\">Serve ☕</button>`",
+"'Фиолетовому: <b>2</b> зефирки'": "'For Purple: <b>2</b> marshmallows'",
+"'Мне две зефирки, пожалуйста!'": "'Two marshmallows for me, please!'",
+"'Красному: <b>3</b> зефирки и <b>1</b> печенька'": "'For Red: <b>3</b> marshmallows and <b>1</b> cookie'",
+"'А мне три зефирки и одну печеньку!'": "'Three marshmallows and one cookie for me!'",
+"'Синему: на <b>1</b> зефирку больше, чем Красному'": "'For Blue: <b>1</b> marshmallow more than Red'",
+"'А мне на одну зефирку больше, чем Красному! И без печенья.'": "'One more marshmallow than Red for me! And no cookies.'",
+"'Мне: столько зефирок, сколько у паука лапок, и <b>2</b> печеньки'": "'For me: as many marshmallows as a spider has legs, and <b>2</b> cookies'",
+"'А мне — столько зефирок, сколько у меня лапок! И две печеньки!'": "'And for me — as many marshmallows as I have legs! And two cookies!'",
+"'Положи зефирки и нажми «Подать». Лишнюю зефирку можно съесть — нажми на неё'": "'Add marshmallows and tap «Serve». Too many? Tap one to eat it'",
+"'Собери заказ и нажми «Подать»'": "'Make the order and tap «Serve»'",
+"'<b>Хрум!</b>'": "'<b>Crunch!</b>'",
+"'Маловато зефирок!'": "'Not enough marshmallows!'",
+"'Ой, многовато зефирок!'": "'Oops, too many marshmallows!'",
+"'А где печенье?'": "\"Where's the cookie?\"",
+"'Печенья не надо!'": "'No cookies, please!'",
+"' Посчитай мои лапки!'": "' Count my legs!'",
+"'Открываем кафе горячего шоколада! Слушай заказы!'": "'The hot chocolate café is open! Listen to the orders!'"
 }
 }

@@ -713,7 +713,7 @@ footer button:focus-visible,#replay:focus-visible{outline:2px solid var(--accent
 .mug .handle{position:absolute;right:-24%;top:22%;width:32%;height:46%;border:9px solid #c4302a;border-left:0;border-radius:0 50% 50% 0}
 .cocoa{position:absolute;left:6%;right:6%;top:5%;height:22%;border-radius:50%;background:radial-gradient(#7a4426,#4f2a16);overflow:visible}
 .mallows{position:absolute;inset:0}
-.mallows i{position:absolute;width:22%;aspect-ratio:1.2;border-radius:30%;background:linear-gradient(#fff,#f3e6ee);box-shadow:inset 0 -3px 0 #e6c9d6;translate:-50% -50%;animation:mlin .35s cubic-bezier(.3,1.6,.5,1)}
+.mallows i.m7{position:absolute;width:22%;aspect-ratio:1.2;border-radius:30%;background:linear-gradient(#fff,#f3e6ee);box-shadow:inset 0 -3px 0 #e6c9d6;translate:-50% -50%;animation:mlin .35s cubic-bezier(.3,1.6,.5,1)}
 @keyframes mlin{from{translate:-50% -220%;opacity:.3}}
 .mug.pop{animation:pop .4s}
 .steam{position:absolute;left:0;right:0;top:-34%;height:34%}
@@ -724,6 +724,17 @@ footer button:focus-visible,#replay:focus-visible{outline:2px solid var(--accent
 .mlbag::before{content:"";position:absolute;inset:18% 16% 30%;background:radial-gradient(circle at 30% 40%,#fff 0 16%,transparent 17%),radial-gradient(circle at 66% 36%,#ffe6f1 0 15%,transparent 16%),radial-gradient(circle at 48% 70%,#fff 0 16%,transparent 17%)}
 .mlbag span{position:absolute;bottom:8%;font:800 12px var(--body);color:#3d5a80}
 .mlbag.squish{animation:squish .25s}
+.ckjar7{position:absolute;left:6%;top:4%;width:24%;aspect-ratio:.9;border-radius:16px 16px 12px 12px;background:linear-gradient(#fff4e0,#f0d9b0);box-shadow:inset 0 0 0 3px #fff,0 6px 12px #0002;display:grid;place-items:center;cursor:pointer;z-index:3;touch-action:none;font-size:clamp(30px,9vw,44px)}
+.ckjar7.squish{animation:squish .25s}
+.mallows i.m7{cursor:pointer}
+.mallows i.c7{position:absolute;width:auto;aspect-ratio:auto;background:none;box-shadow:none;font-style:normal;font-size:clamp(18px,5vw,26px);line-height:1;translate:-50% -50%;cursor:pointer;animation:mlin .35s cubic-bezier(.3,1.6,.5,1)}
+.serve7{position:absolute;left:50%;bottom:9%;translate:-50% 0;padding:10px 22px;border:0;border-radius:999px;background:#c4302a;color:#fff;font:800 18px var(--body);box-shadow:0 4px 0 #8f1f19,0 6px 12px #0003;cursor:pointer;z-index:4}
+.serve7:active{translate:-50% 3px;box-shadow:0 1px 0 #8f1f19}
+.serve7[hidden]{display:none}
+.cafe7 .mugnum{top:2.5%;font-size:clamp(13px,3.8vw,16px);bottom:auto;white-space:normal;text-align:center;width:max-content;max-width:88%;line-height:1.3}
+.cafe7 .mug{left:42%;top:27%;width:min(40%,24vh)}
+.cafe7 .mlbag{right:4%;top:22%;width:21%}
+.cafe7 .ckjar7{left:auto;right:5%;top:52%;width:19%}
 @keyframes squish{50%{scale:1.08 .9}}
 .mugnum{position:absolute;left:50%;bottom:24%;translate:-50% 0;padding:6px 14px;border-radius:999px;background:#fff;font:800 16px var(--body);color:var(--fg);box-shadow:0 3px 8px #0002;white-space:nowrap;z-index:3}
 .mugnum b{font-family:var(--display);color:#c4302a;font-weight:400}
@@ -5076,7 +5087,7 @@ const ADV=[null,
   {t:'Печём пряники',      o:'🍪', goal:9,  unit:'',         done:'Вкусные пряники!'},
   {t:'Снежки с Фиолетовым',o:ORN_PURPLE, goal:1,  unit:'', done:'Вот это меткость!', ownBar:true},
   {t:'Волшебная гирлянда', o:'💡', goal:7,  unit:'',         done:'Гирлянда сияет!'},
-  {t:'Горячий шоколад',    o:'☕', goal:3,  unit:'кружки',   done:'Всем хватило шоколада!'},
+  {t:'Горячий шоколад',    o:'☕', goal:4,  unit:'кружки',   done:'Всем хватило шоколада!'},
   {t:'Каток',              o:'⛸️', goal:21, unit:'',          done:'Чемпион катка!'},
   {t:'Кормушка',           o:'🐦', goal:8,  unit:'птичек',   done:'Все птички сыты!'},
   {t:'Ёжик в сугробе',     o:'🦔', goal:5,  unit:'раз',      done:'Ёжик нашёлся!'},
@@ -5533,29 +5544,53 @@ SCENES.adv6=function(alive){
   setTimeout(()=>alive()&&next(),500);
 };
 
-/* ---- День 7. Горячий шоколад: положить в каждую кружку столько зефирок, сколько просят ---- */
+/* ---- День 7. Горячий шоколад: кафе для пауков. Каждый гость заказывает зефирки (а потом и печенье).
+   Кружка сама не закрывается — надо самому нажать «Подать», так что лишнее легко положить; лишнюю зефирку
+   можно съесть (нажать на неё). Заказы усложняются: «на одну больше, чем Красному», «сколько у паука лапок» ---- */
 SCENES.adv7=function(alive){
-  room.className='room advkitchen';
+  room.className='room advkitchen cafe7';
   room.innerHTML=`<div class="mug" id="r-mug"><div class="cocoa"><div class="mallows" id="r-ml"></div></div><i class="handle"></i><div class="steam"><i></i><i></i><i></i></div></div>
     <div class="mlbag" id="r-bag" role="button" aria-label="Пакет с зефирками"><span>зефир</span></div>
-    <div class="mugnum" id="r-num"></div>`;
-  S2=makeMain('small'); wearAll(S2,['santa']); const s=rr(); put(S2,{x:s.width*.16,y:s.height*.84});
-  const ORDERS=[['Мне','паука',2],['Маме','маму',3],['Папе','папу',4]];
-  const NUM=['ноль','одна','две','три','четыре','пять','шесть'];
-  let o=0, n=0, lock=false;
-  function order(){ const [who,,want]=ORDERS[o]; n=0; $('r-ml').innerHTML=''; $('r-num').innerHTML=`${who}: <b>${want}</b> ${plural(want,'зефирка','зефирки','зефирок')}`;
-    restart($('r-mug'),'pop'); talk2(S2,`${who} ${want===2?'две':want===3?'три':'четыре'} ${plural(want,'зефирку','зефирки','зефирок')}, пожалуйста!`,2200);
-    setHint(`Нажимай на пакет — положи в кружку ${want} ${plural(want,'зефирку','зефирки','зефирок')}`); lock=false }
-  $('r-bag').addEventListener('pointerdown',async e=>{
-    e.preventDefault(); if(lock) return; const want=ORDERS[o][2]; restart($('r-bag'),'squish');
-    n++; const m=document.createElement('i'); m.style.left=(18+((n*37)%64))+'%'; m.style.top=(10+((n*23)%40))+'%'; m.style.rotate=rand(-30,30)+'deg'; $('r-ml').appendChild(m);
-    tone(400+n*80,.1,'sine',0,.05,300); noise(.05,1200,600,.03);
-    say(S2,`<b>${NUM[n]||n}!</b>`,700); speak(NUM[n]||String(n),S2.pitch,S2.rate,S2.who,S2.voice);
-    if(n===want){ lock=true; await wait(700); if(!alive()) return; sfx.magic(); talk2(S2,pick(['Спасибо! Вкуснятина!','Ровно сколько надо!','Ура, шоколад!']),1600); add2(1,false);
-      await wait(1700); if(!alive()) return; if(++o<ORDERS.length) order(); else { add2(0) } }
-    else if(n>want){ lock=true; await wait(500); if(!alive()) return; restart(S2.btn,'laugh'); sfx.laugh(); talk2(S2,`Ой, многовато! Нужно ${want}. Давай заново!`,2000); await wait(1800); if(alive()) order() }
+    <div class="ckjar7" id="r-ck" role="button" aria-label="Печенье"><span>🍪</span></div>
+    <div class="mugnum" id="r-num"></div><button class="serve7" id="r-serve">Подать ☕</button>`;
+  S2=makeMain('small'); wearAll(S2,['santa']); const s=rr(); put(S2,{x:s.width*.14,y:s.height*.86});
+  const ORDERS=[
+    {cls:'purple',col:'#8a3fe0',pitch:1.7,m:2,c:0,txt:'Фиолетовому: <b>2</b> зефирки',ask:'Мне две зефирки, пожалуйста!'},
+    {cls:'red',col:'#d62a1e',pitch:1.05,m:3,c:1,txt:'Красному: <b>3</b> зефирки и <b>1</b> печенька',ask:'А мне три зефирки и одну печеньку!'},
+    {cls:'blue',col:'#2f7fd6',pitch:.9,m:4,c:0,txt:'Синему: на <b>1</b> зефирку больше, чем Красному',ask:'А мне на одну зефирку больше, чем Красному! И без печенья.'},
+    {self:1,m:8,c:2,txt:'Мне: столько зефирок, сколько у паука лапок, и <b>2</b> печеньки',ask:'А мне — столько зефирок, сколько у меня лапок! И две печеньки!'}];
+  const NUM=['ноль','одна','две','три','четыре','пять','шесть','семь','восемь','девять','десять'];
+  // места для зефирок и печенья на поверхности шоколада
+  const SLOT=[[24,30],[50,22],[76,30],[36,58],[64,58],[18,62],[82,62],[50,44],[30,12],[70,12],[50,74],[12,40]];
+  let o=0, lock=true, G=null; const ml=$('r-ml');
+  const cnt=k=>ml.querySelectorAll(k==='m'?'i.m7':'i.c7').length;
+  function relayout(){ [...ml.children].forEach((e,k)=>{ const [x,y]=SLOT[k%SLOT.length]; e.style.left=x+'%'; e.style.top=y+'%' }) }
+  function order(){
+    const O=ORDERS[o]; ml.innerHTML=''; $('r-num').innerHTML=O.txt; restart($('r-mug'),'pop'); G?.wrap.remove(); G=null;
+    if(O.self){ talk2(S2,O.ask,2600) }
+    else { G=makeWalker(O.cls+' small',{pitch:O.pitch,rate:1.15,who:O.cls,voice:1,label:''}); wearAll(G,['santa']); put(G,{x:s.width*.86,y:s.height*.86}); restart(G.btn,'jump');
+      setTimeout(()=>alive()&&advChip(G,O.ask,2600,O.col),300); G.btn.addEventListener('click',()=>advChip(G,O.ask,2600,O.col)) }
+    setHint(o===0?'Положи зефирки и нажми «Подать». Лишнюю зефирку можно съесть — нажми на неё':'Собери заказ и нажми «Подать»'); lock=false }
+  function add(kind){
+    if(lock) return; const m=document.createElement('i'); m.className=kind==='m'?'m7':'c7'; if(kind==='c') m.textContent='🍪'; m.style.rotate=rand(-30,30)+'deg'; ml.appendChild(m); relayout();
+    if(kind==='m'){ const n=cnt('m'); restart($('r-bag'),'squish'); tone(400+n*60,.1,'sine',0,.05,300); noise(.05,1200,600,.03); say(S2,`<b>${NUM[n]||n}!</b>`,700); speak(NUM[n]||String(n),S2.pitch,S2.rate,S2.who,S2.voice) }
+    else { restart($('r-ck'),'squish'); tone(300,.08,'triangle',0,.05,250); noise(.08,2500,900,.04) }
+  }
+  $('r-bag').addEventListener('pointerdown',e=>{ e.preventDefault(); add('m') });
+  $('r-ck').addEventListener('pointerdown',e=>{ e.preventDefault(); add('c') });
+  // лишнее можно съесть: нажми на зефирку или печеньку в кружке
+  ml.addEventListener('pointerdown',e=>{ const t=e.target.closest('i'); if(!t||lock) return; e.preventDefault(); e.stopPropagation();
+    t.remove(); relayout(); sfx.chomp(1.2); restart(S2.btn,'jump'); say(S2,pick(['<b>Ням!</b>','<b>Вкусно!</b>','<b>Хрум!</b>']),600) });
+  $('r-serve').addEventListener('click',async()=>{
+    if(lock) return; const O=ORDERS[o], m=cnt('m'), c=cnt('c'), W=G||S2, col=O.col||'#222';
+    if(m===O.m&&c===O.c){ lock=true; sfx.magic(); restart(W.btn,'jump'); const msg=pick(['Спасибо! Вкуснятина!','Ровно сколько надо!','Ура, шоколад!']); G?advChip(G,msg,1600,col):talk2(S2,msg,1600); add2(1,false);
+      await wait(1900); if(!alive()) return; if(++o<ORDERS.length) order(); else { $('r-serve').hidden=true; talk2(S2,'Всем хватило шоколада!',1600); add2(0) } return }
+    restart(W.btn,'shake'); tone(260,.15,'triangle',0,.04,200);
+    const msg=m<O.m?'Маловато зефирок!':m>O.m?'Ой, многовато зефирок!':c<O.c?'А где печенье?':'Печенья не надо!';
+    G?advChip(G,msg,1600,col):talk2(S2,msg+(O.self?' Посчитай мои лапки!':''),1800);
   });
-  setTimeout(()=>alive()&&order(),600);
+  talk2(S2,'Открываем кафе горячего шоколада! Слушай заказы!',2200);
+  setTimeout(()=>alive()&&order(),2200);
 };
 
 /* ---- День 8. Каток: паук катается за пальцем. Три части: собрать звёздочки, проехать фигуру-сердечко по точкам, догнать Фиолетового ---- */
