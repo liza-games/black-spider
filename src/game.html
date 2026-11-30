@@ -5159,7 +5159,7 @@ SCENES.cal=function(alive){
   room.innerHTML=`<div class="snowfall">${Array.from({length:22},()=>`<i style="left:${rand(0,100).toFixed(1)}%;animation-delay:${rand(-8,0).toFixed(1)}s;animation-duration:${rand(6,11).toFixed(1)}s;--s:${rand(3,7).toFixed(1)}px"></i>`).join('')}</div>
     <button class="advmoon" id="r-moon" aria-label="Луна"></button>
     <div class="advtree" id="r-tree">${TREE_SVG}<span class="advstar" id="r-star">${STAR_SVG}</span>
-      ${ORN_POS.map((p,i)=>`<span class="orn${done.has(i+1)?' on':''}" id="r-orn${i+1}" style="left:${p.x.toFixed(1)}%;top:${p.y.toFixed(1)}%">${ADV[i+1].o}</span>`).join('')}</div>
+      ${ORN_POS.map((p,i)=>`<span class="orn${done.has(i+1)&&i+1!==advJust?' on':''}" id="r-orn${i+1}" style="left:${p.x.toFixed(1)}%;top:${p.y.toFixed(1)}%">${ADV[i+1].o}</span>`).join('')}</div>
     ${magic?`<div class="advmagic"><span>🪄</span><button id="r-fm" aria-label="Раньше">−</button><b id="r-fd"></b><button id="r-fp" aria-label="Позже">+</button></div>`:''}
     <div class="advgrid" id="r-grid"></div>`;
   S2=makeMain('small'); wearAll(S2,['santa']);
@@ -5202,7 +5202,9 @@ SCENES.cal=function(alive){
   (async()=>{
     await wait(500); if(!alive()) return;
     if(advJust){ const d=advJust; advJust=0; const o=$('r-orn'+d), tr=$('r-tree').getBoundingClientRect(), st=rr();
-      o.classList.add('fly'); o.style.setProperty('--fx',`${st.left+st.width/2-tr.left-tr.width*parseFloat(o.style.left)/100}px`); o.style.setProperty('--fy',`${st.top+st.height*.75-tr.top-tr.height*parseFloat(o.style.top)/100}px`);
+      // игрушка вылетает из окошка этого дня (до прилёта на ёлке её нет)
+      const wb=room.querySelector(`.advw[data-d="${d}"]`)?.getBoundingClientRect(), fx=wb?wb.left+wb.width/2:st.left+st.width/2, fy=wb?wb.top+wb.height/2:st.top+st.height*.75;
+      $('r-tree').style.zIndex=6; setTimeout(()=>{ const t=$('r-tree'); if(t) t.style.zIndex='' },1200); o.classList.add('fly'); o.style.setProperty('--fx',`${fx-tr.left-tr.width*parseFloat(o.style.left)/100}px`); o.style.setProperty('--fy',`${fy-tr.top-tr.height*parseFloat(o.style.top)/100}px`);
       o.classList.add('on'); [1046.5,1318.5,1568].forEach((f,i)=>tone(f,.3,'sine',.6+i*.08,.04));
       await wait(1100); if(!alive()) return; const r=o.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,30,6,['#ffe27a','#fff','#ff9ab8']);
       if(d===24&&!$('r-star').classList.contains('lit')){ await wait(400); $('r-star').classList.add('lit'); taDa(); const sr=$('r-star').getBoundingClientRect();
