@@ -566,6 +566,13 @@ footer button:focus-visible,#replay:focus-visible{outline:2px solid var(--accent
 .run20{animation:run20 .7s ease-in forwards}
 @keyframes run20{to{translate:-160px -30px;opacity:0}}
 .tug23{position:absolute;left:50%;top:46%;width:40%;height:50px;display:flex;align-items:center;z-index:2}
+.meter23{position:absolute;left:12%;right:12%;top:64%;height:14px;border-radius:7px;background:#0001;box-shadow:inset 0 2px 3px #0002;z-index:2}
+.meter23::before{content:"";position:absolute;left:50%;top:-5px;bottom:-5px;width:2px;translate:-50% 0;background:#0003}
+.meter23 u{position:absolute;top:50%;width:22px;height:22px;translate:-50% -50%;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 4px #0003}
+.meter23 u.me{left:4%;background:#222}.meter23 u.him{left:96%;background:#8a3fe0}
+.meter23 s{position:absolute;top:0;bottom:0;border-radius:7px;opacity:.75}
+.meter23 em{position:absolute;top:50%;width:28px;height:28px;translate:-50% -50%;border-radius:50%;background:var(--c,#e8483c);border:4px solid #fff;box-shadow:0 2px 6px #0004;z-index:1}
+.meter23 em.hot{animation:pop .35s infinite}
 .tug23 b{clip-path:polygon(0 0,50% calc(var(--t,0)*34%),100% 0,100% 100%,50% calc(100% - var(--t,0)*34%),0 100%)}
 .tug23 i{width:20%;height:70%;background:var(--c);clip-path:polygon(0 0,100% 20%,100% 80%,0 100%);transition:translate .3s,opacity .4s}
 .tug23 i:last-child{clip-path:polygon(0 20%,100% 0,100% 100%,0 80%)}
@@ -6250,7 +6257,8 @@ SCENES.adv21=function(alive){
 /* ---- День 23. Хлопушки: тянем хлопушку с Фиолетовым — часто-часто нажимай! Кто перетянет, тому и сюрприз ---- */
 SCENES.adv23=function(alive){
   room.className='room advkitchen';
-  room.innerHTML=`<div class="tug23" id="r-tug"><i></i><b></b><i></i></div><div class="score23" id="r-score"></div>`;
+  room.innerHTML=`<div class="tug23" id="r-tug"><i></i><b></b><i></i></div><div class="score23" id="r-score"></div>
+    <div class="meter23"><u class="me"></u><u class="him"></u><s id="r-fill"></s><em id="r-knob"></em></div>`;
   const s=rr(), tug=$('r-tug');
   S2=makeMain('small'); wearAll(S2,['santa']); S2.wrap.style.transition='none';
   const P=makeWalker('purple small',{pitch:1.7,rate:1.15,who:'purple',voice:1,label:''}); wearAll(P,['santa']); P.wrap.style.transition='none';
@@ -6262,17 +6270,22 @@ SCENES.adv23=function(alive){
   // ten — натяжение: чем дольше тянут, тем сильнее хлопушка растягивается и истончается посередине
   function place(){ const W=s.width, c=W*.5-m*W*.07, half=W*(.26+.05*ten), sh=ten>.6?(Math.random()-.5)*ten*3:0;
     tug.style.width=Math.max(40,2*half-W*.17)+'px'; tug.style.left=c+'px'; tug.style.transform=`translate(-50%,calc(-50% + ${sh}px))`; tug.style.setProperty('--t',ten);
-    put(S2,{x:c-half,y:Y}); put(P,{x:c+half,y:Y}) }
+    put(S2,{x:c-half,y:Y}); put(P,{x:c+half,y:Y});
+    // шкала перетягивания: ползунок едет к тому, кто побеждает; цветная полоса — от центра до ползунка
+    const k=$('r-knob'), f=$('r-fill'), x=50-m*46; k.style.left=x+'%'; k.classList.toggle('hot',Math.abs(m)>.7);
+    f.style.left=Math.min(50,x)+'%'; f.style.width=Math.abs(m)*46+'%'; f.style.background=m>0?'#222':'#8a3fe0' }
   const score=()=>{ $('r-score').innerHTML=`<span>🕷️ ${mine}</span><span style="color:#8a3fe0">${his} 🟣</span>` };
   async function round(){
-    m=0; ten=0; place(); tug.style.setProperty('--c',COL[n]); tug.className='tug23'; score();
+    m=0; ten=0; place(); tug.style.setProperty('--c',COL[n]); room.querySelector('.meter23').style.setProperty('--c',COL[n]); tug.className='tug23'; score();
     setHint('Часто-часто нажимай — тяни хлопушку на себя!');
     const cd=document.createElement('div'); cd.className='cd9'; room.appendChild(cd);
     for(const t of ['3','2','1','Тяни!']){ if(!alive()) return; cd.textContent=t; restart(cd,'pop'); tone(t.length>1?880:520,.15,'sine',0,.05); await wait(t.length>1?500:600) }
     cd.remove(); live=true; last=t0=performance.now(); jerk=now0()+rand(1500,3000); tick();
   }
   const now0=()=>performance.now();
-  handlers2={down(){ if(!live) return; m=Math.min(1,m+.1); tone(300+m*120,.04,'sawtooth',0,.015); restart(S2.btn,'shake') }};
+  handlers2={down(){ if(!live) return; m=Math.min(1,m+.1);
+    // приятный «щипок»: нота пентатоники, чем ближе к победе — тем выше
+    { const sc=[60,62,64,67,69,72,74,76,79,81,84], f=440*2**((sc[Math.max(0,Math.min(10,Math.round((m+1)/2*10)))]-69)/12); tone(f,.12,'triangle',0,.06); tone(f*2,.06,'sine',.01,.02) } restart(S2.btn,'shake') }};
   function tick(){
     if(!alive()||!live) return; const now=performance.now(), dt=Math.min(.05,(now-last)/1000); last=now;
     // Фиолетовый тянет ровно и иногда делает рывок
