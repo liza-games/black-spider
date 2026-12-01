@@ -656,7 +656,7 @@ footer button:focus-visible,#replay:focus-visible{outline:2px solid var(--accent
 .sd.nose svg{display:block;width:100%}
 .thread{position:absolute;top:0;width:2px;margin-left:-1px;background:rgb(120 120 120/.55);z-index:1}
 .sd.hat{left:50%;top:-38%;translate:-50% 0;font-size:min(10vw,44px)}
-.sd.hat2{left:50%;top:-33%;width:96%;translate:-50% 0}.sd.hat2 svg,.sd.scarf2 svg{display:block;width:100%}
+.sd.hat2{left:50%;top:-30%;width:112%;translate:-50% 0}.sd.hat2 svg,.sd.scarf2 svg{display:block;width:100%}
 .sd.scarf2{left:50%;top:84%;width:118%;translate:-50% 0;z-index:2}
 .sd.btn2{left:50%;width:13%;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:#333;box-shadow:inset 2px 2px 0 #666}
 .carry2{position:absolute;z-index:7;translate:-50% -50%;cursor:grab;touch-action:none;filter:drop-shadow(0 4px 6px #0003)}
@@ -5350,7 +5350,7 @@ SCENES.adv2=function(alive){
   }
   // украшения по очереди
   const head=()=>man.children[2], belly=()=>man.children[1];
-  const HAT='<svg viewBox="68 38 84 38"><path d="M74 68 Q76 45 100 42 Q123 39 141 57 Q131 54 124 56 Q128 61 127 68 Z" fill="#e8483c" stroke="#b8281e" stroke-width="1.5"/><rect x="70" y="62" width="60" height="10" rx="5" fill="#fff" stroke="#b9c3cb" stroke-width="1.8"/><circle cx="142" cy="58" r="6.5" fill="#fff" stroke="#b9c3cb" stroke-width="1.8"/></svg>';
+  const HAT='<svg viewBox="52 36 98 40"><path d="M74 68 Q76 45 100 42 Q123 39 141 57 Q131 54 124 56 Q128 61 127 68 Z" fill="#e8483c" stroke="#b8281e" stroke-width="1.5"/><rect x="70" y="62" width="60" height="10" rx="5" fill="#fff" stroke="#b9c3cb" stroke-width="1.8"/><circle cx="142" cy="58" r="6.5" fill="#fff" stroke="#b9c3cb" stroke-width="1.8"/></svg>';
   const NOSE='<svg viewBox="0 0 40 16"><path d="M0 3 Q2 8 0 13 L38 8 Z" fill="#f08a24"/><path d="M8 5 l1 6 M16 6 l1 4" stroke="#c8651a" stroke-width="1.5"/></svg>';
   const SCARF='<svg viewBox="0 0 100 40"><path d="M6 10 Q50 24 94 10 L94 22 Q50 36 6 22 Z" fill="#2f9e44"/><path d="M20 15 v10 M40 19 v10 M60 19 v10 M80 15 v10" stroke="#8fd49c" stroke-width="4"/><path d="M68 22 L74 40 L86 38 L80 20 Z" fill="#2f9e44"/></svg>';
   const STEPS=[
@@ -5377,7 +5377,7 @@ SCENES.adv2=function(alive){
     el.remove(); put2(st.deco,st.item); add2(1,false); stage='busy'; next() }
   async function next(){ const st=STEPS[si]; if(cur!==S2){ chip(cur,pick(['Красота!','Ура!','Ему идёт!']),1100); await wait(1200); if(!alive()) return; put(cur,{x:cur===F.blue?s.width*.5:cur===F.green?s.width*.92:cur.home,y:GY}) } else { say(S2,'<b>Смотрит!</b>',900) } await wait(900); if(alive()) decorate() }
   // нажатия по снеговику: глазки и пуговки
-  man.addEventListener('pointerdown',e=>{ if(stage!=='tap') return; const st=STEPS[si], t=st.on(); if(!t.contains(e.target)&&e.target!==t){ restart(man,'shake'); return }
+  man.addEventListener('pointerdown',e=>{ if(stage!=='tap') return; const st=STEPS[si], t=st.on(); if(!t.contains(e.target)&&e.target!==t){ tone(300,.1,'triangle',0,.03); if(cur!==S2&&!cur._chip?.isConnected) chip(cur,st.deco==='btn2'?'Пуговки — на живот, на средний ком!':'Нажми на голову!',1400); return }
     e.stopPropagation(); put2(st.deco); taps++;
     if(st.n&&taps<st.n){ say(S2,`<b>${taps}!</b>`,600); return }
     add2(1,false); stage='busy'; next() });
