@@ -882,6 +882,9 @@ footer button:focus-visible,#replay:focus-visible{outline:2px solid var(--accent
 .cutters{position:absolute;left:50%;top:6%;translate:-50% 0;display:flex;gap:14px}
 .room svg.cutter{flex:0 0 52px;width:52px;height:52px;fill:none;stroke:#8a96a3;stroke-width:6;color:#8a96a3;filter:drop-shadow(0 2px 2px #0003);transition:opacity .3s}
 .cutter.used{opacity:.25}
+.room svg.cutter.pick4{scale:1.18;cursor:pointer;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 6px #ffd84a)}
+.gbgive4{position:absolute;width:min(14%,64px);aspect-ratio:1;translate:-50% -50%;z-index:6;transition:left .6s ease-in-out,top .6s ease-in-out}
+.gbgive4 svg{width:100%;height:100%;fill:#d99a4a;stroke:#b8792e;stroke-width:3}
 .gbcut{position:absolute;width:28%;aspect-ratio:1;translate:-50% -50%;color:#d9a35e}
 .gbcut svg{width:100%;height:100%;fill:#e9c085;stroke:#c48a50;stroke-width:3}
 .gbcut.stamp{animation:stamp .35s ease-out}
@@ -5450,7 +5453,11 @@ SCENES.adv4=function(alive){
   S2=makeMain('small'); wearAll(S2,['santa']); const s=rr(); put(S2,{x:s.width*.13,y:s.height*.84});
   const gs=$('r-gs');
   const go=fn=>{ if(alive()) fn() };
-  talk2(S2,'Давай печь пряники! Сначала раскатаем тесто!',2400);
+  // друзья заказывают пряники: каждый хочет свою фигурку, во время выпечки болтают, в конце получают свой пряник
+  const FR=[['purple',1.7,'#8a3fe0'],['red',1.05,'#d62a1e'],['green',1.4,'#2f9e44']].map(([cls,pitch,col],k)=>{ const w=makeWalker(cls+' small',{pitch,rate:1.15,who:cls,voice:1,label:''}); wearAll(w,['santa']); w.col=col; put(w,{x:s.width*(.42+k*.21),y:s.height*.88}); return w });
+  const fchip=(w,t,ms=1700)=>advChip(w,t,ms,w.col);
+  const WANT=['spider','star','tree'].sort(()=>Math.random()-.5), NAMES={spider:'паучка',star:'звёздочку',tree:'ёлочку'};
+  talk2(S2,'Давай печь пряники! Друзья уже ждут! Сначала раскатаем тесто!',2600);
   roll();
 
   // 1. Раскатать тесто: водить пальцем вправо-влево — скалка катается, тесто расплющивается
@@ -5468,17 +5475,25 @@ SCENES.adv4=function(alive){
         if(k>=1){ handlers2={}; add2(1,false); sfx.pop(); talk2(S2,'Ровненько! Теперь формочки!',1800); setTimeout(()=>go(cut),900) } } };
   }
 
-  // 2. Вырезать: нажимаешь на тесто — формочка «чпок» и вырезает пряник (паук, звёздочка, ёлочка)
+  // 2. Вырезать: друг говорит, какой пряник хочет; выбери формочку и нажми на тесто
   function cut(){
-    setHint('Нажимай на тесто — формочка вырежет пряник');
+    setHint('Слушай, какой пряник хочет друг: выбери формочку и нажми на тесто');
     gs.innerHTML=`<div class="dough flat" id="r-dough"></div><div class="cutters">${['spider','star','tree'].map(k=>`<svg viewBox="0 0 100 100" class="cutter" data-k="${k}">${GB_SHAPES[k]}</svg>`).join('')}</div>`;
-    const dough=$('r-dough'), order=['spider','star','tree']; let n=0;
+    const dough=$('r-dough'); let n=0, sel=null;
+    const ask=()=>{ const w=FR[n]; restart(w.btn,'jump'); fchip(w,`Мне — ${NAMES[WANT[n]]}!`,2400) };
+    setTimeout(()=>alive()&&ask(),400);
+    FR.forEach((w,i)=>w.btn.onclick=()=>{ if(i===n&&n<3) ask() });
+    gs.querySelectorAll('.cutter').forEach(c=>c.addEventListener('pointerdown',e=>{ e.stopPropagation(); if(c.classList.contains('used')) return;
+      gs.querySelectorAll('.cutter').forEach(x=>x.classList.remove('pick4')); c.classList.add('pick4'); sel=c.dataset.k; tone(700,.05,'sine',0,.03) }));
     handlers2={ down(e,p){
       const r=dough.getBoundingClientRect(), st=rr(), x=p.x+st.left, y=p.y+st.top;
       if(x<r.left+20||x>r.right-20||y<r.top+20||y>r.bottom-20||n>=3) return;
-      const k=order[n++], c=document.createElement('div'); c.className='gbcut'; c.innerHTML=`<svg viewBox="0 0 100 100">${GB_SHAPES[k]}</svg>`;
+      if(!sel){ say(S2,'Сначала выбери формочку!',1200); gs.querySelectorAll('.cutter:not(.used)').forEach(c=>restart(c,'shake')); return }
+      if(sel!==WANT[n]){ const w=FR[n]; restart(w.btn,'shake'); tone(260,.15,'triangle',0,.04,200); fchip(w,`Нет-нет! Я хочу ${NAMES[WANT[n]]}!`,1800); return }
+      const k=sel; sel=null; n++; const c=document.createElement('div'); c.className='gbcut'; c.innerHTML=`<svg viewBox="0 0 100 100">${GB_SHAPES[k]}</svg>`;
       c.style.left=(x-r.left)/r.width*100+'%'; c.style.top=(y-r.top)/r.height*100+'%'; dough.appendChild(c);
-      gs.querySelector(`.cutter[data-k="${k}"]`).classList.add('used');
+      gs.querySelector(`.cutter[data-k="${k}"]`).classList.replace('pick4','used'); fchip(FR[n-1],pick(['Ура! Мой!','Вот это да!','Спасибо!']),1100);
+      if(n<3) setTimeout(()=>alive()&&ask(),1300);
       tone(240,.08,'square',0,.03,120); noise(.06,1200,600,.05); restart(c,'stamp');
       add2(1,false);
       if(n>=3){ handlers2={}; talk2(S2,'Три пряника! В духовку!',1800); setTimeout(()=>go(bake),1200) } } };
@@ -5492,7 +5507,14 @@ SCENES.adv4=function(alive){
     const ow=$('r-ow'), mark=$('r-ob'); let t0=performance.now(), done=false;
     const T=7000;   // от сырого до горелого
     const col=f=>f<.5?mix('#f2dcb0','#d99a4a',f/.5):f<.8?mix('#d99a4a','#a8662a',(f-.5)/.3):mix('#a8662a','#3a2414',Math.min(1,(f-.8)/.2));
+    const said={};
+    // во время выпечки облачка друзей — наверху, чтобы не закрывать кнопку «Достать!»
+    const ochip=(w,t)=>{ fchip(w,t,1500); if(w._chip){ w._chip.style.top='1%' } };
     (function tick(){ if(!alive()||done) return; const f=Math.min(1,(performance.now()-t0)/T);
+      // друзья у духовки: Фиолетовый торопит (рано!), Красный нюхает, Зелёный волнуется, когда пора
+      if(f>.15&&!said.a){ said.a=1; ochip(FR[0],'Уже готово? Уже можно?') }
+      if(f>.45&&!said.b){ said.b=1; ochip(FR[1],'Ммм, как вкусно пахнет!') }
+      if(f>.72&&!said.c){ said.c=1; ochip(FR[2],'Ой-ой, не подгорели бы!') }
       ow.style.color=col(f); mark.style.left=f*100+'%'; ow.classList.toggle('smoke',f>.85);
       if(Math.random()<.04) noise(.3,300,150,.015,0,'lowpass',.6);
       if(f>=1){ burnt(); return } requestAnimationFrame(tick) })();
@@ -5528,7 +5550,14 @@ SCENES.adv4=function(alive){
             add2(1,false); if(--left===0) finish() } } },
       up(){ path=null }
     };
-    function finish(){ handlers2={}; setTimeout(()=>{ if(!alive())return; ice.style.opacity=.35; sfx.chomp(1); restart(S2.btn,'jump'); talk2(S2,'Ням! Один пряник я съем!',1600); setTimeout(()=>go(()=>add2(1)),900) },500) }
+    function finish(){ handlers2={}; setTimeout(async()=>{ if(!alive())return;
+      // каждому другу — его пряник: летит к нему, он хрумкает
+      const r=svg.getBoundingClientRect(), st=rr();
+      for(let i=0;i<3;i++){ const w=FR[i], c=document.createElement('div'); c.className='gbgive4'; c.innerHTML=`<svg viewBox="0 0 100 100">${GB_SHAPES[WANT[i]]}</svg>`;
+        c.style.left=(r.left-st.left+r.width/2)+'px'; c.style.top=(r.top-st.top+r.height/2)+'px'; room.appendChild(c); await wait(30);
+        c.style.left=parseFloat(w.wrap.style.left)+'px'; c.style.top=(parseFloat(w.wrap.style.top)-st.height*.08)+'px'; await wait(650); if(!alive()) return;
+        c.remove(); sfx.chomp(1.2); restart(w.btn,'jump'); fchip(w,pick(['Хрум! Спасибо!','Ням-ням!','Самый вкусный!']),1200); await wait(500) }
+      ice.style.opacity=.35; sfx.chomp(1); restart(S2.btn,'jump'); talk2(S2,'А этот, с глазурью, — мне! Ням!',1800); setTimeout(()=>go(()=>add2(1)),1000) },500) }
   }
 };
 

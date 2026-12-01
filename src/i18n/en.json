@@ -1809,6 +1809,22 @@
 "'Все вместе! Скажите «снег»!'": "'Everyone together! Say «snow»!'",
 "'Хи-хи! Отличное фото!'": "'Hee-hee! Great photo!'",
 "'Пуговки — на живот, на средний ком!'": "'Buttons go on the tummy — the middle ball!'",
-"'Нажми на голову!'": "'Tap the head!'"
+"'Нажми на голову!'": "'Tap the head!'",
+"'паучка'": "'a spider'",
+"'звёздочку'": "'a star'",
+"'ёлочку'": "'a tree'",
+"'Давай печь пряники! Друзья уже ждут! Сначала раскатаем тесто!'": "\"Let's bake gingerbread! Our friends are waiting! First, roll out the dough!\"",
+"'Слушай, какой пряник хочет друг: выбери формочку и нажми на тесто'": "'Listen to which cookie your friend wants: pick a cutter and tap the dough'",
+"`Мне — ${NAMES[WANT[n]]}!`": "`I want ${NAMES[WANT[n]]}!`",
+"'Сначала выбери формочку!'": "'Pick a cutter first!'",
+"`Нет-нет! Я хочу ${NAMES[WANT[n]]}!`": "`No, no! I want ${NAMES[WANT[n]]}!`",
+"'Ура! Мой!'": "\"Yay! That's mine!\"",
+"'Уже готово? Уже можно?'": "'Is it ready? Can we have it yet?'",
+"'Ммм, как вкусно пахнет!'": "'Mmm, it smells so good!'",
+"'Ой-ой, не подгорели бы!'": "\"Oh no, don't let them burn!\"",
+"'Хрум! Спасибо!'": "'Crunch! Thanks!'",
+"'Ням-ням!'": "'Yum-yum!'",
+"'Самый вкусный!'": "'The tastiest!'",
+"'А этот, с глазурью, — мне! Ням!'": "'And this one with icing is mine! Yum!'"
 }
 }
