@@ -5463,19 +5463,24 @@ SCENES.adv4=function(alive){
   talk2(S2,'Давай печь пряники! Друзья уже ждут! Сначала раскатаем тесто!',2600);
   roll();
 
-  // 1. Раскатать тесто: водить пальцем вправо-влево — скалка катается, тесто расплющивается
+  // 1. Раскатать тесто: сначала скалкой вправо-влево (тесто растёт вширь), потом вверх-вниз (растёт в высоту).
+  //    Звук — мягкий хруст, как у снежного кома во 2-м дне, только ниже и глуше
   function roll(){
     setHint('Води пальцем вправо-влево — раскатывай тесто скалкой');
     gs.innerHTML=`<div class="dough" id="r-dough"></div><div class="pin" id="r-pin"><i></i></div>`;
-    // только transform (без пересчёта раскладки), рисуем раз в кадр, ширину сцены меряем один раз — иначе на телефоне тормозит
-    const dough=$('r-dough'), pin=$('r-pin'), W=rr().width; let k=0, last=null, acc=0, px=.5, queued=false;
-    const draw=()=>{ queued=false; dough.style.transform=`translate(-50%,-50%) scale(${1+1.5*k},${1-.38*k})`; pin.style.transform=`translate(${((px-.5)*.72*W).toFixed(1)}px,-50%)` };
+    // только transform (без пересчёта раскладки), рисуем раз в кадр, размеры сцены меряем один раз — иначе на телефоне тормозит
+    const dough=$('r-dough'), pin=$('r-pin'), R0=rr(), W=R0.width, H=R0.height; let ph=0, k=0, k2=0, last=null, acc=0, px=.5, py=.5, queued=false;
+    const draw=()=>{ queued=false;
+      dough.style.transform=`translate(-50%,-50%) scale(${(1+1*k+.53*k2).toFixed(3)},${(1-.05*k+.36*k2).toFixed(3)})`;
+      pin.style.transform=ph===0?`translate(${((px-.5)*.72*W).toFixed(1)}px,-50%)`:`translate(0,-50%) translateY(${((py-.5)*.34*H).toFixed(1)}px) rotate(90deg)` };
     const req=()=>{ if(!queued){ queued=true; requestAnimationFrame(draw) } }; draw();
-    handlers2={ down(e,p){ last=p.x }, up(){ last=null },
-      move(e,p){ if(last===null||!(e.buttons&1)) return; const dx=p.x-last; last=p.x;
-        px=Math.max(0,Math.min(1,px+dx/W*1.4)); k=Math.min(1,k+Math.abs(dx)/W*.18); req();
-        acc+=Math.abs(dx); if(acc>70){ acc=0; noise(.1,600,300,.04,0,'lowpass',.8) }
-        if(k>=1){ handlers2={}; add2(1,false); sfx.pop(); talk2(S2,'Ровненько! Теперь формочки!',1800); setTimeout(()=>go(cut),900) } } };
+    const crunch=d=>{ acc+=d; if(acc>22){ acc=0; noise(.09,900-(k+k2)*150,350,.05,0,'bandpass',1.2); tone(240-(k+k2)*40+rand(-15,15),.07,'sine',0,.012) } };
+    handlers2={ down(e,p){ last={x:p.x,y:p.y} }, up(){ last=null },
+      move(e,p){ if(last===null||!(e.buttons&1)) return; const dx=p.x-last.x, dy=p.y-last.y; last={x:p.x,y:p.y};
+        if(ph===0){ px=Math.max(0,Math.min(1,px+dx/W*1.4)); k=Math.min(1,k+Math.abs(dx)/W*.3); crunch(Math.abs(dx)); req();
+          if(k>=1){ ph=1; last=null; sfx.pop(); restart(pin,'pop'); talk2(S2,'А теперь вверх-вниз!',1600); setHint('Теперь води пальцем вверх-вниз'); req() } return }
+        py=Math.max(0,Math.min(1,py+dy/H*2.2)); k2=Math.min(1,k2+Math.abs(dy)/H*.45); crunch(Math.abs(dy)); req();
+        if(k2>=1){ handlers2={}; add2(1,false); sfx.pop(); talk2(S2,'Ровненько! Теперь формочки!',1800); setTimeout(()=>go(cut),900) } } };
   }
 
   // 2. Вырезать: друг говорит, какой пряник хочет; выбери формочку и нажми на тесто
@@ -5484,7 +5489,7 @@ SCENES.adv4=function(alive){
     gs.innerHTML=`<div class="dough flat" id="r-dough"></div><div class="cutters">${['spider','star','tree'].map(k=>`<svg viewBox="0 0 100 100" class="cutter" data-k="${k}">${GB_SHAPES[k]}</svg>`).join('')}</div>`;
     const dough=$('r-dough'); let n=0, sel=null;
     const ask=()=>{ const w=FR[n]; restart(w.btn,'jump'); fchip(w,`Мне — ${NAMES[WANT[n]]}!`,2400) };
-    setTimeout(()=>alive()&&ask(),400);
+    setTimeout(()=>alive()&&ask(),1500);
     FR.forEach((w,i)=>w.btn.onclick=()=>{ if(i===n&&n<3) ask() });
     gs.querySelectorAll('.cutter').forEach(c=>c.addEventListener('pointerdown',e=>{ e.stopPropagation(); if(c.classList.contains('used')) return;
       gs.querySelectorAll('.cutter').forEach(x=>x.classList.remove('pick4')); c.classList.add('pick4'); sel=c.dataset.k; tone(700,.05,'sine',0,.03) }));
