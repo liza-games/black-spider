@@ -870,7 +870,7 @@ footer button:focus-visible,#replay:focus-visible{outline:2px solid var(--accent
 .bell.ding{animation:ding .5s}
 /* 12-й день: колокольчики лесенкой — чем выше нота, тем выше и меньше колокольчик */
 .bells.stair12{display:block;top:5%;height:50%;left:2%;right:2%}
-.stair12 .bell{position:absolute;left:calc(var(--i)*13.4%);width:15%;min-width:0;padding:1px;top:calc(62% - var(--i)*9.6%);translate:0 0}
+.stair12 .bell{position:absolute;left:calc(var(--i)*12%);width:14%;min-width:0;padding:1px;top:calc(62% - var(--i)*8.5%);translate:0 0}
 @keyframes ding{25%{rotate:-14deg}60%{rotate:10deg}}
 .lyric{position:absolute;left:4%;right:4%;top:52%;text-align:center;font:800 clamp(16px,5vw,24px)/1.4 var(--body);color:#fff9;z-index:2}
 .lyric span.sung{color:#ffe27a}.lyric span.now{color:#fff;text-decoration:underline;text-underline-offset:4px}
@@ -6104,9 +6104,9 @@ SCENES.adv11=function(alive){
 SCENES.adv12=function(alive){
   musicQuiet(true);
   room.className='room adv';
-  const NOTES={C:523.25,D:587.33,F:698.46,G:783.99,A:880,B:932.33,c:1046.5}, ORDER=['C','D','F','G','A','B','c'];
-  const NNAME=['до','ре','фа','соль','ля','си♭','до'];
-  const COLS=['#ff5a5a','#ff9a3a','#ffd23a','#4dd06a','#4da3ff','#7a6bff','#c77dff'];
+  const NOTES={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99,A:880,B:932.33,c:1046.5}, ORDER=['C','D','E','F','G','A','B','c'];
+  const NNAME=['до','ре','ми','фа','соль','ля','си♭','до'];
+  const COLS=['#ff5a5a','#ff9a3a','#ffc23a','#ffe45a','#4dd06a','#4da3ff','#7a6bff','#c77dff'];
   // песенки по фразам; who — чья песенка (индекс друга)
   const SONG=[['C','A','A','G','A','F','C','C','C'],['C','A','A','B','G','c'],
               ['A','A','A','A','A','A','A','c','F','G','A'],['B','B','B','B','B','A','A','c','c','B','G','F'],
