@@ -884,7 +884,7 @@ footer button:focus-visible,#replay:focus-visible{outline:2px solid var(--accent
 .cutter.used{opacity:.25}
 .room svg.cutter.pick4{scale:1.18;cursor:pointer;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 6px #ffd84a)}
 .gbgive4{position:absolute;width:min(14%,64px);aspect-ratio:1;translate:-50% -50%;z-index:6;transition:left .6s ease-in-out,top .6s ease-in-out}
-.gbgive4 svg{width:100%;height:100%;fill:#d99a4a;stroke:#b8792e;stroke-width:3}
+.gbgive4 svg{width:100%;height:100%;fill:#d99a4a;stroke:var(--ic,#b8792e);stroke-width:5;color:#c9873f}
 .gbcut{position:absolute;width:28%;aspect-ratio:1;translate:-50% -50%;color:#d9a35e}
 .gbcut svg{width:100%;height:100%;fill:#e9c085;stroke:#c48a50;stroke-width:3}
 .gbcut.stamp{animation:stamp .35s ease-out}
@@ -5525,39 +5525,49 @@ SCENES.adv4=function(alive){
       done=true; $('r-take').disabled=true; sfx.magic(); talk2(S2,f<.75?'Золотые! Как надо!':'Румяные! Вкусно пахнет!',1800); add2(1,false); setTimeout(()=>go(decorate),1800) };
   }
 
-  // 4. Украсить: вести пальцем по пунктиру — там появляется глазурь
+  // 4. Украсить: у каждого друга — свой пряник той формы, что он заказал, и свой узор; глазурь цвета друга.
+  //    Веди пальцем по пунктиру; пряник готов — улетает к другу
   function decorate(){
     setHint('Веди пальцем по пунктиру — это глазурь');
-    talk2(S2,'Теперь украсим глазурью — по точечкам!',2200);
-    const PATHS=['M68 132 Q100 152 132 132','M46 96 L60 84 L74 96 L88 84 M112 84 L126 96 L140 84 L154 96','M84 58 Q100 46 116 58'];
-    gs.innerHTML=`<div class="gbwrap"><svg viewBox="0 0 200 200" id="r-gbsvg"><g stroke="#c9873f" stroke-width="12" stroke-linecap="round">
-        <path d="M70 90 L30 60 M70 100 L22 100 M70 112 L28 140 M78 122 L48 170 M130 90 L170 60 M130 100 L178 100 M130 112 L172 140 M122 122 L152 170"/></g>
-        <circle cx="100" cy="105" r="46" fill="#d99a4a" stroke="#b8792e" stroke-width="5"/><circle cx="100" cy="64" r="26" fill="#d99a4a" stroke="#b8792e" stroke-width="5"/>
-        <circle cx="91" cy="62" r="4.5" fill="#3a2410"/><circle cx="109" cy="62" r="4.5" fill="#3a2410"/>
-        ${PATHS.map((d,i)=>`<path class="guide" id="r-gd${i}" d="${d}"/>`).join('')}<g id="r-ice" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></g></svg></div>`;
-    const svg=$('r-gbsvg'), ice=$('r-ice');
-    // точки на каждом пунктире; закрашиваем те, рядом с которыми прошёл палец
-    const G=PATHS.map((d,i)=>{ const el=$('r-gd'+i), L=el.getTotalLength(), pts=[]; for(let l=0;l<=L;l+=4){ const q=el.getPointAtLength(l); pts.push({x:q.x,y:q.y,on:false}) } return {el,pts,done:false} });
-    const toSvg=e=>{ const r=svg.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*200,y:(e.clientY-r.top)/r.height*200} };
-    let path=null, last=null, left=G.length;
-    handlers2={
-      down(e){ const q=toSvg(e); last=q; path=document.createElementNS('http://www.w3.org/2000/svg','path'); path.setAttribute('d',`M${q.x.toFixed(1)} ${q.y.toFixed(1)}`); ice.appendChild(path) },
-      move(e){ if(!path||!(e.buttons&1)) return; const q=toSvg(e); if(Math.hypot(q.x-last.x,q.y-last.y)<2.5) return; last=q;
-        path.setAttribute('d',path.getAttribute('d')+` L${q.x.toFixed(1)} ${q.y.toFixed(1)}`); if(Math.random()<.2) tone(rand(900,1300),.04,'sine',0,.02);
-        for(const g of G){ if(g.done) continue; let hit=0; for(const pt of g.pts){ if(!pt.on&&Math.hypot(pt.x-q.x,pt.y-q.y)<11){ pt.on=true; hit++ } }
-          if(g.pts.filter(p=>p.on).length/g.pts.length>=.85){ g.done=true; g.el.classList.add('iced'); const r=svg.getBoundingClientRect(), b=g.el.getBBox();
-            burst(r.left+(b.x+b.width/2)/200*r.width,r.top+(b.y+b.height/2)/200*r.height,18,4,['#fff','#ffe27a','#ff9ab8']); [1046,1318].forEach((f,i)=>tone(f,.12,'sine',i*.08,.04));
-            add2(1,false); if(--left===0) finish() } } },
-      up(){ path=null }
-    };
-    function finish(){ handlers2={}; setTimeout(async()=>{ if(!alive())return;
-      // каждому другу — его пряник: летит к нему, он хрумкает
-      const r=svg.getBoundingClientRect(), st=rr();
-      for(let i=0;i<3;i++){ const w=FR[i], c=document.createElement('div'); c.className='gbgive4'; c.innerHTML=`<svg viewBox="0 0 100 100">${GB_SHAPES[WANT[i]]}</svg>`;
-        c.style.left=(r.left-st.left+r.width/2)+'px'; c.style.top=(r.top-st.top+r.height/2)+'px'; room.appendChild(c); await wait(30);
+    talk2(S2,'Теперь украсим каждому его пряник — по точечкам!',2200);
+    const BIG={
+      spider:'<g stroke="#c9873f" stroke-width="12" stroke-linecap="round"><path d="M70 90 L30 60 M70 100 L22 100 M70 112 L28 140 M78 122 L48 170 M130 90 L170 60 M130 100 L178 100 M130 112 L172 140 M122 122 L152 170"/></g><circle cx="100" cy="105" r="46" fill="#d99a4a" stroke="#b8792e" stroke-width="5"/><circle cx="100" cy="64" r="26" fill="#d99a4a" stroke="#b8792e" stroke-width="5"/><circle cx="91" cy="62" r="4.5" fill="#3a2410"/><circle cx="109" cy="62" r="4.5" fill="#3a2410"/>',
+      star:'<path d="M100 14 L123 74 L186 74 L135 112 L154 176 L100 138 L46 176 L65 112 L14 74 L77 74 Z" fill="#d99a4a" stroke="#b8792e" stroke-width="5" stroke-linejoin="round"/><circle cx="90" cy="92" r="4.5" fill="#3a2410"/><circle cx="110" cy="92" r="4.5" fill="#3a2410"/>',
+      tree:'<path d="M100 12 L150 78 H126 L170 140 H118 V178 H82 V140 H30 L74 78 H50 Z" fill="#d99a4a" stroke="#b8792e" stroke-width="5" stroke-linejoin="round"/>'};
+    // узоры: у каждой формы свои
+    const PAT={
+      spider:['M68 132 Q100 152 132 132','M58 100 L70 90 L82 100 L94 90 L106 100 L118 90 L130 100 L142 90'],
+      star:['M84 112 Q100 124 116 112','M100 30 L100 58 M40 82 L66 84 M160 82 L134 84'],
+      tree:['M70 70 Q100 86 130 70','M48 126 Q100 152 152 126']};
+    let i=0;
+    (function cookie(){
+      if(!alive()) return; const k=WANT[i], w=FR[i], P=PAT[k];
+      restart(w.btn,'jump'); fchip(w,pick(['Украсишь мой пряник?','А мой — самый красивый?','Мой! Мой! Украшай!']),1600);
+      gs.innerHTML=`<div class="gbwrap"><svg viewBox="0 0 200 200" id="r-gbsvg">${BIG[k]}
+        ${P.map((d,j)=>`<path class="guide" id="r-gd${j}" d="${d}"/>`).join('')}<g id="r-ice" fill="none" stroke="${w.col}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".85"></g></svg></div>`;
+      const svg=$('r-gbsvg'), ice=$('r-ice'); restart(svg.parentNode,'pop');
+      // точки на каждом пунктире; закрашиваем те, рядом с которыми прошёл палец
+      const G=P.map((d,j)=>{ const el=$('r-gd'+j), L=el.getTotalLength(), pts=[]; for(let l=0;l<=L;l+=4){ const q=el.getPointAtLength(l); pts.push({x:q.x,y:q.y,on:false}) } return {el,pts,done:false} });
+      const toSvg=e=>{ const r=svg.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*200,y:(e.clientY-r.top)/r.height*200} };
+      let path=null, last=null, left=G.length;
+      handlers2={
+        down(e){ const q=toSvg(e); last=q; path=document.createElementNS('http://www.w3.org/2000/svg','path'); path.setAttribute('d',`M${q.x.toFixed(1)} ${q.y.toFixed(1)}`); ice.appendChild(path) },
+        move(e){ if(!path||!(e.buttons&1)) return; const q=toSvg(e); if(Math.hypot(q.x-last.x,q.y-last.y)<2.5) return; last=q;
+          path.setAttribute('d',path.getAttribute('d')+` L${q.x.toFixed(1)} ${q.y.toFixed(1)}`); if(Math.random()<.2) tone(rand(900,1300),.04,'sine',0,.02);
+          for(const g of G){ if(g.done) continue; for(const pt of g.pts){ if(!pt.on&&Math.hypot(pt.x-q.x,pt.y-q.y)<11) pt.on=true }
+            if(g.pts.filter(p=>p.on).length/g.pts.length>=.85){ g.done=true; g.el.classList.add('iced'); g.el.style.stroke=w.col; const r=svg.getBoundingClientRect(), b=g.el.getBBox();
+              burst(r.left+(b.x+b.width/2)/200*r.width,r.top+(b.y+b.height/2)/200*r.height,18,4,['#fff',w.col,'#ffe27a']); [1046,1318].forEach((f,q)=>tone(f,.12,'sine',q*.08,.04));
+              if(--left===0) give() } } },
+        up(){ path=null }
+      };
+      // пряник готов — улетает к другу
+      async function give(){ handlers2={}; await wait(500); if(!alive()) return; ice.style.opacity=.4;
+        const r=svg.getBoundingClientRect(), st=rr(), c=document.createElement('div'); c.className='gbgive4'; c.innerHTML=`<svg viewBox="0 0 100 100">${GB_SHAPES[k]}</svg>`;
+        c.style.left=(r.left-st.left+r.width/2)+'px'; c.style.top=(r.top-st.top+r.height/2)+'px'; c.style.setProperty('--ic',w.col); room.appendChild(c); svg.parentNode.style.opacity=0; await wait(30);
         c.style.left=parseFloat(w.wrap.style.left)+'px'; c.style.top=(parseFloat(w.wrap.style.top)-st.height*.08)+'px'; await wait(650); if(!alive()) return;
-        c.remove(); sfx.chomp(1.2); restart(w.btn,'jump'); fchip(w,pick(['Хрум! Спасибо!','Ням-ням!','Самый вкусный!']),1200); await wait(500) }
-      ice.style.opacity=.35; sfx.chomp(1); restart(S2.btn,'jump'); talk2(S2,'А этот, с глазурью, — мне! Ням!',1800); setTimeout(()=>go(()=>add2(1)),1000) },500) }
+        c.remove(); sfx.chomp(1.2); restart(w.btn,'jump'); fchip(w,pick(['Хрум! Спасибо!','Ням-ням! Красота!','Самый вкусный!']),1300); add2(1,false); await wait(1400); if(!alive()) return;
+        if(++i<3) cookie(); else { restart(S2.btn,'jump'); sfx.chomp(1); talk2(S2,'Всем по прянику! А мне — крошки! Ням!',1800); setTimeout(()=>go(()=>add2(1)),1200) } }
+    })();
   }
 };
 
