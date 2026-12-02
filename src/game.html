@@ -6124,7 +6124,7 @@ SCENES.adv12=function(alive){
   let ph=0, k=0, lock=true;
   const bells=[...room.querySelectorAll('.bell')];
   function mark(){ bells.forEach(b=>b.classList.toggle('next',!lock&&b.dataset.n===SONG[ph][k]));
-    $('r-lyr').innerHTML=WORDS[ph].map((w,i)=>`<span class="${i<k?'sung':i===k?'now':''}">${w}</span>`).join('<i>-</i>') }
+    $('r-lyr').innerHTML=WORDS[ph].map((w,i)=>`<span class="${i<k?'sung':i===k?'now':''}">${w}</span>`).join('<i>-</i><wbr>') }
   setHint('Нажимай на колокольчик, который светится — получится песенка друга');
   talk2(S2,'Устроим концерт! Каждый друг хочет свою песенку!',2400);
   setTimeout(()=>alive()&&askFor(0),2400);
