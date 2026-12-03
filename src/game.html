@@ -5597,13 +5597,13 @@ SCENES.adv5=function(alive){
   S2=makeMain('small'); wearAll(S2,['santa']); const s=rr(); put(S2,{x:s.width*.2,y:s.height*.71});
   const FOES=[
     {cls:'purple',col:'#8a3fe0',pitch:1.3,who:'r7',name:'Фиолетовый',hello:'Сначала я! Смотри, какой я ловкий!',
-      peek:['Попробуй попади!','Я тут!','Хи-хи!','А вот и я!'],stay:[1500,1900],gap:[500,1100],throwP:.4,acc:.55,tricks:true,
+      peek:['Попробуй попади!','Я тут!','Хи-хи!','А вот и я!'],stay:[1400,1800],gap:[450,1000],throwP:.65,acc:.6,tricks:true,
       hit:['Ой! Попал!','Бух! Прямо в лоб!','Ай! Трюк не удался!'],lose:'Сдаюсь! Ты меня победил!',win:'Я победил! Ура мне! Давай ещё разок?'},
     {cls:'red',col:'#d62a1e',pitch:1.05,who:'red',name:'Красный',hello:'Теперь я! Я самый быстрый — не успеешь!',
-      peek:['Вжух!','Не догонишь!','Я молния!','Раз — и нету!'],stay:[1050,1250],gap:[300,650],throwP:.5,acc:.5,holes:[.25,.45,.65,.85],
+      peek:['Вжух!','Не догонишь!','Я молния!','Раз — и нету!'],stay:[850,1000],gap:[250,550],throwP:.55,acc:.55,holes:[.25,.45,.65,.85],
       hit:['Ого, ты тоже быстрый!','Ай! Как ты успел?','Вжух… попал!'],lose:'Ты быстрее меня! Вот это да!',win:'Я быстрее! Давай ещё раз!'},
     {cls:'green',col:'#2f9e44',pitch:1.4,who:'green',name:'Зелёный',hello:'Хи-хи! А мои снежки — щекотные!',
-      peek:['Хи-хи!','Щекотный снежок!','Щекочу-щекочу!','Ку-ку!'],stay:[1100,1500],gap:[400,900],throwP:.55,acc:.6,tickle:true,
+      peek:['Хи-хи!','Щекотный снежок!','Щекочу-щекочу!','Ку-ку!'],stay:[1100,1400],gap:[350,800],throwP:.6,acc:.65,tickle:true,
       hit:['Хи-хи! Попал!','Ой, холодно! Хи-хи!','Ай! Сам щекотно!'],lose:'Хи-хи! Сдаюсь! Ты победил!',win:'Хи-хи-хи! Я победил! Ещё разок?'}];
   const WIN=3; let fi=0, F=FOES[0], m=0, over=true, up=false, hidingT=0, hits=0, giggling=0, P=null, PW=Math.min(s.width*.24,s.height*.15), trickN=0;
   const tug=()=>{ const k=m/WIN, mk=$('r-tugm'), f=$('r-tugf'); mk.style.left=(50+k*50)+'%'; f.style.left=(k<0?50+k*50:50)+'%'; f.style.width=Math.abs(k)*50+'%'; f.className=k<0?'p':'b'; restart(mk,'pop') };
@@ -5624,8 +5624,8 @@ SCENES.adv5=function(alive){
     const x=pick(F.holes||[.3,.55,.8]); P.x=x; posP(x,false); await wait(60); if(!alive()||over) return; posP(x,true); up=true; tone(700,.08,'sine',0,.03,900);
     let stay=Math.max(F.stay[0],F.stay[1]-hits*60);
     // Фиолетовый иногда выпендривается: трюк, и он стоит дольше — лёгкая мишень
-    if(F.tricks&&Math.random()<.4){ const tr=pick(TRICKS7.filter(t=>!t.hearts)); trickN++; talk2(P,tr.t,1600); setTimeout(()=>{ if(up&&alive()) restart(P.btn,tr.c) },300); stay+=tr.ms+300 }
-    else if(Math.random()<F.throwP){ setTimeout(()=>{ if(up&&alive()&&!over) enemyThrow(x) },stay*.4) }
+    if(F.tricks&&Math.random()<.25){ const tr=pick(TRICKS7.filter(t=>!t.hearts)); trickN++; talk2(P,tr.t,1600); setTimeout(()=>{ if(up&&alive()) restart(P.btn,tr.c) },300); stay+=tr.ms+300 }
+    else if(Math.random()<F.throwP){ setTimeout(()=>{ if(up&&alive()&&!over) enemyThrow(x) },stay*.35) }
     else if(Math.random()<.4) say(P,'<b>'+pick(F.peek)+'</b>',800);
     hidingT=setTimeout(()=>{ up=false; posP(x,false); setTimeout(popup,rand(...F.gap)) },stay);
   }
