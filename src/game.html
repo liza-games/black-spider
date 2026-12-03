@@ -1420,6 +1420,9 @@ function speak(text,pitch=.4,rate=1,who='B',voiceIdx=0,hooks=null){
   if(!soundOn||!('speechSynthesis' in window)) return;
   for(let i=sq.length-1;i>=0;i--) if(sq[i].who===who) sq.splice(i,1);
   // вслух: без кавычек и тире, иначе некоторые голоса произносят сами знаки («бэкслэш»)
+  // повторы через дефис («хи-хи-хи», «ха-ха», «динь-динь») голос читает странно («хи одиннадцатый…»):
+  // смех пишем слитно («хихихи»), остальные повторы — через запятую
+  text=text.replace(/(^|[^а-яё])([а-яё]{1,5})((?:-\2)+)(?![а-яё])/gi,(m,b,w,r)=>{ const p=[w,...r.slice(1).split('-')]; return b+(/^х[иаеоу]$/i.test(w)?p.join(''):p.join(', ')) });
   text=text.replace(/[«»„“”"\\]/g,'').replace(/\s+[—–]\s+/g,', ').replace(/,\s*,/g,',').replace(/([!?.…]),/g,'$1').trim();
   sq.push({text,pitch,rate,who,voiceIdx,hooks,t:performance.now()});
   if(!speaking) nextSpeech();
