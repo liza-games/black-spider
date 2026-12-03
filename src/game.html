@@ -5588,7 +5588,7 @@ STORIES[8].levels=EP8;
 /* ---- День 5. Снежки с друзьями: противник выглядывает из-за снежной крепости — нажми, и паук кинет снежок.
    Три раунда по очереди: Фиолетовый (хвастается трюками из «Знакомства» — сальто, танец, на голове… — и тогда в него легко попасть),
    Красный (самый быстрый: выглядывает на мгновение, часто кидается), Зелёный (щекотун: его снежок щекочет — паук хохочет
-   и пару секунд не может кидать). Шкала-перетягивание до 3 в каждом раунде; проиграл раунд — реванш с тем же другом ---- */
+   и пару секунд не может кидать). Шкала-перетягивание до 5 в каждом раунде; проиграл раунд — реванш с тем же другом ---- */
 SCENES.adv5=function(alive){
   room.className='room advday snow5';
   room.innerHTML=`<div class="snowground"></div><div class="fort far"><i></i><i></i><i></i></div><div class="fort near"></div>
@@ -5605,7 +5605,7 @@ SCENES.adv5=function(alive){
     {cls:'green',col:'#2f9e44',pitch:1.4,who:'green',name:'Зелёный',hello:'Хи-хи! А мои снежки — щекотные!',
       peek:['Хи-хи!','Щекотный снежок!','Щекочу-щекочу!','Ку-ку!'],stay:[1100,1400],gap:[350,800],throwP:.6,acc:.65,tickle:true,
       hit:['Хи-хи! Попал!','Ой, холодно! Хи-хи!','Ай! Сам щекотно!'],lose:'Хи-хи! Сдаюсь! Ты победил!',win:'Хи-хи-хи! Я победил! Ещё разок?'}];
-  const WIN=3; let fi=0, F=FOES[0], m=0, over=true, up=false, hidingT=0, hits=0, giggling=0, P=null, PW=Math.min(s.width*.24,s.height*.15), trickN=0;
+  const WIN=5; let fi=0, F=FOES[0], m=0, over=true, up=false, hidingT=0, hits=0, giggling=0, P=null, PW=Math.min(s.width*.24,s.height*.15), trickN=0;
   const tug=()=>{ const k=m/WIN, mk=$('r-tugm'), f=$('r-tugf'); mk.style.left=(50+k*50)+'%'; f.style.left=(k<0?50+k*50:50)+'%'; f.style.width=Math.abs(k)*50+'%'; f.className=k<0?'p':'b'; restart(mk,'pop') };
   const rounds=()=>{ $('r-rounds').innerHTML=FOES.map((q,i)=>`<i class="${i<fi?'won':i===fi?'cur':''}" style="--c:${q.col}"></i>`).join('') };
   const posP=(x,shown)=>{ P.wrap.style.transform=`translate(${(x*s.width-PW/2).toFixed(0)}px,${(s.height*(shown?.36:.48)-PW*.5).toFixed(0)}px)`; P.wrap.style.opacity=shown?1:0 };
