@@ -5600,7 +5600,7 @@ SCENES.adv5=function(alive){
       peek:['Попробуй попади!','Я тут!','Хи-хи!','А вот и я!'],stay:[1500,1900],gap:[500,1100],throwP:.4,acc:.55,tricks:true,
       hit:['Ой! Попал!','Бух! Прямо в лоб!','Ай! Трюк не удался!'],lose:'Сдаюсь! Ты меня победил!',win:'Я победил! Ура мне! Давай ещё разок?'},
     {cls:'red',col:'#d62a1e',pitch:1.05,who:'red',name:'Красный',hello:'Теперь я! Я самый быстрый — не успеешь!',
-      peek:['Вжух!','Не догонишь!','Я молния!','Раз — и нету!'],stay:[700,950],gap:[250,600],throwP:.55,acc:.5,holes:[.24,.4,.56,.72,.88],
+      peek:['Вжух!','Не догонишь!','Я молния!','Раз — и нету!'],stay:[1050,1250],gap:[300,650],throwP:.5,acc:.5,holes:[.25,.45,.65,.85],
       hit:['Ого, ты тоже быстрый!','Ай! Как ты успел?','Вжух… попал!'],lose:'Ты быстрее меня! Вот это да!',win:'Я быстрее! Давай ещё раз!'},
     {cls:'green',col:'#2f9e44',pitch:1.4,who:'green',name:'Зелёный',hello:'Хи-хи! А мои снежки — щекотные!',
       peek:['Хи-хи!','Щекотный снежок!','Щекочу-щекочу!','Ку-ку!'],stay:[1100,1500],gap:[400,900],throwP:.55,acc:.6,tickle:true,
@@ -5622,7 +5622,7 @@ SCENES.adv5=function(alive){
   async function popup(){
     if(!alive()||over) return;
     const x=pick(F.holes||[.3,.55,.8]); P.x=x; posP(x,false); await wait(60); if(!alive()||over) return; posP(x,true); up=true; tone(700,.08,'sine',0,.03,900);
-    let stay=Math.max(F.stay[0],F.stay[1]-hits*100);
+    let stay=Math.max(F.stay[0],F.stay[1]-hits*60);
     // Фиолетовый иногда выпендривается: трюк, и он стоит дольше — лёгкая мишень
     if(F.tricks&&Math.random()<.4){ const tr=pick(TRICKS7.filter(t=>!t.hearts)); trickN++; talk2(P,tr.t,1600); setTimeout(()=>{ if(up&&alive()) restart(P.btn,tr.c) },300); stay+=tr.ms+300 }
     else if(Math.random()<F.throwP){ setTimeout(()=>{ if(up&&alive()&&!over) enemyThrow(x) },stay*.4) }
@@ -5669,6 +5669,8 @@ SCENES.adv5=function(alive){
     if(performance.now()<giggling){ say(S2,'<b>Хи-хи… погоди…</b>',700); return }
     restart(S2.btn,'jump');
     const pr=P.wrap.getBoundingClientRect(), st=rr(), inP=up&&p.x>pr.left-st.left-10&&p.x<pr.right-st.left+10&&p.y>pr.top-st.top-10&&p.y<pr.bottom-st.top+10;
+    // попал пальцем — противник «замирает», пока снежок летит (иначе быстрый успевал спрятаться и попадание не засчитывалось)
+    if(inP) clearTimeout(hidingT);
     throwTo(p.x,p.y,()=>{ if(!alive()) return;
       burst(st.left+p.x,st.top+p.y,14,4,['#fff','#e6f6ff']); noise(.12,1500,500,.06);
       if(inP&&up&&!over){ clearTimeout(hidingT); up=false; hits++; P.btn.getAnimations().forEach(a=>a.cancel()); restart(P.btn,'shake'); m++; tug(); [784,1046].forEach((f,i)=>tone(f,.1,'sine',i*.07,.04));
