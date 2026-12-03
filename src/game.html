@@ -5600,7 +5600,7 @@ SCENES.adv5=function(alive){
       peek:['Попробуй попади!','Я тут!','Хи-хи!','А вот и я!'],stay:[1400,1800],gap:[450,1000],throwP:.65,acc:.6,tricks:true,
       hit:['Ой! Попал!','Бух! Прямо в лоб!','Ай! Трюк не удался!'],lose:'Сдаюсь! Ты меня победил!',win:'Я победил! Ура мне! Давай ещё разок?'},
     {cls:'red',col:'#d62a1e',pitch:1.05,who:'red',name:'Красный',hello:'Теперь я! Я самый быстрый — не успеешь!',
-      peek:['Вжух!','Не догонишь!','Я молния!','Раз — и нету!'],stay:[850,1000],gap:[250,550],throwP:.55,acc:.55,holes:[.25,.45,.65,.85],
+      peek:['Вжух!','Не догонишь!','Я молния!','Раз — и нету!'],stay:[1000,1200],gap:[250,550],throwP:.55,acc:.55,holes:[.25,.45,.65,.85],
       hit:['Ого, ты тоже быстрый!','Ай! Как ты успел?','Вжух… попал!'],lose:'Ты быстрее меня! Вот это да!',win:'Я быстрее! Давай ещё раз!'},
     {cls:'green',col:'#2f9e44',pitch:1.4,who:'green',name:'Зелёный',hello:'Хи-хи! А мои снежки — щекотные!',
       peek:['Хи-хи!','Щекотный снежок!','Щекочу-щекочу!','Ку-ку!'],stay:[1100,1400],gap:[350,800],throwP:.6,acc:.65,tickle:true,
@@ -5669,8 +5669,7 @@ SCENES.adv5=function(alive){
     if(performance.now()<giggling){ say(S2,'<b>Хи-хи… погоди…</b>',700); return }
     restart(S2.btn,'jump');
     const pr=P.wrap.getBoundingClientRect(), st=rr(), inP=up&&p.x>pr.left-st.left-10&&p.x<pr.right-st.left+10&&p.y>pr.top-st.top-10&&p.y<pr.bottom-st.top+10;
-    // попал пальцем — противник «замирает», пока снежок летит (иначе быстрый успевал спрятаться и попадание не засчитывалось)
-    if(inP) clearTimeout(hidingT);
+    // противник не ждёт снежка: если успел спрятаться, пока снежок летел, — промах (так задумано)
     throwTo(p.x,p.y,()=>{ if(!alive()) return;
       burst(st.left+p.x,st.top+p.y,14,4,['#fff','#e6f6ff']); noise(.12,1500,500,.06);
       if(inP&&up&&!over){ clearTimeout(hidingT); up=false; hits++; P.btn.getAnimations().forEach(a=>a.cancel()); restart(P.btn,'shake'); m++; tug(); [784,1046].forEach((f,i)=>tone(f,.1,'sine',i*.07,.04));
