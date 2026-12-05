@@ -40,7 +40,7 @@ const SHOP7=[
   {k:'goggles',d:'для красоты',n:'Очки',             e:'🥽',p:80, say:'Очки! Я как настоящий спортсмен!'},
   {k:'medal',d:'для красоты',  n:'Золотая медаль',   e:'🏅',p:200,say:'Золотая медаль! Я чемпион!'}
 ];
-const items7=()=>{try{return JSON.parse(localStorage.getItem('spider-ep7-items'))||[]}catch(e){return []}};
+const items7=()=>lsJSON('spider-ep7-items',null)||[];
 const LOOK7=['cap','goggles','medal','helmet','shoes','socks','boots'];   // всё купленное видно на пауке
 function race7(alive,key){
   const R=RACE7[key], TR=TRACK7[key], N=R.riv.length, n=N+1, me=Math.floor(n/2), own=items7();
@@ -282,7 +282,7 @@ function drawObs7(g,t,x,y,s,tt){
 SCENES.run7a=alive=>race7(alive,'run7a');
 /* ---- Олимпиада: награды и повтор, общие для всех видов ---- */
 const MED7=['🥇','🥈','🥉'], PRIZE7=[100,50,25], MEDN7=['золото','серебро','бронзу'];
-const medals7=()=>{try{return JSON.parse(localStorage.getItem('spider-ep7-medals'))||{}}catch(e){return {}}};
+const medals7=()=>lsJSON('spider-ep7-medals',null)||{};
 async function award7(alive,key,place,extra){
   const prize=PRIZE7[place-1]+extra, bank=lsGet('spider-ep7-bank',0)+prize; lsSet('spider-ep7-bank',bank);
   const md=medals7(); if(!md[key]||md[key]>place){ md[key]=place; lsSet('spider-ep7-medals',JSON.stringify(md)) }

@@ -59,9 +59,9 @@ const TALE=[
 const TALE_MINI={5:'weave',7:'wind',9:'light',14:'beam'};
 let HID=null; // {pos:[[x,y]…18], found:[номера страниц]}
 function ensureHid(fresh){
-  if(!fresh){try{HID=JSON.parse(localStorage.getItem('spider-ep4-hid'))}catch(e){}}
+  if(!fresh) HID=lsJSON('spider-ep4-hid',null);
   if(fresh||!HID||!HID.pos){HID={pos:TALE.map(()=>[Math.round(rand(10,150)),Math.round(rand(8,80))]),found:[]}}
-  try{localStorage.setItem('spider-ep4-hid',JSON.stringify(HID))}catch(e){}
+  lsSetJSON('spider-ep4-hid',HID);
 }
 
 /* звёздочки, найденные в сказке, складываются на небе в созвездие паучка */
@@ -151,7 +151,7 @@ MINI.beam=(el,done)=>{
   el.onpointerup=()=>{drag=false};
   return ()=>{fin=true};
 };
-const TALE_OPTS=()=>({minis:TALE_MINI,games:MINI,hid:HID,saveHid:()=>lsSet('spider-ep4-hid',JSON.stringify(HID))});
+const TALE_OPTS=()=>({minis:TALE_MINI,games:MINI,hid:HID,saveHid:()=>lsSetJSON('spider-ep4-hid',HID)});
 SCENES.tale1=alive=>{ensureHid(true); taleScene(alive,0,6,TALE,TALE_OPTS())};
 SCENES.tale2=alive=>{ensureHid(false); taleScene(alive,6,6,TALE,TALE_OPTS())};
 SCENES.tale3=alive=>{ensureHid(false); taleScene(alive,12,6,TALE,TALE_OPTS())};

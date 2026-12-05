@@ -39,7 +39,7 @@ const MUSIC={
            48,0,55,0,48,0,55,0, 48,0,55,0,48,0,55,0, 48,0,55,0,48,0,55,0, 48,0,55,0,48,0,55,0,
            53,0,57,0,53,0,57,0, 48,0,55,0,48,0,55,0, 43,0,50,0,43,0,50,0, 48,0,55,0,48,0,0,0]}
 };
-let musicOn=(()=>{try{return localStorage.getItem('spider-music')!=='off'}catch(e){return true}})();
+let musicOn=lsStr('spider-music','on')!=='off';
 let musBus=null, musTimer=0, musTrack=null, musStep=0, musNext=0;
 const midi=m=>440*Math.pow(2,(m-69)/12);
 function musNote(f,t,dur,type,vol){
@@ -67,6 +67,6 @@ function stopMusic(){ clearInterval(musTimer); musTrack=null }
 // в музыкальных играх (гирлянда-повторялка, колокольчики) фоновая мелодия плавно затихает, чтобы не мешать слушать
 function musicQuiet(on){ if(!musBus||!ac) return; const g=musBus.gain, t=ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value,t); g.linearRampToValueAtTime(on?0:1,t+(on?.6:1)) }
 function musicBtn(){ const b=$('music'); b.textContent=musicOn?'🎵':'🎵̸'; b.setAttribute('aria-pressed',musicOn); b.classList.toggle('off',!musicOn) }
-$('music').addEventListener('click',()=>{ musicOn=!musicOn; try{localStorage.setItem('spider-music',musicOn?'on':'off')}catch(e){} musicBtn(); musicOn?playMusic(episode):stopMusic() });
+$('music').addEventListener('click',()=>{ musicOn=!musicOn; lsSet('spider-music',musicOn?'on':'off'); musicBtn(); musicOn?playMusic(episode):stopMusic() });
 musicBtn();
 

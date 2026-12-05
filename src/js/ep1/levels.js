@@ -13,7 +13,7 @@ const LEVELS=[
 ];
 let level=0, prog=0, rprog=0, eyeAcc=0, busy=false;
 const COUNT_WORDS=['Раз!','Два!','Три!','Четыре!','Пять!','Шесть!','Семь!'];
-function save(){try{localStorage.setItem('spider-level',level)}catch(e){}}
+function save(){lsSet('spider-level',level)}
 window.claude?.hot?.snapshot?.(()=>({level,episode,l2}));
 
 $('steps').innerHTML=LEVELS.map(()=>'<i></i>').join('');
@@ -48,9 +48,7 @@ function addProg(n){
 }
 function complete(){
   busy=true; const L=LEVELS[level];
-  const c=spiderCenter(B); burst(c.x,c.y,70,10);
-  setTimeout(()=>{burst(innerWidth*.2,innerHeight*.35,40,8);burst(innerWidth*.8,innerHeight*.35,40,8)},250);
-  sfx.fanfare(); banner(pick(['Отлично!','Супер!','Молодец!','Класс!','Ура!']));
+  const c=spiderCenter(B); cheer(c.x,c.y);
   B.wrap.classList.remove('eyes','asleep');
   scatterBugs();
   restart(B.btn,'jump'); talk(B,L.done,.45,2200);

@@ -46,7 +46,7 @@ const ADV_YEAR=2026;
 const advMagic=()=>lsGet('spider-adv-magic',0)===1;
 const advKey=()=>advMagic()?'spider-adv-done-test':'spider-adv-done-'+ADV_YEAR;
 // настоящий прогресс не может опережать дату: дни «из будущего» (остались от проверок) не считаем
-const advDone=()=>{try{const m=advMagic(), t=m?24:advToday(); return new Set((localStorage.getItem(advKey())||'').split(',').filter(Boolean).map(Number).filter(d=>d<=t))}catch(e){return new Set()}};
+const advDone=()=>{const m=advMagic(), t=m?24:advToday(); return new Set(lsStr(advKey(),'').split(',').filter(Boolean).map(Number).filter(d=>d<=t))};
 const advMark=d=>{const s=advDone(); s.add(d); lsSet(advKey(),[...s].join(','))};
 // какой сегодня день календаря: 0 — декабрь ещё не начался, 1…24 — декабрь, после праздников — все 24
 function advToday(){

@@ -34,7 +34,7 @@ let stars6=0;
 
 /* 1. Раздевалка: очки, шапочка, нарукавники */
 SCENES.gear=function(alive){
-  stars6=0; try{localStorage.setItem('spider-ep6-stars-run','0')}catch(e){}
+  stars6=0; lsSet('spider-ep6-stars-run',0);
   room.className='room locker';
   room.innerHTML=`<div class="wall"></div><div class="floor"></div><div class="bench"></div>
     <div class="shelf">${['goggles','cap','arms'].map(k=>`<button class="item" data-k="${k}" aria-label="${k==='goggles'?'Очки':k==='cap'?'Шапочка':'Нарукавники'}">${GEAR[k]}</button>`).join('')}</div>`;
@@ -165,7 +165,7 @@ SCENES.run=function(alive){
   const ground=st=>st.H*.8;
   cfg_run={dive:async st=>{
     splash2({x:st.W*.24+st.xoff,y:ground(st)+st.H*.06}); sfx.water(); S2.wrap.classList.add('vanish');
-    try{localStorage.setItem('spider-ep6-stars-run',String(stars6))}catch(e){}
+    lsSet('spider-ep6-stars-run',stars6);
     await wait(800); if(alive()) celebrate2();
   }};
   const st=arcade(alive,{
@@ -238,7 +238,7 @@ SCENES.run=function(alive){
 
 /* 3. Первые гребки: левой, правой, по очереди */
 SCENES.strokes=function(alive){
-  try{stars6=+localStorage.getItem('spider-ep6-stars-run')||stars6}catch(e){}
+  stars6=lsGet('spider-ep6-stars-run',0)||stars6;
   room.className='room poolside';
   room.innerHTML=`<div class="waves"></div><div class="paddles"><button id="r-pl">◀ Левой лапкой</button><button id="r-pr">Правой лапкой ▶</button></div>`;
   const s=rr(); const C=coachAt(s.width*.86,s.height*.28);
@@ -266,7 +266,7 @@ SCENES.strokes=function(alive){
 
 /* 4. Заплыв: как во Flappy Bird — паук тонет, нажатие = гребок вверх */
 SCENES.swim=function(alive){
-  try{stars6=+localStorage.getItem('spider-ep6-stars-run')||stars6}catch(e){}
+  stars6=lsGet('spider-ep6-stars-run',0)||stars6;
   setHint(`Нажимай, чтобы грести вверх, и проплывай между поплавками. Сердечек ${livesFor('swim')}, 2 звёздочки — ещё сердечко`);
   const top=st=>st.H*.1, bot=st=>st.H*.9;
   arcade(alive,{
@@ -326,14 +326,14 @@ SCENES.swim=function(alive){
       if(o.t==='gate') return hitRect(sx,st.y,r*.8,o.sx-o.w/2,top(st),o.w,o.gt-top(st))||hitRect(sx,st.y,r*.8,o.sx-o.w/2,o.gb,o.w,bot(st)-o.gb);
       return Math.hypot(o.sx-sx,o.cy-st.y)<r*.85+o.r;
     },
-    async finish(st){ talk2(S2,'Я доплыл до бортика! Двадцать пять метров!',2400); sfx.fanfare(); try{localStorage.setItem('spider-ep6-stars-run',String(stars6))}catch(e){}
+    async finish(st){ talk2(S2,'Я доплыл до бортика! Двадцать пять метров!',2400); sfx.fanfare(); lsSet('spider-ep6-stars-run',stars6);
       await wait(1400); if(alive()) celebrate2() }
   });
 };
 
 /* 6. Плавание на спине: вид сверху, паук плывёт вверх по дорожке, нажатие слева/справа — сдвиг */
 SCENES.back=function(alive){
-  try{stars6=+localStorage.getItem('spider-ep6-stars-run')||stars6}catch(e){}
+  stars6=lsGet('spider-ep6-stars-run',0)||stars6;
   room.className='room'; room.innerHTML=`<canvas class="cv" id="r-cv"></canvas><div class="tapzone" id="r-tz">◀ нажми слева · нажми справа ▶</div>`;
   const cv=$('r-cv'), g=cv.getContext('2d');
   S2=makeMain('small free'); wearAll(S2,['cap','goggles','arms']);
@@ -392,7 +392,7 @@ SCENES.back=function(alive){
     S2.wrap.style.transform=`translate(${st.x-st.sw/2}px,${sy-st.sw*.425}px)`; S2.btn.classList.toggle('crawl',st.started&&!st.done);
     const want=Math.floor(Math.min(1,st.dist/L())*25); if(want>p2&&!st.done){p2=want;render2()}
     if(!st.done&&st.dist>=L()){st.done=true;fails6.back=0;p2=25;render2();S2.btn.classList.remove('crawl');talk2(S2,'Коснулся бортика! На спине тоже умею!',2400);sfx.fanfare();
-      try{localStorage.setItem('spider-ep6-stars-run',String(stars6))}catch(e){} later(()=>alive()&&celebrate2(),1500)}
+      lsSet('spider-ep6-stars-run',stars6); later(()=>alive()&&celebrate2(),1500)}
     requestAnimationFrame(frame);
   })();
 };
@@ -410,7 +410,7 @@ const RIVAL6={
 };
 function raceScene(alive,key){
   const R6=RIVAL6[key];
-  try{stars6=+localStorage.getItem('spider-ep6-stars-run')||stars6}catch(e){}
+  stars6=lsGet('spider-ep6-stars-run',0)||stars6;
   room.className='room'; room.innerHTML=`<canvas class="cv" id="r-cv"></canvas><div class="race-go" id="r-go"></div><div class="tapzone" id="r-tz">${R6.lanes?'Жми на свою дорожку часто-часто!':'Жми часто-часто, чтобы плыть быстрее!'}</div>`;
   if(R6.lanes) $('r-tz').style.cssText='top:16%;bottom:auto';   // подсказка не закрывает дорожки игрока
   const cv=$('r-cv'), g=cv.getContext('2d');
@@ -453,7 +453,7 @@ function raceScene(alive,key){
     if(win){
       raceEase[key]=1; restart(S2.btn,'jump'); talk2(S2,R6.me,2400); sfx.fanfare(); banner('Победа!');
       await wait(2500); if(!alive())return; restart(P.btn,'sad'); talk2(P,R6.lose,2800);
-      try{localStorage.setItem('spider-ep6-stars-run',String(++stars6))}catch(e){}
+      lsSet('spider-ep6-stars-run',++stars6);
       await wait(2900); if(alive()) celebrate2();
     } else {
       raceEase[key]=Math.max(.7,raceEase[key]*.9); restart(P.btn,'laugh'); sfx.laugh(); talk2(P,R6.win,1800);
@@ -513,7 +513,7 @@ SCENES.race2=alive=>raceScene(alive,'red');
 
 /* 5. Награждение */
 SCENES.medal=function(alive){
-  try{stars6=+localStorage.getItem('spider-ep6-stars-run')||stars6}catch(e){}
+  stars6=lsGet('spider-ep6-stars-run',0)||stars6;
   room.className='room locker';
   room.innerHTML=`<div class="wall"></div><div class="floor"></div><div class="podium" id="r-pod"><div style="height:44px">2</div><div style="height:72px;background:#e0b04a">1</div><div style="height:30px">3</div></div>
     <button class="medalbtn" id="r-medal" aria-label="Медаль"><svg viewBox="0 0 60 80"><path d="M18 0 L30 34 L42 0" stroke="#3d6fe0" stroke-width="8" fill="none"/><circle cx="30" cy="52" r="22" fill="#f5c03a" stroke="#c98f12" stroke-width="4"/><path d="M30 38 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1z" fill="#fff8"/></svg></button>`;

@@ -30,4 +30,9 @@ function hearts(x,y,n=16){
     w:rand(16,26),h:0,c:pick(['#ff5a8a','#ff86b0','#e8436f']),life:rand(70,110),heart:true});
 }
 function banner(text){const b=$('banner');b.textContent=text;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
-
+// этап пройден: салют вокруг паука и по бокам, фанфары и «Молодец!» (общее для всех эпизодов)
+function cheer(x,y){
+  burst(x,y,70,10);
+  setTimeout(()=>{burst(innerWidth*.2,innerHeight*.35,40,8);burst(innerWidth*.8,innerHeight*.35,40,8)},250);
+  sfx.fanfare(); banner(pick(['Отлично!','Супер!','Молодец!','Класс!','Ура!']));
+}

@@ -66,8 +66,8 @@ function newV5(){
 let V5=newV5(), BOOK5=[], QUIZ5=[];
 const V5KEY=LANG==='en'?'spider-ep5-v-en':'spider-ep5-v';   // имена героев на своём языке
 function ensureV5(fresh){
-  let v=null; if(!fresh){try{v=JSON.parse(localStorage.getItem(V5KEY))}catch(e){}}
-  V5=v&&v.snail?v:newV5(); try{localStorage.setItem(V5KEY,JSON.stringify(V5))}catch(e){}
+  const v=fresh?null:lsJSON(V5KEY,null);
+  V5=v&&v.snail?v:newV5(); lsSetJSON(V5KEY,V5);
   BOOK5=makeBook5(V5); QUIZ5=makeQuiz5(V5);
 }
 function makeBook5(v){
@@ -228,7 +228,7 @@ SCENES.quiz=function(alive){
       talk2(S2,(QUIZ5.length!==10&&pct>=70?'Даже с непривычным числом вопросов справился! ':'')+(pct>=100?'Сто процентов! Я всё запомнил!':pct>=70?`${pct} процентов! Ура, я молодец!`:`${pct} процентов. Не страшно! Перечитаю книжку и попробую ещё.`),3600);
     },1250);
     // ещё раз: та же книжка, но другое число вопросов и другие вопросы
-    $('r-again').onclick=()=>{V5.n=9+Math.floor(Math.random()*4);try{localStorage.setItem(V5KEY,JSON.stringify(V5))}catch(e){}enter2(EPX.findIndex(L=>L.key==='quiz'))};
+    $('r-again').onclick=()=>{V5.n=9+Math.floor(Math.random()*4);lsSetJSON(V5KEY,V5);enter2(EPX.findIndex(L=>L.key==='quiz'))};
     EPS.fin=['Квиз пройден!',`Результат: ${pct}%`];
     l2=EPX.length; lsSet(EPS.store,l2); render2();
   }

@@ -94,9 +94,7 @@ function add2(n,auto=true){
 }
 function celebrate2(){
   busy2=true; const L=EPX[l2], r=S2.wrap.getBoundingClientRect();
-  burst(r.left+r.width/2,r.top+r.height/2,70,10);
-  setTimeout(()=>{burst(innerWidth*.2,innerHeight*.35,40,8);burst(innerWidth*.8,innerHeight*.35,40,8)},250);
-  sfx.fanfare(); banner(pick(['Отлично!','Супер!','Молодец!','Класс!','Ура!']));
+  cheer(r.left+r.width/2,r.top+r.height/2);
   if(L.done) talk2(S2,L.done,2200);
   const sid=sceneId; setTimeout(()=>{if(sid===sceneId){busy2=false; if(EPS.afterStage) EPS.afterStage(l2); else enter2(l2+1)}},2600);
 }

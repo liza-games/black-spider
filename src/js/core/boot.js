@@ -7,7 +7,7 @@ $('langbtn').onclick=e=>{ e.stopPropagation(); const l=$('langlist'); l.hidden=!
 addEventListener('click',e=>{ if(!e.target.closest('.langdd')){ $('langlist').hidden=true; $('langbtn').setAttribute('aria-expanded','false') } });
 document.querySelectorAll('.langlist button').forEach(b=>{
   b.classList.toggle('on',b.dataset.lang===LANG);
-  b.onclick=()=>{ if(b.dataset.lang===LANG) return; try{localStorage.setItem('spider-lang',b.dataset.lang)}catch(e){} try{speechSynthesis.cancel()}catch(e){} location.reload() };
+  b.onclick=()=>{ if(b.dataset.lang===LANG) return; lsSet('spider-lang',b.dataset.lang); try{speechSynthesis.cancel()}catch(e){} location.reload() };
 });
 const stage=$('stage'), threads=$('threads');
 const rect=()=>stage.getBoundingClientRect();

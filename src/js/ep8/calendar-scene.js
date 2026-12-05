@@ -37,7 +37,7 @@ SCENES.cal=function(alive){
   const secret=(which,el)=>e=>{ e.stopPropagation(); const now=performance.now(); if(now-seqT>1500) seqN=0; seqT=now;
     if(which!==(seqN%2?'star':'moon')){ seqN=which==='moon'?1:0; return }
     seqN++; if(seqN>1) tone(1100+seqN*90,.05,'sine',0,.015);
-    if(seqN>=8){ seqN=0; lsSet('spider-adv-magic',magic?0:1); lsSet('spider-adv-fake',-1); try{localStorage.removeItem('spider-adv-done-test')}catch(e){} sfx.magic(); enter2(0) } };
+    if(seqN>=8){ seqN=0; lsSet('spider-adv-magic',magic?0:1); lsSet('spider-adv-fake',-1); lsDel('spider-adv-done-test'); sfx.magic(); enter2(0) } };
   $('r-moon').addEventListener('pointerdown',secret('moon'));
   $('r-star').addEventListener('pointerdown',secret('star'));
   if(magic){ const step=k=>{ let f=lsGet('spider-adv-fake',-1); f=f<0?(k<0?24:0):f+k; if(f>24) f=-1; if(f<0&&k<0) f=-1; lsSet('spider-adv-fake',Math.max(-1,Math.min(24,f))); draw() };
