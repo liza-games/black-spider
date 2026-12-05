@@ -270,6 +270,8 @@ function startEp1(){
 }
 EP1={
   start:startEp1,
+  levels:LEVELS,
+  startAt(i){ startEp1(); enterLevel(i) },   // для tools/smoke.mjs
   leave(){ resetAll(); spawnOn=false },
   status(){ const a=lsGet('spider-level',0); return a>=LEVELS.length?'Пройден ✓':a>0?`Этап ${a+1} из ${LEVELS.length}`:'Начать' }
 };

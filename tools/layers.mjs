@@ -59,15 +59,30 @@ function referenced(ast) {
 }
 
 export function checkLayers() {
-  const files = manifest().js, info = [], owner = new Map();
+  const files = manifest().js, info = [], owners = new Map();   // имя → [{layer, file}]
   for (const f of files) {
     const code = readFileSync(join(srcDir, f), 'utf8');
     const ast = parse(code, {ecmaVersion: 'latest'});
     const layer = layerOf(f);
-    for (const name of declared(ast)) owner.set(name, {layer, file: f});
+    for (const name of declared(ast)) { if (!owners.has(name)) owners.set(name, []); owners.get(name).push({layer, file: f}) }
     info.push({f, layer, code, refs: referenced(ast)});
   }
   const problems = [];
+  // одно имя — одно объявление в своей области: в общем коде повторное «function f» молча заменило бы
+  // первое, а имя эпизода, совпавшее с общим, закрыло бы общее только внутри эпизода — путаница
+  const seen = new Map();
+  for (const {f, layer, code} of [...info].sort((a, b) => (a.layer !== 'shared') - (b.layer !== 'shared'))) {
+    const ast = parse(code, {ecmaVersion: 'latest'});
+    for (const n of ast.body) {
+      const names = n.type === 'FunctionDeclaration' ? [[n.id.name, n.start]] : n.type === 'VariableDeclaration' ? n.declarations.filter(d => d.id.type === 'Identifier').map(d => [d.id.name, d.start]) : [];
+      for (const [name, pos] of names) {
+        const at = `src/${f}:${code.slice(0, pos).split('\n').length}`;
+        const prev = seen.get('shared:' + name) || seen.get(layer + ':' + name);
+        if (prev) problems.push(`${at} declares ${name} again (first: ${prev})`);
+        else seen.set(layer + ':' + name, at);
+      }
+    }
+  }
   // сцены: этап эпизода (EPn=[{key:…}]) может открывать только сцену своего эпизода или общую (js/story)
   const sceneLayer = new Map(), levelKeys = [];
   for (const {f, layer, code} of info) {
@@ -86,13 +101,14 @@ export function checkLayers() {
     if (!l) problems.push(`src/${f}:${code.slice(0, pos).split('\n').length} stage '${key}' has no SCENES.${key}`);
     else if (l !== layer && l !== 'shared') problems.push(`src/${f}:${code.slice(0, pos).split('\n').length} stage '${key}' uses a scene from ${l} (move it to js/story)`);
   }
+  // чьё имя видит файл слоя layer: своё (эпизод — в своей обёртке), иначе общее, иначе — чужого эпизода (это и есть нарушение)
+  const resolve = (name, layer) => { const o = owners.get(name) || [];
+    return o.find(x => x.layer === layer) || o.find(x => x.layer === 'shared') || o[0] };
   for (const {f, layer, code, refs} of info) {
-    if (layer === 'shared') {
-      // общий код не должен знать про конкретные эпизоды (кроме main.js, который всё запускает)
-      if (f === 'js/main.js') continue;
-      for (const [name, pos] of refs) { const o = owner.get(name); if (o && o.layer !== 'shared') problems.push(`src/${f}:${code.slice(0, pos).split('\n').length} uses ${name} from ${o.file}`) }
-    } else {
-      for (const [name, pos] of refs) { const o = owner.get(name); if (o && o.layer !== 'shared' && o.layer !== layer) problems.push(`src/${f}:${code.slice(0, pos).split('\n').length} uses ${name} from ${o.file}`) }
+    if (f === 'js/main.js') continue;   // main.js всё запускает
+    for (const [name, pos] of refs) {
+      const o = resolve(name, layer);
+      if (o && o.layer !== 'shared' && o.layer !== layer) problems.push(`src/${f}:${code.slice(0, pos).split('\n').length} uses ${name} from ${o.file}`);
     }
   }
   return problems;

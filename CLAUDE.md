@@ -49,6 +49,11 @@ hand-write a whole-game HTML file: it cannot be merged back. Every change goes i
 - **Episodes don't use each other's code.** An episode may use `js/core`, `js/story` and its own
   files. Shared code must not use episode code (only `main.js` may). If two episodes need the same
   thing, move it into `js/core` or `js/story`.
+- **Each episode runs in its own scope.** The build wraps the files of `js/epN/` in one function, so
+  their top-level names are private to the episode; the episode exposes itself only by registering
+  in `STORIES[N]` (episode 1: `EP1`). The files of one episode must be listed next to each other in
+  the manifest. Two episodes may use the same name, but an episode must not re-declare a shared name,
+  and no name may be declared twice in the same scope.
 - **Episode CSS applies only on that episode's screen.** The build prefixes every rule in
   `css/epN.css` with `:where([data-ep="N"])`. Write rules normally. Don't use `html`, `body` or
   `:root` there. Anything an episode shows outside its own screen (for example on a menu card)
