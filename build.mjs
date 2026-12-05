@@ -4,17 +4,20 @@
 // Исходник разложен по файлам в src/ (порядок — src/manifest.json, см. tools/source.mjs).
 // Английские тексты — в src/i18n/en.json, их подставляет tools/i18n.mjs.
 //
-// Результат:
-//   build/game.html — страница для чата Claude (без обёртки <html>), в ней обе версии;
-//   index.html      — она же с обёрткой, для GitHub Pages.
+// Результат (в build/, в git не хранится):
+//   build/site/     — сайт для GitHub Pages (выкладывает .github/workflows/pages.yml):
+//                     index.html и по файлу на язык, game-ru.<хеш>.js и game-en.<хеш>.js —
+//                     страница загружает только нужный язык (хеш в имени — чтобы браузер не взял старый);
+//   build/game.html — одна страница с обеими версиями, без обёртки <html> — для чата Claude.
 // При запуске страница берёт язык из localStorage 'spider-lang', а если его не выбирали —
-// русский, если он есть среди языков телефона (даже не первым), иначе английский,
-// и вставляет разметку и скрипт нужной версии. Переключатель — в главном меню.
+// русский, если он есть среди языков телефона (даже не первым), иначе английский.
+// Переключатель в меню запоминает язык и перезагружает страницу.
 //
 // Сборка останавливается, если: эпизод пользуется кодом другого эпизода (tools/layers.mjs), новое CSS-правило задевает классы, которые уже используются
 // (tools/classcheck.mjs), английский JS не разбирается, или у какой-то строки нет перевода
 // (с --allow-missing — только предупреждение; такие строки останутся по-русски).
-import {writeFileSync, mkdirSync} from 'node:fs';
+import {writeFileSync, mkdirSync, rmSync, copyFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 import {assemble, root} from './tools/source.mjs';
 import {classcheck} from './tools/classcheck.mjs';
@@ -44,20 +47,40 @@ if (data.missing.length) {
 // JSON внутри <script>: «</» нельзя оставлять как есть
 const pack = v => JSON.stringify(v).replace(/<\//g, '<\\/').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 const titles = {ru: 'Чёрный паук', en: 'Black Spider'};
-const boot = `<script>
-/* обе версии игры; выбирается одна по сохранённому языку */
-(function(){
-  var P={ru:${pack(data.ru)},en:${pack(data.en)}}, T=${pack(titles)};
+// выбор языка — общий для обеих страниц
+const pickLang = `var T=${pack(titles)};
   // язык: выбранный вручную, иначе русский, если он (или украинский, белорусский, казахский) есть
   // среди языков телефона — хоть на втором месте; иначе английский
   var saved=null; try{ saved=localStorage.getItem('spider-lang') }catch(e){}
   var devs=[].concat(navigator.languages||[],navigator.language||[]).map(function(x){return String(x).toLowerCase()});
   var ruDev=!devs.length||devs.some(function(x){return /^(ru|uk|be|kk)([-_]|$)/.test(x)});
   var L=saved==='en'||saved==='ru'?saved:(ruDev?'ru':'en');
-  window.SPIDER_LANG=L; document.documentElement.lang=L; document.title=T[L];
+  window.SPIDER_LANG=L; document.documentElement.lang=L; document.title=T[L];`;
+
+// build/game.html: обе версии внутри, вставляет нужную
+const boot = `<script>
+/* обе версии игры; выбирается одна по сохранённому языку */
+(function(){
+  var P={ru:${pack(data.ru)},en:${pack(data.en)}};
+  ${pickLang}
   var me=document.currentScript;
   me.insertAdjacentHTML('beforebegin',P[L].html);
   var s=document.createElement('script'); s.textContent=P[L].js; me.parentNode.insertBefore(s,me);
+})();
+</script>`;
+
+// сайт: файл на язык; он сначала вставляет разметку перед собой, потом идёт код игры
+const langFile = {};
+for (const L of ['ru', 'en']) {
+  const code = `document.currentScript.insertAdjacentHTML('beforebegin',${pack(data[L].html)});\n${data[L].js}`;
+  langFile[L] = {name: `game-${L}.${createHash('sha256').update(code).digest('hex').slice(0, 10)}.js`, code};
+}
+const siteBoot = `<script>
+(function(){
+  ${pickLang}
+  var F=${pack({ru: langFile.ru.name, en: langFile.en.name})};
+  var s=document.createElement('script'); s.src=F[L]; s.async=false;
+  document.currentScript.parentNode.insertBefore(s,document.currentScript.nextSibling);
 })();
 </script>`;
 const head = data.head.trim();
@@ -65,7 +88,7 @@ mkdirSync(join(root, 'build'), {recursive: true});
 const artifact = head + '\n' + boot + '\n';
 writeFileSync(join(root, 'build', 'game.html'), artifact);
 
-const page = `<!doctype html>
+const page = boot => `<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -97,5 +120,13 @@ ${boot}
 </body>
 </html>
 `;
-writeFileSync(join(root, 'index.html'), page);
-console.log(`index.html: ${Buffer.byteLength(page)} bytes; build/game.html: ${Buffer.byteLength(artifact)} bytes; без перевода: ${data.missing.length}`);
+const site = join(root, 'build', 'site');
+rmSync(site, {recursive: true, force: true});
+mkdirSync(site, {recursive: true});
+const index = page(siteBoot);
+writeFileSync(join(site, 'index.html'), index);
+for (const L of ['ru', 'en']) writeFileSync(join(site, langFile[L].name), langFile[L].code);
+copyFileSync(join(root, 'preview.png'), join(site, 'preview.png'));
+const kb = n => Math.round(n / 1024) + ' KB';
+console.log(`build/site: index.html ${kb(Buffer.byteLength(index))}, ${langFile.ru.name} ${kb(Buffer.byteLength(langFile.ru.code))}, ${langFile.en.name} ${kb(Buffer.byteLength(langFile.en.code))}; ` +
+  `build/game.html ${kb(Buffer.byteLength(artifact))}; без перевода: ${data.missing.length}`);

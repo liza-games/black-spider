@@ -14,8 +14,8 @@ jobs:
           node-version: 22
       - name: Build
         run: node build.mjs
-      - name: Committed build output is up to date
-        run: git diff --exit-code -- index.html tools/classes.json || (echo "::error::run 'node build.mjs' and commit the result"; exit 1)
+      - name: Class snapshot is up to date
+        run: git diff --exit-code -- tools/classes.json || (echo "::error::run 'node build.mjs' and commit tools/classes.json"; exit 1)
       - name: Translations complete, no stale entries
         run: node tools/i18n.mjs check
       - name: Install Playwright

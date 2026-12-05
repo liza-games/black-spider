@@ -1,5 +1,5 @@
 // Обход всех уровней игры в эмуляторе телефона: ловит ошибки в коде и (по желанию) снимает скриншоты.
-//   node tools/smoke.mjs                       — быстро: только ошибки, текущая сборка index.html
+//   node tools/smoke.mjs                       — быстро: только ошибки, текущая сборка build/site/index.html
 //   node tools/smoke.mjs --shots DIR           — ещё и скриншоты каждого экрана в DIR
 //   node tools/smoke.mjs --file other.html ... — проверить другую сборку (например, из прошлого коммита)
 //   --only 7,8   — только эти эпизоды
@@ -18,7 +18,7 @@ const { chromium, devices } = require('playwright');
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d };
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const file = path.resolve(arg('--file', path.join(root, 'index.html')));
+const file = path.resolve(arg('--file', path.join(root, 'build', 'site', 'index.html')));
 const lang = arg('--lang', 'ru'), leave = process.argv.includes('--leave'), monkey = +arg('--monkey', 0), shots = arg('--shots', null), only = arg('--only', null)?.split(',').map(Number);
 const url = pathToFileURL(file).href;
 if (shots) fs.mkdirSync(shots, { recursive: true });
