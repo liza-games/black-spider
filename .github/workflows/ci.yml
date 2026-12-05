@@ -1,7 +1,11 @@
 name: CI
+# main проверяется при каждом push, остальные ветки — через PR (иначе каждый коммит в PR
+# проверялся бы дважды: и как push, и как pull_request). Запустить вручную — Actions → CI → Run workflow.
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   check:
