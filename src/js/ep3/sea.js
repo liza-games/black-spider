@@ -36,7 +36,6 @@ SVG.palm=`<svg viewBox="0 0 170 220"><path d="M78 220 Q70 140 92 70 L104 74 Q88 
   <g fill="#3fa652"><path d="M96 72 Q40 40 6 70 Q50 60 96 80Z"/><path d="M96 72 Q60 10 20 14 Q66 30 92 78Z"/><path d="M96 72 Q110 10 156 8 Q122 30 102 78Z"/><path d="M96 72 Q150 44 168 78 Q132 62 98 82Z"/><path d="M96 72 Q120 100 110 130 Q104 100 90 80Z"/></g>
   <circle cx="92" cy="78" r="8" fill="#7a4a2a"/><circle cx="104" cy="82" r="7" fill="#8a5a36"/></svg>`;
 
-function splash2(p){const c=document.createElement('div');c.className='cloud';c.style.left=p.x+'px';c.style.top=p.y+'px';c.style.transform='scale(.6)';room.appendChild(c);later(()=>c.remove(),1500)}
 function onStone(el){const p=anchor(el,.5,.2);p.y-=S2.wrap.offsetWidth*.32;return p}
 function wetDrops(x,y,n=22){for(let i=0;i<n;i++){const a=rand(0,TAU),v=rand(3,8);
   parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,r:0,vr:0,w:rand(5,8),h:rand(8,12),c:pick(['#4ea3e6','#8cc8f5','#3d8fd1']),life:rand(30,50)})}}

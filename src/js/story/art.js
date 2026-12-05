@@ -121,3 +121,5 @@ const CUP7=`<svg viewBox="0 0 120 140"><path d="M30 10 H90 V40 Q90 78 60 82 Q30 
 
 function ball9(c){ return `<svg viewBox="0 0 40 48"><rect x="15" y="0" width="10" height="7" rx="2" fill="#c9a24a"/><circle cx="20" cy="27" r="18" fill="${c}" stroke="#0002" stroke-width="1.5"/>
   <path d="M5 24 Q20 32 35 24" stroke="#fff8" stroke-width="3" fill="none"/><ellipse cx="13" cy="19" rx="5" ry="3.5" fill="#fff" opacity=".7" transform="rotate(-30 13 19)"/></svg>` }
+
+function splash2(p){const c=document.createElement('div');c.className='cloud';c.style.left=p.x+'px';c.style.top=p.y+'px';c.style.transform='scale(.6)';room.appendChild(c);later(()=>c.remove(),1500)}

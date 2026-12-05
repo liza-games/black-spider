@@ -1,10 +1,10 @@
 /* ---- старт ---- */
 // кнопки меню — здесь, когда все эпизоды уже записались в STORIES
-$('m1').addEventListener('click',()=>{unlockAudio();startEp1()});
+$('m1').addEventListener('click',()=>{unlockAudio();EP1.start()});
 for(const n in STORIES) $('m'+n).addEventListener('click',()=>{unlockAudio();startStory(+n,STORIES[n].hub?0:undefined)});   // календарь — всегда с ёлки
 $('menuBtn').addEventListener('click',showMenu);
 const hot=window.claude?.hot?.data;
-if(hot?.episode===1) startEp1();
+if(hot?.episode===1) EP1.start();
 else if(STORIES[hot?.episode]) startStory(hot.episode,hot.l2|0);
 else{
   showMenu();

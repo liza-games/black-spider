@@ -260,3 +260,16 @@ $('replay').addEventListener('click',()=>{
   const r=b.querySelector('svg').getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,70,10); ringFx(r.left+r.width/2,r.top+r.height/2,'#ffd23a'); sfx.magic();
   const ep=episode; setTimeout(()=>{ b.classList.remove('taken'); showMenu(); celebrateCard(ep) },1050);
 });
+requestAnimationFrame(frame);
+
+function startEp1(){
+  showScreen(1);
+  $('steps').innerHTML=LEVELS.map(()=>'<i></i>').join('');
+  resetAll();
+  const sv=Math.max(0,lsGet('spider-level',0)|0); enterLevel(sv>=LEVELS.length?0:sv);   // пройденный эпизод из меню начинается сначала
+}
+EP1={
+  start:startEp1,
+  leave(){ resetAll(); spawnOn=false },
+  status(){ const a=lsGet('spider-level',0); return a>=LEVELS.length?'Пройден ✓':a>0?`Этап ${a+1} из ${LEVELS.length}`:'Начать' }
+};

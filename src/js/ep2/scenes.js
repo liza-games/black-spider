@@ -10,7 +10,7 @@ const EP2=[
 ];
 STORIES[2]={n:2,levels:EP2,store:'spider-ep2',fin:['Спокойной ночи!','Чёрный паук сладко спит']};
 
-const SCENES={
+Object.assign(SCENES,{
   /* 1. Туалет */
   toilet(alive){
     room.className='room bath';
@@ -362,5 +362,5 @@ const SCENES={
       l2=EPX.length; lsSet(EPS.store,l2); render2();
     };
   }
-};
+});
 

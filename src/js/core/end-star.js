@@ -61,5 +61,3 @@ function celebrateCard(ep){
   const c=$('m'+ep); if(!c) return; try{c.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
   setTimeout(()=>{ restart(c,'justdone'); const r=c.getBoundingClientRect(); burst(r.left+r.width*.25,r.top+r.height/2,40,8); sfx.love(); setTimeout(()=>c.classList.remove('justdone'),2600) },600);
 }
-
-requestAnimationFrame(frame);

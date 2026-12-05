@@ -79,18 +79,6 @@ function rivalYuck(s,b){
   }
 }
 
-/* Фиолетовый-хвастун: иногда останавливается показать трюк и пару секунд ничего не ловит */
-const TRICKS7=[
-  {t:'Смотри, как я умею! Сальто!',c:'flip7',ms:1100},
-  {t:'А я умею танцевать! Ля-ля-ля!',c:'dance7',ms:2200},
-  {t:'Смотри! Я кручусь, как волчок!',c:'spin7',ms:1600},
-  {t:'А я могу стоять на голове!',c:'head7',ms:1800},
-  {t:'Смотри, какие у меня мускулы!',c:'flex7',ms:1500},
-  {t:'Я прыгаю выше всех! Опа!',c:'hop7',ms:1200},
-  {t:'Смотри, я невидимка! Ууу!',c:'ghost7',ms:1700},
-  {t:'А я умею пускать сердечки!',c:'jump',ms:1000,hearts:true},
-  {t:'Смотри, я на одной ножке!',c:'wobble7',ms:1800}
-];
 function showOff(s){
   s.lastShow=performance.now(); s.showing=true;
   const trick=pick(TRICKS7.filter(x=>x!==s.lastTrick)); s.lastTrick=trick;

@@ -2,7 +2,9 @@
 /* =====================================================================
    МЕНЮ И ЭПИЗОДЫ
    ===================================================================== */
-let episode=0;
+let episode=0;   // что на экране: 0 — меню, 1 — эпизод 1, 2…9 — эпизоды на движке STORIES
+// у эпизода 1 свой движок (js/ep1); он записывает сюда {start(), leave(), status()}
+let EP1=null;
 function showScreen(ep){
   if(ep!==episode&&!(ep===0&&menuMusicLater)) playMusic(ep);   // у меню тоже своя мелодия (после звезды — чуть позже)
   episode=ep;
@@ -10,22 +12,15 @@ function showScreen(ep){
 }
 function showMenu(){
   stopSpeech();
-  if(episode===1){resetAll();spawnOn=false}
+  if(episode===1) EP1.leave();
   if(episode>=2) leave2();
   showScreen(0);
-  const a=lsGet('spider-level',0);
-  $('m1s').textContent=a>=LEVELS.length?'Пройден ✓':a>0?`Этап ${a+1} из ${LEVELS.length}`:'Начать';
+  $('m1s').textContent=EP1.status();
   for(const S of Object.values(STORIES)){
     const f=lsGet(S.store,0);
     $('m'+S.n+'s').textContent=S.status?S.status(f):f>=S.levels.length?'Пройден ✓':f>0?`Этап ${f+1} из ${S.levels.length}`:'Начать';
     S.onMenu?.();
   }
-}
-function startEp1(){
-  showScreen(1);
-  $('steps').innerHTML=LEVELS.map(()=>'<i></i>').join('');
-  resetAll();
-  const sv=Math.max(0,lsGet('spider-level',0)|0); enterLevel(sv>=LEVELS.length?0:sv);   // пройденный эпизод из меню начинается сначала
 }
 function startStory(n,at){
   EPS=STORIES[n]; EPX=EPS.levels; showScreen(n);

@@ -11,19 +11,22 @@
 // русский, если он есть среди языков телефона (даже не первым), иначе английский,
 // и вставляет разметку и скрипт нужной версии. Переключатель — в главном меню.
 //
-// Сборка останавливается, если: новое CSS-правило задевает классы, которые уже используются
+// Сборка останавливается, если: эпизод пользуется кодом другого эпизода (tools/layers.mjs), новое CSS-правило задевает классы, которые уже используются
 // (tools/classcheck.mjs), английский JS не разбирается, или у какой-то строки нет перевода
 // (с --allow-missing — только предупреждение; такие строки останутся по-русски).
 import {writeFileSync, mkdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {assemble, root} from './tools/source.mjs';
 import {classcheck} from './tools/classcheck.mjs';
+import {checkLayers} from './tools/layers.mjs';
 import {buildLanguages} from './tools/i18n.mjs';
 
 const allowMissing = process.argv.includes('--allow-missing');
 const fail = msg => { console.error(msg); process.exit(1) };
 
 const src = assemble();
+const layers = checkLayers();
+if (layers.length) fail('СТОП: эпизод пользуется кодом другого эпизода (общее — в js/core или js/story):\n  ' + layers.join('\n  '));
 const cc = classcheck(src);
 if (!cc.ok) fail('СТОП: новые глобальные CSS-правила для классов, которые уже используются в игре:\n' +
   cc.bad.map(b => `  .${b.head}  (${b.at}) — переименуй (суффикс уровня) или добавь в allow в tools/classes.json`).join('\n'));

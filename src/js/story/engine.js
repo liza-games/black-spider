@@ -11,6 +11,7 @@
    ===================================================================== */
 const room=$('room');
 const STORIES={};
+const SCENES={};   // сцены этапов по ключу: SCENES[key](alive)
 let EPS=null, EPX=[];
 let l2=0,p2=0,busy2=false,hint2='',sceneId=0,S2=null,talkers2=[],ptr2=null,handlers2={};
 /* Жизнь сцены. Всё, что сцена откладывает на потом, — через later(fn,ms) или await wait(ms):
