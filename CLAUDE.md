@@ -81,6 +81,10 @@ hand-write a whole-game HTML file: it cannot be merged back. Every change goes i
   never `setTimeout`: they are cancelled when the player leaves the stage (or presses "Сначала"), so
   nothing fires on the next screen. Plain `setTimeout` only for removing a leftover visual effect
   (an element or a class) that must disappear even after leaving.
+- Animations driven from code use `tween(ms, step, EASE.out)` (also in `js/story/engine.js`), not a
+  hand-written `requestAnimationFrame` loop: it stops when the stage is left, and its promise then
+  never resolves, so code after `await tween(…)` or in `.then()` doesn't run on the next screen.
+  A per-frame game loop of a mini-game is fine, but its first line must be `if(!alive()) return`.
 - Save progress the moment it is earned, not in a delayed callback: the callback may be cancelled.
 - Saved progress goes through the helpers in `js/core/util.js` (`lsGet`, `lsStr`, …), never
   `localStorage` directly.

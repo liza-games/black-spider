@@ -30,6 +30,15 @@ function closeScope(){ scope?.dispose(); scope=null; sceneId++ }
 // вне сцены (её уже закрыли) откладывать нечего — такой вызов просто ничего не делает
 function later(fn,ms){ return scope?scope.later(fn,ms):0 }
 const wait=ms=>new Promise(r=>later(r,ms));
+// Плавное движение, которое принадлежит сцене: step(q, k) вызывается сразу и потом каждый кадр,
+// k — доля времени от 0 до 1, q — она же после ease. Обещание исполняется, когда k дошло до 1.
+// Если сцену закрыли, кадры прекращаются и обещание не исполняется — код после await дальше не идёт.
+const EASE={linear:k=>k, out:k=>1-(1-k)**2, inOut:k=>k<.5?2*k*k:1-(-2*k+2)**2/2};
+function tween(ms,step,ease=EASE.linear){
+  const alive=scope, t0=performance.now();
+  return new Promise(res=>{ if(!alive) return;
+    (function frame(){ if(!alive()) return; const k=Math.min(1,(performance.now()-t0)/ms); step(ease(k),k); k<1?requestAnimationFrame(frame):res() })() });
+}
 const rr=()=>room.getBoundingClientRect();
 function anchor(el,fx,fy){const r=el.getBoundingClientRect(),s=rr();return{x:r.left-s.left+r.width*fx,y:r.top-s.top+r.height*fy}}
 function put(t,p){t.wrap.style.left=p.x+'px';t.wrap.style.top=p.y+'px'}

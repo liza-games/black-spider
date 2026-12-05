@@ -123,14 +123,12 @@ SCENES.toys9=function(alive){
     const i=SLOT.findIndex(x=>!x); SLOT[i]={owner,b,el:null};
     const t=TOYS9[+b.dataset.i], from=b.getBoundingClientRect(), s=rr(), to=spot9(i);
     const f=document.createElement('div'); f.className='orn9 fly'; f.innerHTML=b.innerHTML; room.appendChild(f);
-    const x0=from.left-s.left+from.width/2, y0=from.top-s.top+from.height*.2, t0=performance.now(), T=650;
+    const x0=from.left-s.left+from.width/2, y0=from.top-s.top+from.height*.2, T=650;
     sfx.jump();
-    (function step(){ if(!alive()) return; const k=Math.min(1,(performance.now()-t0)/T), q=1-(1-k)**2;
-      f.style.left=(x0+(to.x-x0)*q)+'px'; f.style.top=(y0+(to.y-y0)*q-Math.sin(k*Math.PI)*50)+'px';
-      if(k<1) return requestAnimationFrame(step);
+    tween(T,(q,k)=>{ f.style.left=(x0+(to.x-x0)*q)+'px'; f.style.top=(y0+(to.y-y0)*q-Math.sin(k*Math.PI)*50)+'px' },EASE.out).then(()=>{
       f.remove(); const o=hang9(i,true); o.innerHTML=toy9(t); SLOT[i].el=o; SLOT[i].toy=+b.dataset.i; ARR9=SLOT.map((x,k)=>x&&x.toy!=null?x.toy:k); jingle9(i); burst(s.left+to.x,s.top+to.y+12,14,4,['#fff','#ffe27a',t.c||'#ff9ab8']);
       if(wrong) later(()=>crash(i,wrong),700); else { SLOT[i].ok=true; sync() }
-    })();
+    });
   }
   // счётчик = сколько игрушек правильно висит на ёлке (без прибавок — так он никогда не собьётся)
   let fin=false;
@@ -198,8 +196,8 @@ SCENES.star9=function(alive){
   const go=(ms)=>new Promise(r=>later(r,ms));
   // паук ездит по ниточке вверх-вниз
   // без CSS-перехода у паука: иначе ниточка уезжает вниз раньше, а паук догоняет её с опозданием
-  function slide(P,th,x,y0,y1,ms){ const t0=performance.now(); P.wrap.classList.add('noanim'); return new Promise(res=>(function st(){ if(!alive()) return; const k=Math.min(1,(performance.now()-t0)/ms), q=k<.5?2*k*k:1-(-2*k+2)**2/2, y=y0+(y1-y0)*q;
-    put(P,{x:s.width*x,y:s.height*y}); th.style.height=s.height*y+'px'; if(k<1) requestAnimationFrame(st); else { P.wrap.classList.remove('noanim'); res() } })()) }
+  function slide(P,th,x,y0,y1,ms){ P.wrap.classList.add('noanim');
+    return tween(ms,q=>{ const y=y0+(y1-y0)*q; put(P,{x:s.width*x,y:s.height*y}); th.style.height=s.height*y+'px' },EASE.inOut).then(()=>P.wrap.classList.remove('noanim')) }
   setHint('Смотри, что будет…');
   (async()=>{
     bsay('Уф, сколько игрушек повесили! Мне надо попить.',2200); await go(2300); if(!alive()) return;
@@ -259,11 +257,9 @@ SCENES.star9=function(alive){
     b.disabled=true; b.classList.add('gone');
     const tree=$('r-tree'), from=(byStar?sf:b).getBoundingClientRect();
     const fly=document.createElement('div'); fly.className='star9'; fly.innerHTML=STAR9; room.appendChild(fly);
-    const x0=from.left-s.left+from.width/2, y0=from.top-s.top+from.height/2, x1=tree.offsetLeft, y1=tree.offsetTop+8/240*tree.offsetHeight, t0=performance.now(), T=1100;
+    const x0=from.left-s.left+from.width/2, y0=from.top-s.top+from.height/2, x1=tree.offsetLeft, y1=tree.offsetTop+8/240*tree.offsetHeight, T=1100;
     tone(520,.9,'sine',0,.03,1040);
-    await new Promise(res=>(function step(){ if(!alive()) return; const k=Math.min(1,(performance.now()-t0)/T), q=k<.5?2*k*k:1-(-2*k+2)**2/2;
-      fly.style.left=(x0+(x1-x0)*q)+'px'; fly.style.top=(y0+(y1-y0)*q-Math.sin(k*Math.PI)*80)+'px'; fly.style.rotate=(1-q)*720+'deg';
-      k<1?requestAnimationFrame(step):res() })());
+    await tween(T,(q,k)=>{ fly.style.left=(x0+(x1-x0)*q)+'px'; fly.style.top=(y0+(y1-y0)*q-Math.sin(k*Math.PI)*80)+'px'; fly.style.rotate=(1-q)*720+'deg' },EASE.inOut);
     if(!alive()) return; fly.classList.add('land'); sfx.magic(); burst(s.left+x1,s.top+y1,40,7,['#fff','#ffe27a','#ffd84a']); restart(S2.btn,'jump');
   }
 };
