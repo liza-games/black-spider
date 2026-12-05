@@ -1,0 +1,121 @@
+/* ================= эпизод 2: комнаты ================= */
+:root{ --wall:#e4e9e0; --wallbed:#e6e0ef; --dot:rgb(122 60 201/.12); --floor:#d6c7ad; --tile:#cfe2e8; --grout:rgb(255 255 255/.65);
+  --porcelain:#ffffff; --line:rgb(27 28 24/.18); --wood:#a8794f; --wood2:#c99a6b; --water:#4ea3e6; --sheet:#f7f4ee;
+  --blanket:#e9a23b; --blanket2:#d18a26; --night:#1d2550; --paper:#fbf6ea }
+
+[hidden]{display:none!important}
+#banner{position:fixed;z-index:25}
+.room{position:absolute;inset:0;overflow:hidden;border-radius:18px}
+.room .wall{position:absolute;inset:0 0 22% 0;background:var(--wall)}
+.room .floor{position:absolute;left:0;right:0;bottom:0;height:22%;background:var(--floor)}
+.room.bath .wall{background-color:var(--tile);background-image:linear-gradient(var(--grout) 2px,transparent 2px),linear-gradient(90deg,var(--grout) 2px,transparent 2px);background-size:34px 34px}
+.room.bedroom .wall{background-color:var(--wallbed);background-image:radial-gradient(var(--dot) 2.5px,transparent 3px);background-size:28px 28px}
+.room.hall .wall{background:linear-gradient(transparent 68%,var(--wood2) 68% 70.5%,transparent 70.5%),var(--wall)}
+.room svg{display:block;width:100%;height:auto;overflow:visible}
+.paper{position:absolute;left:8%;top:34%;width:46px;z-index:2}
+.paper .roll{width:46px;height:30px;border-radius:12px;background:#fff;border:2px solid #cfd6de;box-shadow:inset 0 0 0 9px #f4f4f2,inset 0 0 0 12px #ddd}
+.paper .strip{position:absolute;left:7px;top:22px;width:30px;height:14px;background:repeating-linear-gradient(#fff 0 18px,#eee 18px 19px);border:1.5px solid #dcdcdc;border-top:0;
+  -webkit-mask:linear-gradient(#000 calc(100% - 4px),transparent 0),radial-gradient(4px at 50% 100%,#000 98%,transparent) 0 100%/8px 8px repeat-x;transition:height .05s}
+.paper .strip.nudge{animation:nudge .5s}
+@keyframes nudge{40%{height:34px}}
+.paper.teach::after{content:"👆";position:absolute;left:14px;top:30px;font-size:30px;pointer-events:none;animation:pullhint 1.6s ease-in-out infinite}
+.paper.teach .strip{animation:stripteach 1.6s ease-in-out infinite}
+@keyframes pullhint{0%,15%{translate:0 0;opacity:0}25%{opacity:1}70%{translate:0 70px;opacity:1}90%,100%{translate:0 70px;opacity:0}}
+@keyframes stripteach{0%,25%{height:14px}70%,100%{height:84px}}
+.paper .strip.tear{animation:tear 1.2s ease-in forwards}
+@keyframes tear{30%{translate:0 10px}100%{translate:10px 260px;rotate:25deg;opacity:0}}
+.sw.wrapped .sp{filter:drop-shadow(0 0 0 #fff)}
+.sw.wrapped::after{content:"";position:absolute;inset:30% 15% 25%;border-radius:40%;background:repeating-linear-gradient(35deg,rgb(255 255 255/.95) 0 10px,rgb(235 235 235/.95) 10px 12px);pointer-events:none}
+.soapbar{position:absolute;left:0;top:0;width:40px;height:24px;margin:-12px -20px;padding:0;border:0;border-radius:11px;cursor:pointer;z-index:6;
+  background:radial-gradient(circle at 35% 30%,#fff 0 12%,#ffc0dc 13%,#f39ac0);box-shadow:0 3px 0 #d4789e;transition:left .3s ease-out,top .3s ease-out}
+.soapbar.hopsoap{animation:hopsoap .3s ease-out}
+@keyframes hopsoap{40%{translate:0 -16px;rotate:-15deg}}
+.soapbar.got{animation:soapgot .7s forwards}
+@keyframes soapgot{40%{scale:1.4}100%{scale:0;opacity:0}}
+.obj{position:absolute;bottom:19%;translate:-50% 0;padding:0;border:0;background:none;cursor:pointer}
+ .sink{width:min(26vw,120px)}
+.toilet .lid-open{display:none} .toilet.open .lid-open{display:inline} .toilet.open .lid-closed{display:none}
+.swirl{opacity:0;transform-box:fill-box;transform-origin:center}
+.toilet.flush .swirl{animation:swirl 1.2s}
+@keyframes swirl{20%{opacity:1}100%{opacity:0;rotate:720deg;scale:.2 .2}}
+.sink .stream,.sink .suds{opacity:0;transition:opacity .2s} .sink.on .stream,.sink.on .suds{opacity:1}
+.tapme{animation:tapme 1.4s ease-in-out infinite}
+@keyframes tapme{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 10px var(--gold)) drop-shadow(0 0 3px var(--gold))}}
+
+.walker{left:50%;top:60%;translate:-50% -50%;width:min(28vw,130px);z-index:3;
+  transition:left .9s ease-in-out,top .9s ease-in-out,width .5s,opacity .6s,scale .6s}
+.walker.noanim{transition:none}
+.walker.big{width:min(58vw,260px)} .walker.inbed{width:min(22vw,100px)} .walker.parent{width:min(32vw,150px)}
+.walker.sitting .sp{scale:1 .86;translate:0 6%}
+.walker.vanish{opacity:0;scale:.4 .4}
+.walker.fly{animation:fly 1.2s cubic-bezier(.3,.7,.4,1)}
+@keyframes fly{0%{translate:-50% -50%}45%{translate:-50% calc(-50% - 230px);rotate:200deg}100%{translate:-50% -50%;rotate:360deg}}
+.sw.mom{--spider:#3a2740} .sw.dad{--spider:#20262f}
+.bow,.specs,.teeth{display:none} .mom .bow,.dad .specs,.grin .teeth{display:inline} .grin .mouth{display:none}
+.tooth{fill:var(--teeth,#fff)}
+
+.mirror{position:absolute;left:50%;top:5%;translate:-50% 0;width:min(70vw,300px);height:60%;border-radius:999px 999px 24px 24px;
+  background:linear-gradient(160deg,rgb(255 255 255/.6),rgb(200 225 240/.3));border:8px solid var(--wood)}
+.spots circle{transition:opacity .35s,r .35s}.spots circle.clean{opacity:0}
+
+.showerhead{position:absolute;left:50%;top:0;translate:-50% 0;width:min(34vw,150px);pointer-events:none}
+.water{position:absolute;left:50%;top:calc(min(34vw,150px)*.6);bottom:26%;translate:-50% 0;width:min(34vw,150px);pointer-events:none;opacity:0;transition:opacity .3s;z-index:4;overflow:hidden}
+.water.on{opacity:1}
+.drop{position:absolute;top:-20px;width:3px;height:16px;border-radius:2px;background:var(--water);animation:drop .55s linear infinite}
+@keyframes drop{to{top:100%}}
+.valve{position:absolute;left:13%;top:34%;translate:-50% 0;width:min(16vw,70px);padding:0;border:0;background:none;cursor:pointer;z-index:5}
+.valve svg{transition:rotate .4s} .valve.on svg{rotate:120deg}
+.soap{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%;pointer-events:none;z-index:6;
+  background:radial-gradient(circle at 30% 30%,#fff,rgb(255 255 255/.55) 40%,rgb(170 205 255/.35));border:1.5px solid rgb(255 255 255/.95);
+  animation:pop .25s;transition:translate 1.2s ease-in,opacity 1.2s}
+.soap.rinse{translate:0 120px;opacity:0}
+.door .inside{position:absolute;inset:0;background:var(--in)}
+.door:has(.peek){z-index:9}
+.door .peek{position:absolute;left:50%;bottom:8%;translate:-50% 0;font-size:clamp(34px,11vw,48px);z-index:6;animation:peek .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes peek{from{transform:translateY(40px) scale(.4);opacity:0}}
+.fence{position:absolute;left:50%;bottom:50%;width:min(22vw,96px);height:min(12vw,52px);translate:-50% 0;z-index:4;pointer-events:none;
+  background:linear-gradient(transparent 22%,#8a6040 22% 34%,transparent 34% 62%,#8a6040 62% 74%,transparent 74%),repeating-linear-gradient(90deg,#a8774f 0 10px,transparent 10px 30px)}
+.sheepnum{position:absolute;left:50%;bottom:72%;translate:-50% 0;font:900 clamp(36px,12vw,56px) var(--title,var(--body));color:#fff6c8;text-shadow:0 0 14px rgb(255 240 160/.7);z-index:5;pointer-events:none}
+.sheepnum.numin{animation:numpop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes numpop{from{scale:.3;opacity:0}}
+.fence{animation:fencein .6s ease-out}
+@keyframes fencein{from{opacity:0;translate:-50% 12px}}
+.sheep{position:absolute;left:14%;bottom:49%;width:min(22vw,96px);padding:0;border:0;background:none;cursor:pointer;z-index:5;translate:-50% 0;animation:sheepin .9s ease-out}
+.sheep svg{width:100%;display:block;filter:drop-shadow(0 2px 6px rgb(255 255 255/.4))}
+@keyframes sheepin{from{left:-15%}}
+.sheep.jumpover{animation:sheepjump 1.3s ease-in-out forwards}
+@keyframes sheepjump{0%{left:14%;bottom:49%}50%{left:50%;bottom:66%;rotate:-8deg}100%{left:115%;bottom:49%;rotate:0deg}}
+.sw.yawn .sp{animation:yawn 1.6s ease-in-out}
+@keyframes yawn{40%{scale:1.05 1.12}}
+.door.open .panel{transform:rotateY(-80deg)}
+.door .sign{position:absolute;left:50%;bottom:calc(100% + 12px);translate:-50% 0;width:70%;aspect-ratio:1;border-radius:50%;background:var(--porcelain);
+  border:3px solid var(--wood);display:grid;place-items:center}
+.door .sign svg{width:72%}
+.door .sign.broken{rotate:24deg;translate:-30% 14px;font:900 clamp(20px,6vw,28px) var(--body);color:var(--wood);box-shadow:none;opacity:.9}
+.door .sign.heard{width:calc(100% + 14px);aspect-ratio:auto;padding:4px 2px;border-radius:12px;white-space:normal;text-align:center;line-height:1.15;font:800 11px var(--body);color:var(--fg);background:var(--bubble)}
+.door .sign.wob{animation:wob .6s}
+@keyframes wob{30%{scale:1.25}60%{scale:.95}}
+
+.window{position:absolute;left:18%;top:8%;translate:-50% 0;width:min(26vw,120px);aspect-ratio:1;border:6px solid var(--wood);border-radius:8px;overflow:hidden;background:var(--night)}
+.star{animation:tw 1.8s ease-in-out infinite alternate} .star:nth-child(odd){animation-delay:.9s}
+@keyframes tw{to{opacity:.25}}
+.bed{position:absolute;right:3%;bottom:15%;width:min(60vw,290px)}
+.blanket{position:absolute;left:0;top:0;width:min(44vw,210px);translate:-50% -50%;padding:0;border:0;background:none;cursor:pointer;z-index:4;
+  transition:left .8s ease-in-out,top .8s ease-in-out}
+.blanket.noanim{transition:none} .blanket.chair{z-index:2}
+.blanket svg{transform-origin:50% 100%}
+.blanket .chair-g{display:none} .blanket.chair .flat-g{display:none} .blanket.chair .chair-g{display:inline}
+.blanket.morph svg{animation:morph .6s} .blanket.squash svg{animation:squash .5s}
+@keyframes morph{30%{scale:1.3 .6}60%{scale:.8 1.3}100%{scale:1 1}}
+@keyframes squash{40%{scale:1.25 .55}70%{scale:.9 1.15}}
+.cover{position:absolute;left:0;top:0;width:min(52vw,250px);translate:-50% -50%;z-index:5;pointer-events:none}
+.cover .chair-g{display:none}
+.lamp{position:absolute;left:20%;bottom:18%;translate:-50% 0;width:min(18vw,80px);padding:0;border:0;background:none;cursor:pointer}
+.lamp .glow{transition:opacity .4s} .lamp.off .glow{opacity:0} .lamp.off .shade{fill:#a88d55}
+.room.dark::after{content:"";position:absolute;inset:0;background:rgb(8 12 36/.62);z-index:2;pointer-events:none;animation:fadein 1.2s}
+.room.dark .window{z-index:3;box-shadow:0 0 30px rgb(245 231 161/.45)}
+@keyframes fadein{from{opacity:0}}
+.book .pg svg{width:82%}
+.book .flipper.go{animation:flip .45s ease-in-out}
+@keyframes flip{0%{opacity:1;transform:rotateY(0)}100%{opacity:1;transform:rotateY(-180deg)}}
+

@@ -1,0 +1,2 @@
+/* ep7: правила этого файла действуют только на экране эпизода 7 — сборка дописывает к селекторам :where([data-ep="7"]) */
+.cupbtn{position:absolute;width:min(24vw,104px);padding:0;border:0;background:none;cursor:pointer;z-index:6;translate:-50% -50%;transition:left .9s ease-in-out,top .9s ease-in-out,scale .9s}

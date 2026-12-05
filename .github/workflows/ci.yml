@@ -1,0 +1,32 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build
+        run: node build.mjs
+      - name: Committed build output is up to date
+        run: git diff --exit-code -- index.html tools/classes.json || (echo "::error::run 'node build.mjs' and commit the result"; exit 1)
+      - name: Translations complete, no stale entries
+        run: node tools/i18n.mjs check
+      - name: Install Playwright
+        working-directory: tools
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Smoke test (ru)
+        run: node tools/smoke.mjs --lang ru --leave --shots shots/ru
+      - name: Smoke test (en)
+        run: node tools/smoke.mjs --lang en --shots shots/en
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots/

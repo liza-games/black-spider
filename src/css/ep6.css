@@ -1,0 +1,8 @@
+/* ep6: правила этого файла действуют только на экране эпизода 6 — сборка дописывает к селекторам :where([data-ep="6"]) */
+.bench{position:absolute;left:8%;right:8%;bottom:20%;height:6%;background:#a8794f;border-radius:6px;box-shadow:0 14px 0 -6px #8a6040}
+.coach{position:absolute;width:min(26vw,110px);translate:-50% -50%;pointer-events:none;z-index:4}
+.coach.toot svg{animation:boing .5s}
+.ripple2{position:absolute;width:60px;height:16px;margin:-8px 0 0 -30px;border:3px solid #fff;border-radius:50%;opacity:.8;pointer-events:none;animation:rip .8s ease-out forwards;z-index:2}
+@keyframes rip{to{scale:2.4 2.4;opacity:0}}
+.paddle{animation:surge .32s ease-out}
+@keyframes surge{35%{translate:6px 0}}

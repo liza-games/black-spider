@@ -1,0 +1,12 @@
+/* ep9: правила этого файла действуют только на экране эпизода 9 — сборка дописывает к селекторам :where([data-ep="9"]) */
+.ep9room .win9{position:absolute;left:5%;top:7%;width:22%;aspect-ratio:3/4;border:5px solid #fff;border-radius:8px;background:linear-gradient(#22335c,#3d5a8c);box-shadow:0 2px 6px #0002;z-index:0}
+.ep9room .win9::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,#fff 0 2px,transparent 3px),radial-gradient(circle at 70% 55%,#fff 0 2px,transparent 3px),radial-gradient(circle at 45% 80%,#fff 0 1.5px,transparent 2.5px),linear-gradient(90deg,transparent 47%,#fff 47% 53%,transparent 53%),linear-gradient(transparent 47%,#fff 47% 53%,transparent 53%)}
+.ep9room .floor9{position:absolute;left:0;right:0;bottom:0;height:20%;background:repeating-linear-gradient(90deg,#c99a6b 0 60px,#bf8f60 60px 62px);z-index:0}
+.glass9.tip{rotate:-100deg}.glass9.float{bottom:24%;rotate:-70deg;animation:bob9 2s ease-in-out infinite}
+.tray9:has(.float9){z-index:6;bottom:9%}
+@keyframes bob9{50%{translate:0 -6px}}
+.tree9{position:absolute;left:50%;top:4%;translate:-50% 0;z-index:1;transition:filter .8s}
+.glow9 .tree9{filter:drop-shadow(0 0 18px #ffe27a)}
+.tray9{position:absolute;left:3%;right:3%;bottom:2.5%;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;z-index:5}
+.toy9.want9r{box-shadow:0 0 0 3px #d62a1e,0 0 16px #ff7a6a;animation:shake .3s infinite}
+.toy9.want9p{box-shadow:0 0 0 3px #7a3cc9,0 0 16px #b07aff;animation:shake .4s infinite}
