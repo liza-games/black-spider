@@ -18,7 +18,7 @@ SCENES.adv18=function(alive){
   function guest(){
     const g=REC[r]; step='item'; gift.className='gift18'; inn.textContent='?'; gift.style.removeProperty('--a');
     R=makeWalker(g.cls+' small',{pitch:g.pitch,rate:1.15,who:g.cls,voice:1,label:''}); wearAll(R,['santa']); R.wrap.style.transition='top .8s cubic-bezier(.3,1.3,.5,1)';
-    put(R,{x:s.width*.86,y:-60}); setTimeout(()=>{ put(R,{x:s.width*.86,y:s.height*.16}); setTimeout(()=>alive()&&advChip(R,g.ask,3600,g.col),700) },60);
+    put(R,{x:s.width*.86,y:-60}); later(()=>{ put(R,{x:s.width*.86,y:s.height*.16}); later(()=>alive()&&advChip(R,g.ask,3600,g.col),700) },60);
     R.btn.addEventListener('click',()=>{ if(step==='item'||step==='paper') advChip(R,g.ask,3600,g.col) });
     items.hidden=false; papers.hidden=true; items.innerHTML=[...ITEMS].sort(()=>Math.random()-.5).map(e=>`<button aria-label="Подарок">${e}</button>`).join(''); restart(items,'pop');
     setHint('Слушай намёк и выбери подарок. Нажми на друга — он повторит');
@@ -39,8 +39,8 @@ SCENES.adv18=function(alive){
       if(k==='both'){ restart(R.btn,'jump'); [880,1175,1318,1760].forEach((f,i)=>tone(f,.12,'sine',i*.08,.05)) }
       else if(k==='none'){ restart(R.btn,'shake'); tone(300,.25,'triangle',0,.04,220) }
       else { restart(R.btn,'jump'); [660,880].forEach((f,i)=>tone(f,.12,'sine',i*.1,.04)) }
-      for(let i=0;i<okI+okC;i++){ setTimeout(()=>{ const h=H[hearts++]; h.classList.add('on'); const c=center(h); burst(c.cx,c.cy,6,3,['#e8483c','#ffb3c0']) },500+i*350) }
-      await wait(2900); if(!alive()) return; put(R,{x:s.width*.86,y:-80}); const old=R; setTimeout(()=>old.wrap.remove(),900);
+      for(let i=0;i<okI+okC;i++){ later(()=>{ const h=H[hearts++]; h.classList.add('on'); const c=center(h); burst(c.cx,c.cy,6,3,['#e8483c','#ffb3c0']) },500+i*350) }
+      await wait(2900); if(!alive()) return; put(R,{x:s.width*.86,y:-80}); const old=R; later(()=>old.wrap.remove(),900);
       gift.style.transition='none'; gift.style.transform=''; gift.style.opacity='';
       if(++r<REC.length){ await wait(500); if(alive()) guest() }
       else { papers.hidden=true; await wait(400);
@@ -50,5 +50,5 @@ SCENES.adv18=function(alive){
     if(step!=='paper') return; step='bow'; paper=+b.dataset.k; gift.style.setProperty('--a',P[paper][0]); gift.style.setProperty('--b',P[paper][1]); gift.classList.add('wrapped'); sfx.page(); setHint('Теперь завяжи бантик 🎀');
   });
   talk2(S2,'Подарим друзьям подарки! Слушай: кто что любит и какой цвет.',2600);
-  setTimeout(()=>alive()&&guest(),1600);
+  later(()=>alive()&&guest(),1600);
 };

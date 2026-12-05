@@ -13,7 +13,22 @@ const room=$('room');
 const STORIES={};
 let EPS=null, EPX=[];
 let l2=0,p2=0,busy2=false,hint2='',sceneId=0,S2=null,talkers2=[],ptr2=null,handlers2={};
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* Жизнь сцены. Всё, что сцена откладывает на потом, — через later(fn,ms) или await wait(ms):
+   такие таймеры принадлежат сцене и отменяются, когда из неё уходят. Поэтому старая сцена не может
+   заговорить, дёрнуть паука или засчитать очко уже в следующей (S2, add2, talk2 — общие).
+   alive() — сцена ещё на экране (её получает SCENES[key](alive)). */
+let scope=null;
+function openScope(){
+  scope?.dispose();
+  const sid=++sceneId, timers=new Set(), alive=()=>sid===sceneId;
+  alive.later=(fn,ms)=>{ const t=setTimeout(()=>{ timers.delete(t); if(alive()) fn() },ms); timers.add(t); return t };
+  alive.dispose=()=>{ for(const t of timers) clearTimeout(t); timers.clear() };
+  return scope=alive;
+}
+function closeScope(){ scope?.dispose(); scope=null; sceneId++ }
+// вне сцены (её уже закрыли) откладывать нечего — такой вызов просто ничего не делает
+function later(fn,ms){ return scope?scope.later(fn,ms):0 }
+const wait=ms=>new Promise(r=>later(r,ms));
 const rr=()=>room.getBoundingClientRect();
 function anchor(el,fx,fy){const r=el.getBoundingClientRect(),s=rr();return{x:r.left-s.left+r.width*fx,y:r.top-s.top+r.height*fy}}
 function put(t,p){t.wrap.style.left=p.x+'px';t.wrap.style.top=p.y+'px'}
@@ -85,15 +100,15 @@ function celebrate2(){
   if(L.done) talk2(S2,L.done,2200);
   const sid=sceneId; setTimeout(()=>{if(sid===sceneId){busy2=false; if(EPS.afterStage) EPS.afterStage(l2); else enter2(l2+1)}},2600);
 }
-function leave2(){sceneId++;room.innerHTML='';talkers2=[];S2=null;handlers2={};busy2=false}
+function leave2(){closeScope();room.innerHTML='';talkers2=[];S2=null;handlers2={};busy2=false}
 function enter2(i){
   l2=i; p2=0; busy2=false; lsSet(EPS.store,i); musicQuiet(false);
   restart($('stage2'),'enter');
-  sceneId++; talkers2=[]; handlers2={}; onRender2=null; room.innerHTML=''; room.className='room';
+  closeScope(); talkers2=[]; handlers2={}; onRender2=null; room.innerHTML=''; room.className='room';
   $('steps').innerHTML='';
   if(i>=EPX.length){render2();return}
   hint2=''; render2(); restart($('hud'),'pop');
-  const sid=sceneId, alive=()=>sid===sceneId;
+  const alive=openScope();
   requestAnimationFrame(()=>{if(alive()) SCENES[EPX[i].key](alive)});
 }
 

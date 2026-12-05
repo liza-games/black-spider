@@ -53,6 +53,6 @@ SCENES.adv23=function(alive){
   }
   place(); score();
   talk2(S2,'Хлопушки! Тянем с Фиолетовым — кто перетянет, тому сюрприз!',2600);
-  setTimeout(()=>alive()&&advChip(P,'Я тебя перетяну!',1500,'#8a3fe0'),2000);
-  setTimeout(()=>alive()&&round(),3600);
+  later(()=>alive()&&advChip(P,'Я тебя перетяну!',1500,'#8a3fe0'),2000);
+  later(()=>alive()&&round(),3600);
 };

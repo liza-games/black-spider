@@ -77,7 +77,7 @@ function constellation(){
     ${P.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${lit(i)?2.4:1.3}" fill="${lit(i)?'#fff3b0':'#56608f'}" class="${lit(i)?'star':''}"/>`).join('')}</svg>
     <div class="ctext">Звёздочек найдено: ${n} из 18${n>=18?' — целый паучок на небе!':''}</div>`;
   room.appendChild(d); sfx.magic();
-  setTimeout(()=>{ if(S2) speak(n>=9?'Смотри, звёздочки сложились в паучка!':'Смотри, на небе появляется паучок из звёздочек!',.5,.9,'B',0) },600);
+  later(()=>{ if(S2) speak(n>=9?'Смотри, звёздочки сложились в паучка!':'Смотри, на небе появляется паучок из звёздочек!',.5,.9,'B',0) },600);
   try{ if(n>lsGet('spider-ep4-best',-1)) lsSet('spider-ep4-best',n) }catch(e){}
 }
 
@@ -92,7 +92,7 @@ function miniBase(el,label){
 }
 function miniWin(el,m,done,text){
   m.label(text); m.bar.style.width='100%'; sfx.fanfare(); const r=el.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,30,7);
-  say(S2,bold(text),1500); done(); setTimeout(()=>{el.classList.add('fade');setTimeout(()=>{el.hidden=true;el.classList.remove('fade')},600)},1500);
+  say(S2,bold(text),1500); done(); later(()=>{el.classList.add('fade');later(()=>{el.hidden=true;el.classList.remove('fade')},600)},1500);
 }
 // 1) плетём ниточку до неба: вести пальцем вверх
 MINI.weave=(el,done)=>{

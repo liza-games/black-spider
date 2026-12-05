@@ -29,7 +29,7 @@ SCENES.cal=function(alive){
       else talk2(S2,`Это окошко откроется ${d} декабря. Ещё ${d-t} ${plural(d-t,'денёк','денька','деньков')}!`,2400); return }
     if(ADV[d].soon){ restart(b,'shake'); talk2(S2,'Этот сюрприз ещё готовится!',1800); return }
     busy2=true; b.classList.add('opening'); sfx.door(); tone(660,.25,'sine',.15,.04,990); stardust(.8,.02);
-    const r=b.getBoundingClientRect(); setTimeout(()=>burst(r.left+r.width/2,r.top+r.height/2,22,5,['#ffe27a','#fff','#ffd0a0']),350);
+    const r=b.getBoundingClientRect(); later(()=>burst(r.left+r.width/2,r.top+r.height/2,22,5,['#ffe27a','#fff','#ffd0a0']),350);
     await wait(1100); if(!alive()) return; busy2=false; enter2(d);
   });
   // секрет: по очереди луна, звезда, луна, звезда… — 8 нажатий без ошибок и без долгих пауз
@@ -49,11 +49,11 @@ SCENES.cal=function(alive){
     if(advJust){ const d=advJust; advJust=0; const o=$('r-orn'+d), tr=$('r-tree').getBoundingClientRect(), st=rr();
       // игрушка вылетает из окошка этого дня (до прилёта на ёлке её нет)
       const wb=room.querySelector(`.advw[data-d="${d}"]`)?.getBoundingClientRect(), fx=wb?wb.left+wb.width/2:st.left+st.width/2, fy=wb?wb.top+wb.height/2:st.top+st.height*.75;
-      $('r-tree').style.zIndex=6; setTimeout(()=>{ const t=$('r-tree'); if(t) t.style.zIndex='' },1200); o.classList.add('fly'); o.style.setProperty('--fx',`${fx-tr.left-tr.width*parseFloat(o.style.left)/100}px`); o.style.setProperty('--fy',`${fy-tr.top-tr.height*parseFloat(o.style.top)/100}px`);
+      $('r-tree').style.zIndex=6; later(()=>{ const t=$('r-tree'); if(t) t.style.zIndex='' },1200); o.classList.add('fly'); o.style.setProperty('--fx',`${fx-tr.left-tr.width*parseFloat(o.style.left)/100}px`); o.style.setProperty('--fy',`${fy-tr.top-tr.height*parseFloat(o.style.top)/100}px`);
       o.classList.add('on'); [1046.5,1318.5,1568].forEach((f,i)=>tone(f,.3,'sine',.6+i*.08,.04));
       await wait(1100); if(!alive()) return; const r=o.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,30,6,['#ffe27a','#fff','#ff9ab8']);
       if(d===24&&!$('r-star').classList.contains('lit')){ await wait(400); $('r-star').classList.add('lit'); taDa(); const sr=$('r-star').getBoundingClientRect();
-        for(let k=0;k<4;k++) setTimeout(()=>burst(rand(.15,.85)*innerWidth,rand(.15,.4)*innerHeight,50,9),k*300); burst(sr.left+sr.width/2,sr.top+sr.height/2,80,10,['#ffe27a','#fff6c0']);
+        for(let k=0;k<4;k++) later(()=>burst(rand(.15,.85)*innerWidth,rand(.15,.4)*innerHeight,50,9),k*300); burst(sr.left+sr.width/2,sr.top+sr.height/2,80,10,['#ffe27a','#fff6c0']);
         talk2(S2,'Ёлка наряжена! Звезда горит! С праздником!',3200); return }
       talk2(S2,done.size>=24?'Ёлка наряжена!':pick(['Новая игрушка на ёлке!','Красота! Ёлка наряжается!','Ещё одна игрушка! Завтра будет новое окошко!']),2400); return }
     if(today===0) talk2(S2,`Скоро декабрь! Окошки откроются через ${advDaysLeft()} ${plural(advDaysLeft(),'день','дня','дней')}.`,2800);

@@ -31,8 +31,8 @@ SCENES.adv12=function(alive){
     $('r-lyr').innerHTML=WORDS[ph].map((w,i)=>`<span class="${i<k?'sung':i===k?'now':''}">${w}</span>`).join('<i>-</i><wbr>') }
   setHint('Нажимай на колокольчик, который светится — получится песенка друга');
   talk2(S2,'Устроим концерт! Каждый друг хочет свою песенку!',2400);
-  setTimeout(()=>alive()&&askFor(0),2400);
-  setTimeout(()=>{ if(!alive()) return; lock=false; mark() },4600);
+  later(()=>alive()&&askFor(0),2400);
+  later(()=>{ if(!alive()) return; lock=false; mark() },4600);
   room.querySelector('.bells').addEventListener('pointerdown',async e=>{
     const b=e.target.closest('.bell'); if(!b) return; e.preventDefault(); ring(b.dataset.n); restart(b,'ding');
     if(lock||b.dataset.n!==SONG[ph][k]) return;
@@ -44,7 +44,7 @@ SCENES.adv12=function(alive){
       else { say(S2,pick(['<b>Красиво!</b>','<b>Дальше!</b>','<b>Ля-ля-ля!</b>']),900); await wait(700) }
       if(!alive()) return; lock=false; mark() }
     else { const w=FR[was]; advChip(w,THANKS[was],1600,w.col);
-      bells.forEach((x,i)=>setTimeout(()=>{ ring(x.dataset.n,200); restart(x,'ding') },i*110)); FR.forEach((q,i)=>setTimeout(()=>restart(q.btn,'jump'),300+i*150));
+      bells.forEach((x,i)=>later(()=>{ ring(x.dataset.n,200); restart(x,'ding') },i*110)); FR.forEach((q,i)=>later(()=>restart(q.btn,'jump'),300+i*150));
       talk2(S2,'Вот это концерт! Всем понравилось!',1800); await wait(1700); if(alive()) add2(0) }
   });
 };

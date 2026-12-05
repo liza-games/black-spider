@@ -119,14 +119,14 @@ function race7(alive,key){
     await wait(3600); if(!alive())return;
     for(const w of ['На старт!','Внимание!']){ const go=$('r-go'); go.textContent=w; restart(go,'pop'); tone(520,.15,'sine',0,.07); speak(w,1.2,1.05,'ann',1); await wait(1000); if(!alive())return }
     const go=$('r-go'); go.textContent='Марш!'; restart(go,'pop'); tone(880,.3,'triangle',0,.08); speak('Марш!',1.2,1.1,'ann',1); st.phase='go'; st.t0=st.t; st.notes=[];
-    setTimeout(()=>{if(alive()){go.textContent='';tz.style.opacity=.9}},700);
+    later(()=>{if(alive()){go.textContent='';tz.style.opacity=.9}},700);
   })();
   async function finish(place){
     st.phase='end'; tz.style.opacity=0;
     const need=key==='run7d'?1:3;
     if(place<=need){ ease7[key]=1;
       if(key==='run7d'){ const bank=lsGet('spider-ep7-bank',0)+100+st.earned; lsSet('spider-ep7-bank',bank); restart(S2.btn,'jump'); sfx.fanfare(); banner('🏆 +100 £');
-        for(let k=0;k<3;k++) setTimeout(()=>burst(rand(.2,.8)*innerWidth,rand(.25,.45)*innerHeight,40,8),k*260);
+        for(let k=0;k<3;k++) later(()=>burst(rand(.2,.8)*innerWidth,rand(.25,.45)*innerHeight,40,8),k*260);
         talk2(S2,'Я обогнал Серебристого! Я чемпион!',3000); await wait(3000); if(alive()) celebrate2() }
       else award7(alive,key,place,st.earned);
     } else { ease7[key]=Math.max(.7,ease7[key]*.9); retry7(alive,key,place,riv.find(r=>r.order===1)?.w,need) }
@@ -142,7 +142,7 @@ function race7(alive,key){
       else { hit('trip'); restart(P.w.btn,'laugh'); sfx.laugh() } }
     if(Bl&&!st.blueFell&&Bl.x>L*.5){ st.blueFell=true; Bl.stun=1.6; Bl.v=0; obs.push({x:Bl.x+.02,lane:Bl.lane,t:'puddle',done:true,rd:true,rj:true}); say(Bl.w,'<b>Буль!</b> Лужа! Я весь мокрый!',1600); sfx.water() }
     if(G&&!st.tickled&&rt>4&&away&&Math.abs(G.x-st.px)<.06&&G.stun<=0){ st.tickled=true; G.stun=1.3; st.tick=1.3; st.pv*=.3; restart(S2.btn,'laugh');
-      say(G.w,'<b>Щекотушки!</b>',1300); setTimeout(()=>say(S2,'<b>Хи-хи-хи!</b> Щекотно!',1200),300); sfx.laugh() }
+      say(G.w,'<b>Щекотушки!</b>',1300); later(()=>say(S2,'<b>Хи-хи-хи!</b> Щекотно!',1200),300); sfx.laugh() }
   }
   let fins=0;
   (function frame(){
@@ -287,7 +287,7 @@ async function award7(alive,key,place,extra){
   const prize=PRIZE7[place-1]+extra, bank=lsGet('spider-ep7-bank',0)+prize; lsSet('spider-ep7-bank',bank);
   const md=medals7(); if(!md[key]||md[key]>place){ md[key]=place; lsSet('spider-ep7-medals',JSON.stringify(md)) }
   restart(S2.btn,'jump'); sfx.fanfare(); banner(`${MED7[place-1]} +${prize} £`);
-  for(let k=0;k<(place===1?3:1);k++) setTimeout(()=>burst(rand(.2,.8)*innerWidth,rand(.25,.45)*innerHeight,place===1?40:24,8),k*260);
+  for(let k=0;k<(place===1?3:1);k++) later(()=>burst(rand(.2,.8)*innerWidth,rand(.25,.45)*innerHeight,place===1?40:24,8),k*260);
   [0,.12,.24,.36,.48].forEach(d=>tone(rand(1500,2100),.08,'sine',d,.05));
   talk2(S2,place===1?'Я первый! Золотая медаль!':`Я ${ORD7[place-1]}! У меня ${MEDN7[place-1]}!`,2800);
   await wait(3000); if(alive()) celebrate2();
@@ -306,7 +306,7 @@ async function countdown7(alive,intro,onGo){
   talk2(S2,intro,3400); await wait(3600); if(!alive())return;
   for(const w of ['На старт!','Внимание!']){ const go=$('r-go'); go.textContent=w; restart(go,'pop'); tone(520,.15,'sine',0,.07); speak(w,1.2,1.05,'ann',1); await wait(1000); if(!alive())return }
   const go=$('r-go'); go.textContent='Марш!'; restart(go,'pop'); tone(880,.3,'triangle',0,.08); speak('Марш!',1.2,1.1,'ann',1); onGo();
-  setTimeout(()=>{ if(alive()) go.textContent='' },700);
+  later(()=>{ if(alive()) go.textContent='' },700);
 }
 function rivals7(list){
   return list.map(c=>{ const [name,col]=COL7[c];

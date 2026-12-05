@@ -111,8 +111,8 @@ SCENES.adv11=function(alive){
     });
     talk2(S2,'Какие красивые! Потрогай их: можно двигать и крутить!',2800);
     setHint('Двигай снежинки пальцем и крути их тапом. Налюбуешься — нажми «Готово!»');
-    const done=document.createElement('button'); done.className='open11 done11'; done.textContent='Готово!'; setTimeout(()=>{ if(alive()){ room.appendChild(done); restart(done,'pop') } },3200);
-    done.onclick=()=>{ done.remove(); talk2(S2,'Повесим их на окошко!',1600); room.querySelectorAll('.gal11').forEach((d,i)=>{ d.style.transition='left .8s,top .8s,width .8s'; d.style.top=(s.height*.04)+'px'; d.style.left=(s.width*(.08+i*.3))+'px'; d.style.width=(s.width*.26)+'px' }); setTimeout(()=>alive()&&add2(0),1400) };
+    const done=document.createElement('button'); done.className='open11 done11'; done.textContent='Готово!'; later(()=>{ if(alive()){ room.appendChild(done); restart(done,'pop') } },3200);
+    done.onclick=()=>{ done.remove(); talk2(S2,'Повесим их на окошко!',1600); room.querySelectorAll('.gal11').forEach((d,i)=>{ d.style.transition='left .8s,top .8s,width .8s'; d.style.top=(s.height*.04)+'px'; d.style.left=(s.width*(.08+i*.3))+'px'; d.style.width=(s.width*.26)+'px' }); later(()=>alive()&&add2(0),1400) };
   };
   begin();
 };

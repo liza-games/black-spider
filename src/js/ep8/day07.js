@@ -41,7 +41,7 @@ SCENES.adv7=function(alive){
         say(S2,leafSaid++?pick(['<b>Фу!</b>','<b>Тьфу!</b>','<b>Это листик!</b>']):'<b>Фу! Это же листик!</b> Его не едят',1100);
         if(caught>0){ caught--; add2(-1) } return }
       const m=anchor(S2.btn,.5,.62); o.eat=1; o.fx=o.x; o.fy=o.y; o.tx=m.x; o.ty=m.y; o.t=0; f.classList.add('eaten'); tone(rand(1500,2100),.08,'sine',0,.04) };
-    setTimeout(spawn,rand(550,900)/sp);
+    later(spawn,rand(550,900)/sp);
   })();
   let last=performance.now();
   (function tick(now){

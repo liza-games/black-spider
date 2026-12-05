@@ -9,7 +9,7 @@ SCENES.adv6=function(alive){
     <div class="garland">${COLS.map((c,i)=>`<button class="bulb" data-i="${i}" style="--c:${c};left:${8+i*21}%;top:${[16,27,24,17,25][i]}%" aria-label="Лампочка"><i></i></button>`).join('')}</div>`;
   S2=makeMain('small'); wearAll(S2,['santa']); const s=rr(); put(S2,{x:s.width*.5,y:s.height*.82});
   const bulbs=[...room.querySelectorAll('.bulb')];
-  const flash=(i,ms=420)=>{ const b=bulbs[i]; b.classList.add('on'); tone(NOTES[i],ms/1000*.9,'triangle',0,.06); tone(NOTES[i]*2,ms/1000*.6,'sine',0,.02); setTimeout(()=>b.classList.remove('on'),ms) };
+  const flash=(i,ms=420)=>{ const b=bulbs[i]; b.classList.add('on'); tone(NOTES[i],ms/1000*.9,'triangle',0,.06); tone(NOTES[i]*2,ms/1000*.6,'sine',0,.02); later(()=>b.classList.remove('on'),ms) };
   let seq=[], pos=0, listening=false, round=0;
   window._adv6={get seq(){return seq},get listening(){return listening}};   // для автопроверки
   async function show(){
@@ -28,9 +28,9 @@ SCENES.adv6=function(alive){
     const b=e.target.closest('.bulb'); if(!b||!listening) return; e.preventDefault(); const i=+b.dataset.i; flash(i,300);
     if(i!==seq[pos]){ listening=false; restart(b,'shake'); tone(220,.25,'sawtooth',0,.03,160); talk2(S2,'Ой, не та! Давай посмотрим ещё раз!',1800); await wait(1500); if(alive()) show(); return }
     if(++pos===seq.length){ listening=false; add2(1,false); await wait(400); if(!alive()) return;
-      bulbs.forEach((x,j)=>setTimeout(()=>flash(j,250),j*90));
+      bulbs.forEach((x,j)=>later(()=>flash(j,250),j*90));
       if(round>=7){ await wait(700); if(!alive()) return; room.classList.add('twinkle'); add2(0); return }
       await wait(700); if(alive()) next() }
   });
-  setTimeout(()=>alive()&&next(),500);
+  later(()=>alive()&&next(),500);
 };

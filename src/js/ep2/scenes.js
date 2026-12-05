@@ -21,7 +21,7 @@ const SCENES={
     const toilet=$('r-toilet'), sink=$('r-sink'), paper=$('r-paper'), strip=$('r-strip');
     S2=makeMain(); put(S2,standPos(.53,S2));
     let step=0; setHint('Нажми на унитаз'); tapme(toilet,true);
-    setTimeout(()=>alive()&&talk2(S2,'Ой, мне срочно надо!'),300);
+    later(()=>alive()&&talk2(S2,'Ой, мне срочно надо!'),300);
     toilet.onclick=async()=>{
       if(step===0){
         step=-1; tapme(toilet,false); toilet.classList.add('open'); sfx.click();
@@ -58,7 +58,7 @@ const SCENES={
             return }
           step=-1; paper.classList.remove('teach'); handlers2=tapThrough(); noise(.08,4000,2500,.07); strip.classList.add('tear');
           talk2(S2,tangled?'Хи-хи! Вот это бумажка!':'Чик! Готово!',1500); add2(1,false);
-          setTimeout(()=>{ if(!alive())return; S2.wrap.classList.remove('wrapped'); strip.classList.remove('tear'); strip.style.height='14px';
+          later(()=>{ if(!alive())return; S2.wrap.classList.remove('wrapped'); strip.classList.remove('tear'); strip.style.height='14px';
             step=1; setHint('Смой воду — нажми на унитаз ещё раз'); tapme(toilet,true) },1300) }
       };
     }
@@ -71,16 +71,16 @@ const SCENES={
       soap=document.createElement('button'); soap.className='soapbar'; soap.setAttribute('aria-label','Мыло'); room.appendChild(soap);
       const hop=()=>{ if(!alive()||step!==2.5) return; const r=sink.getBoundingClientRect(), st=rr();
         soap.style.left=(r.left-st.left+r.width*rand(.15,.85))+'px'; soap.style.top=(r.top-st.top+r.height*rand(.0,.18))+'px'; restart(soap,'hopsoap'); tone(rand(500,700),.06,'sine',0,.03,900);
-        soapT=setTimeout(hop,rand(700,1100)) };
+        soapT=later(hop,rand(700,1100)) };
       hop();
       soap.onpointerdown=async e=>{ e.preventDefault(); e.stopPropagation(); if(step!==2.5) return;
-        if(slips<1){ slips++; sfx.boing(); talk2(S2,'Ой, скользкое!',1100); clearTimeout(soapT); soapT=setTimeout(hop,80); return }
+        if(slips<1){ slips++; sfx.boing(); talk2(S2,'Ой, скользкое!',1100); clearTimeout(soapT); soapT=later(hop,80); return }
         clearTimeout(soapT); step=3; soap.classList.add('got'); sfx.pop(); talk2(S2,'Поймал!',1100); setHint('');
         await wait(900); if(!alive())return; soap.remove();
         sink.classList.add('on'); sfx.water(); talk2(S2,'Мою лапки! Все восемь!');
         const r=S2.wrap.getBoundingClientRect(), st=rr();
         for(let i=0;i<8;i++){ const b=document.createElement('div'); b.className='soap'; b.style.setProperty('--s',rand(14,26)+'px');
-          b.style.left=(r.left-st.left+r.width*rand(.2,.8))+'px'; b.style.top=(r.top-st.top+r.height*rand(.3,.8))+'px'; b.style.animationDelay=i*.12+'s'; room.appendChild(b); setTimeout(()=>b.remove(),2200) }
+          b.style.left=(r.left-st.left+r.width*rand(.2,.8))+'px'; b.style.top=(r.top-st.top+r.height*rand(.3,.8))+'px'; b.style.animationDelay=i*.12+'s'; room.appendChild(b); later(()=>b.remove(),2200) }
         await wait(2000); if(!alive())return; sink.classList.remove('on'); add2(1);
       };
     };
@@ -103,9 +103,9 @@ const SCENES={
     const head=p=>{const w=bw(); return {x:p.x-w*.686,y:p.y-w*.093}};
     moveBrush(rest);
     setHint('Возьми щётку за ручку и води по зубам туда-сюда');
-    setTimeout(()=>alive()&&talk2(S2,'Ааа! Почисти мне зубки!'),300);
+    later(()=>alive()&&talk2(S2,'Ааа! Почисти мне зубки!'),300);
     let lastX=null,dir=0,turnX=0,done=false;
-    const foam=p=>{const f=document.createElement('div');f.className='foam';f.style.translate=`${p.x+rand(-10,10)}px ${p.y+rand(-6,6)}px`;room.appendChild(f);setTimeout(()=>f.remove(),1200)};
+    const foam=p=>{const f=document.createElement('div');f.className='foam';f.style.translate=`${p.x+rand(-10,10)}px ${p.y+rand(-6,6)}px`;room.appendChild(f);later(()=>f.remove(),1200)};
     handlers2={
       down(e,p){if(!done)moveBrush(p)},
       move(e,p){
@@ -143,12 +143,12 @@ const SCENES={
     for(let i=0;i<14;i++){const d=document.createElement('i');d.className='drop';d.style.left=rand(4,94)+'%';d.style.animationDelay=rand(0,.55)+'s';water.appendChild(d)}
     S2=makeMain(); put(S2,anchor(tub,.5,-.5));
     let step=0,last=null; setHint('Включи воду — нажми на кран'); tapme(valve,true);
-    setTimeout(()=>alive()&&talk2(S2,'Пора мыться!'),300);
+    later(()=>alive()&&talk2(S2,'Пора мыться!'),300);
     valve.onclick=async()=>{
       if(step===0){step=1;tapme(valve,false);valve.classList.add('on');water.classList.add('on');sfx.water();
         talk2(S2,'Ой, водичка тёплая!'); setHint('Намыль паука — води пальцем по нему')}
       else if(step===2){step=3;tapme(valve,false);
-        room.querySelectorAll('.soap').forEach((b,i)=>setTimeout(()=>b.classList.add('rinse'),i*30)); sfx.water();
+        room.querySelectorAll('.soap').forEach((b,i)=>later(()=>b.classList.add('rinse'),i*30)); sfx.water();
         await wait(1500); if(!alive())return;
         valve.classList.remove('on'); water.classList.remove('on'); restart(S2.btn,'shake'); celebrate2()}
     };
@@ -174,11 +174,11 @@ const SCENES={
         b.style.left=(sp.left-st.left+sp.width*rand(.2,.8))+'px'; b.style.top=(sp.top-st.top+sp.height*rand(.3,.7))+'px';
         b.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); if(b.dataset.p) return; b.dataset.p=1; b.style.transform=getComputedStyle(b).transform; b.classList.add('pop'); sfx.pop();   // лопается там, где летел
           const r=b.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,10,4,['#ffffff','#bfe6ff','#ffc8f0','#c8ffe8']);
-          setTimeout(()=>b.remove(),260); popped++; if(popped===5) talk2(S2,'Чпок-чпок! Ещё!');
+          later(()=>b.remove(),260); popped++; if(popped===5) talk2(S2,'Чпок-чпок! Ещё!');
           if(popped>=need){ step=2; room.querySelectorAll('.bub').forEach(x=>x.remove()); setHint('Смой пену — нажми на кран'); tapme(valve,true); talk2(S2,'Сколько пены! Смывай!') } };
         b.addEventListener('animationend',e=>{ if(e.animationName==='bubrise') b.remove() });
         room.appendChild(b); made++;
-        setTimeout(spawn,made<3?250:rand(380,700));
+        later(spawn,made<3?250:rand(380,700));
       };
       spawn();
     }
@@ -194,7 +194,7 @@ const SCENES={
       `<button class="door" data-k="${d.k}" style="left:${20+i*30}%" aria-label="Дверь"><span class="inside"></span><span class="panel"><i class="knob"></i></span><span class="sign broken">?</span></button>`).join('');
     S2=makeMain(); put(S2,standPos(.5,S2));
     setHint('Нажми на дверь — послушай, что за ней');
-    setTimeout(()=>alive()&&talk2(S2,'Ой, таблички упали! Где же моя спальня? Давай послушаем!',3000),300);
+    later(()=>alive()&&talk2(S2,'Ой, таблички упали! Где же моя спальня? Давай послушаем!',3000),300);
     // звуки из-за двери
     const HEAR={
       kitchen(){ [0,.18,.3,.55,.7,.95].forEach(t=>{tone(rand(1700,2600),.09,'square',t,.025);tone(rand(600,900),.25,'triangle',t,.03)}); noise(.9,5000,3500,.02,.1,'bandpass',1) },
@@ -211,7 +211,7 @@ const SCENES={
         await wait(1300); if(!alive())return; talk2(S2,d.think,1800);
         setHint('Там спальня? Нажми на эту дверь ещё раз. Или послушай другую'); lock=false; return }
       // тук-тук — и дверь открывается
-      say(S2,'<b>Тук-тук!</b>',900); sfx.thud(); setTimeout(()=>sfx.thud(),220); restart(door,'knock');
+      say(S2,'<b>Тук-тук!</b>',900); sfx.thud(); later(()=>sfx.thud(),220); restart(door,'knock');
       await wait(800); if(!alive())return;
       door.classList.add('open'); sfx.door();
       if(d.k!=='bed'){
@@ -239,7 +239,7 @@ const SCENES={
     placeEl(bl,onBed(),true);
     S2=makeMain(); put(S2,standPos(.2,S2));
     let step=0; setHint('Поздоровайся с одеялом — нажми на него'); tapme(bl,true);
-    setTimeout(()=>alive()&&talk2(S2,'Пора в кроватку!'),300);
+    later(()=>alive()&&talk2(S2,'Пора в кроватку!'),300);
     bl.onclick=async()=>{
       if(step===0){
         step=-1; tapme(bl,false); restart(bl,'morph');
@@ -280,7 +280,7 @@ const SCENES={
     const show=i=>{const P=PAGES[i];$('r-pl').innerHTML=P.pic||PAGES[i-1]?.pic||'';$('r-pr').textContent=P.text};
     show(0);
     setHint('Нажми на книжку — переверни страницу'); tapme(book,true);
-    setTimeout(()=>alive()&&talk2(S2,'Почитаем сказку?'),300);
+    later(()=>alive()&&talk2(S2,'Почитаем сказку?'),300);
     book.onclick=async()=>{
       if(lock||idx>=PAGES.length-1) return; lock=true;
       restart($('r-flip'),'go'); sfx.page(); await wait(300); if(!alive())return;
@@ -299,7 +299,7 @@ const SCENES={
     S2=makeMain();
     put(mom,standPos(.17,mom)); put(dad,standPos(.83,dad)); put(S2,standPos(.5,S2));
     setHint('Нажми на маму и на папу'); tapme(mom.btn,true); tapme(dad.btn,true);
-    setTimeout(()=>alive()&&talk2(S2,'Мама! Папа! Я иду спать!'),300);
+    later(()=>alive()&&talk2(S2,'Мама! Папа! Я иду спать!'),300);
     const done={}; let lock=false;
     async function hug(p,key,line,reply){
       if(done[key]||lock) return; lock=true; done[key]=true; tapme(p.btn,false);
@@ -326,12 +326,12 @@ const SCENES={
     S2=makeMain('inbed'); put(S2,anchor(bed,.26,.3)); placeEl(cover,anchor(bed,.55,.46),true);
     const CV=talkerFor(cover,{pitch:1.35,rate:.9,who:'blanket',voice:1});
     setHint('Выключи свет — нажми на лампу'); tapme(lamp,true);
-    setTimeout(()=>alive()&&talk2(S2,'Как хорошо в кроватке…'),300);
+    later(()=>alive()&&talk2(S2,'Как хорошо в кроватке…'),300);
     let off=false;
     // не спится — считаем овечек: нажатие, и овечка прыгает через заборчик
     function countSheep(){ return new Promise(res=>{
       restart(S2.btn,'shake'); talk2(S2,'Ой… Не спится… Давай посчитаем овечек!',2600);
-      const fence=document.createElement('div'); fence.className='fence'; setTimeout(()=>alive()&&room.appendChild(fence),2700);   // после того как паук договорит
+      const fence=document.createElement('div'); fence.className='fence'; later(()=>alive()&&room.appendChild(fence),2700);   // после того как паук договорит
       const big=document.createElement('div'); big.className='sheepnum';
       const NUM=['Одна овечка…','Две овечки…','Три овечки…','Четыре овечки…','Пять овечек…'];
       let n=0;
@@ -340,10 +340,10 @@ const SCENES={
         setHint(`Нажми на овечку — пусть прыгнет через заборчик (${n} из 5)`);
         sh.onpointerdown=e=>{ e.preventDefault(); e.stopPropagation(); if(sh.dataset.j) return; sh.dataset.j=1; tapme(sh,false); sh.classList.add('jumpover');
           tone(420,.25,'triangle',0,.05,380); tone(400,.25,'triangle',.18,.04,360);   // «бе-е»
-          setTimeout(()=>{ speak(NUM[n],S2.pitch,S2.rate,S2.who,S2.voice); n++; big.textContent=n; room.appendChild(big); restart(big,'numin'); sfx.pop() },500);
-          setTimeout(()=>{ sh.remove(); if(n<5) next(); else { fence.remove(); big.remove(); setHint(''); S2.wrap.classList.add('yawn'); talk2(S2,'Ааа… Глазки слипаются…',2000); setTimeout(res,2100) } },1300) };
+          later(()=>{ speak(NUM[n],S2.pitch,S2.rate,S2.who,S2.voice); n++; big.textContent=n; room.appendChild(big); restart(big,'numin'); sfx.pop() },500);
+          later(()=>{ sh.remove(); if(n<5) next(); else { fence.remove(); big.remove(); setHint(''); S2.wrap.classList.add('yawn'); talk2(S2,'Ааа… Глазки слипаются…',2000); later(res,2100) } },1300) };
       };
-      setTimeout(next,3000);
+      later(next,3000);
     }) }
     lamp.onclick=async()=>{
       if(off) return; off=true; tapme(lamp,false); lamp.classList.add('off'); room.classList.add('dark'); sfx.click();
@@ -358,7 +358,7 @@ const SCENES={
       banner('Спокойной ночи!');
       EPS.onSleep?.();   // эпизод 4: созвездие из найденных звёздочек
       const w=room.querySelector('.window').getBoundingClientRect();
-      for(let k=0;k<3;k++) setTimeout(()=>hearts(w.left+w.width/2,w.top+w.height,10),k*400);
+      for(let k=0;k<3;k++) later(()=>hearts(w.left+w.width/2,w.top+w.height,10),k*400);
       l2=EPX.length; lsSet(EPS.store,l2); render2();
     };
   }

@@ -19,10 +19,10 @@ SCENES.adv21=function(alive){
     if(!alive()||done) return;
     const on=L.filter(b=>b.classList.contains('on'));
     if(on.length>=2){ const dir=Math.random()<.5?1:-1; wind.className='wind21 go'+(dir<0?' rev':''); void wind.offsetWidth; noise(.9,800,300,.08,0,'bandpass',.7);
-      const k=on.length>=5?2:1; [...on].sort(()=>Math.random()-.5).slice(0,k).forEach((b,i)=>setTimeout(()=>{ if(done) return; b.classList.remove('on'); restart(b,'shake'); sync() },300+i*200));
+      const k=on.length>=5?2:1; [...on].sort(()=>Math.random()-.5).slice(0,k).forEach((b,i)=>later(()=>{ if(done) return; b.classList.remove('on'); restart(b,'shake'); sync() },300+i*200));
       if(Math.random()<.4) talk2(S2,pick(['Ой, ветер!','Скорее, зажигай!','Не гасни, фонарик!']),1100) }
-    gap=Math.max(1500,gap-90); gustT=setTimeout(gust,gap+rand(-300,300));
+    gap=Math.max(1500,gap-90); gustT=later(gust,gap+rand(-300,300));
   }
-  gustT=setTimeout(gust,4200);
+  gustT=later(gust,4200);
   async function win(){ done=true; clearTimeout(gustT); room.classList.add('lit21'); sfx.magic(); talk2(S2,'Ура! Ветер стих — все фонарики горят!',2400); await wait(1800); if(alive()) add2(0) }
 };

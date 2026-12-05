@@ -9,7 +9,7 @@ function shop7(alive,last){
   const md=medals7(), mt=['spr7','sling7','climb7'].map(k=>md[k]?MED7[md[k]-1]:'').join('');
   const upd=()=>{$('r-sbank').textContent=`🐷 ${bank} £`+(mt?'  '+mt:'')}; upd();
   setHint('Нажми на вещь, чтобы купить её за деньги из копилки');
-  setTimeout(()=>alive()&&talk2(S2,'Магазин! Что бы мне купить?',2200),400);
+  later(()=>alive()&&talk2(S2,'Магазин! Что бы мне купить?',2200),400);
   room.querySelectorAll('.sitem').forEach(b=>b.onclick=()=>{
     if(busy2) return; const it=SHOP7.find(x=>x.k===b.dataset.k);
     if(own.includes(it.k)){ talk2(S2,'Это у меня уже есть!',1400); return }

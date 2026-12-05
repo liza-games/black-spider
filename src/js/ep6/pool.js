@@ -42,7 +42,7 @@ SCENES.gear=function(alive){
   S2=makeMain(); put(S2,{x:s.width*.48,y:s.height*.66});
   setHint('Нажми на очки, шапочку и нарукавники, чтобы паук их надел');
   room.querySelectorAll('.item').forEach(b=>tapme(b,true));
-  setTimeout(()=>alive()&&talk2(C,'Привет! Я тренер Ква. Чтобы плавать, нужны очки, шапочка и нарукавники!',3400),400);
+  later(()=>alive()&&talk2(C,'Привет! Я тренер Ква. Чтобы плавать, нужны очки, шапочка и нарукавники!',3400),400);
   const lines={goggles:'Ой, всё синее! А, это очки!',cap:'Шапочка! Немножко тесновата.',arms:'Нарукавники! Теперь я не утону!'};
   room.querySelectorAll('.item').forEach(b=>b.onclick=async()=>{
     if(b.classList.contains('used')||busy2) return;
@@ -94,7 +94,7 @@ function failStage(st,stars0){
   // слишком много столкновений: попытка заканчивается, этап можно начать заново
   st.done=true; st.failed=true; stars6=stars0; const key=EPX[l2].key; fails6[key]=(fails6[key]||0)+1;
   S2.btn.classList.remove('crawl'); restart(S2.btn,'sad'); sfx.yuck();
-  setTimeout(()=>{ if(!st.failed||S2==null) return;
+  later(()=>{ if(!st.failed||S2==null) return;
     talk2(S2,`Слишком много ударов… Ничего! Начнём сначала, и сердечек будет ${livesFor(key)}!`,3000);
     setHint('Сердечки закончились. Нажми, чтобы начать этап сначала');
     const z=$('r-tz'); if(z){z.textContent='Нажми — начать сначала'; z.style.opacity=1}
@@ -161,7 +161,7 @@ function arcade(alive,cfg){
 let cfg_run=null;
 SCENES.run=function(alive){
   setHint(`Нажми — прыжок, ещё раз в воздухе — выше! Сердечек ${livesFor('run')}, а каждые 2 звёздочки дают ещё одно`);
-  setTimeout(()=>alive()&&!st.tapped&&talk2(S2,'Если нажать два раза, я прыгну выше!',2600),500);
+  later(()=>alive()&&!st.tapped&&talk2(S2,'Если нажать два раза, я прыгну выше!',2600),500);
   const ground=st=>st.H*.8;
   cfg_run={dive:async st=>{
     splash2({x:st.W*.24+st.xoff,y:ground(st)+st.H*.06}); sfx.water(); S2.wrap.classList.add('vanish');
@@ -245,7 +245,7 @@ SCENES.strokes=function(alive){
   S2=makeMain('small'); wearAll(S2,['cap','goggles','arms']); put(S2,{x:s.width*.14,y:s.height*.52});
   setHint('Греби лапками по очереди: левой, правой, левой…');
   let last=null, lock=false;
-  setTimeout(()=>alive()&&talk2(C,'Ква! Греби по очереди: левой, правой!',2800),400);
+  later(()=>alive()&&talk2(C,'Ква! Греби по очереди: левой, правой!',2800),400);
   const COUNT=['Раз!','Два!','Три!','Четыре!','Пять!','Шесть!','Семь!','Восемь!','Девять!','Десять!','Одиннадцать!','Двенадцать!'];
   const hintBtn=()=>{$('r-pl').classList.toggle('hint',last!=='L');$('r-pr').classList.toggle('hint',last!=='R')};
   hintBtn();
@@ -253,13 +253,13 @@ SCENES.strokes=function(alive){
     if(lock||busy2) return;
     const btn=$(side==='L'?'r-pl':'r-pr'); 
     if(side===last){ restart(S2.btn,'shake'); sfx.yuck(); talk2(C,'Теперь другой лапкой!',1300); return }
-    last=side; hintBtn(); lock=true; setTimeout(()=>lock=false,260);
-    const legs=S2.btn.querySelector(side==='L'?'.legs-l':'.legs-r'); legs.style.transition='rotate .15s'; legs.style.rotate=side==='L'?'-22deg':'22deg'; setTimeout(()=>{legs.style.rotate=''},170);
+    last=side; hintBtn(); lock=true; later(()=>lock=false,260);
+    const legs=S2.btn.querySelector(side==='L'?'.legs-l':'.legs-r'); legs.style.transition='rotate .15s'; legs.style.rotate=side==='L'?'-22deg':'22deg'; later(()=>{legs.style.rotate=''},170);
     const r=rr(); const x=r.width*(.14+.66*(p2+1)/EPX[l2].goal);
-    const w=document.createElement('div'); w.className='ripple2'; w.style.left=S2.wrap.offsetLeft+'px'; w.style.top=(r.height*.56)+'px'; room.appendChild(w); setTimeout(()=>w.remove(),900);
+    const w=document.createElement('div'); w.className='ripple2'; w.style.left=S2.wrap.offsetLeft+'px'; w.style.top=(r.height*.56)+'px'; room.appendChild(w); later(()=>w.remove(),900);
     put(S2,{x,y:r.height*.52}); tone(side==='L'?520:620,.12,'sine',0,.06); sfx.water();
     add2(1,false); speak(COUNT[p2-1],1.25,1.1,'coach',1);
-    if(p2>=EPX[l2].goal){ setTimeout(()=>{ if(!alive())return; talk2(C,'Молодец! Теперь настоящий заплыв!'); setTimeout(()=>alive()&&celebrate2(),1500)},500) }
+    if(p2>=EPX[l2].goal){ later(()=>{ if(!alive())return; talk2(C,'Молодец! Теперь настоящий заплыв!'); later(()=>alive()&&celebrate2(),1500)},500) }
   }
   $('r-pl').onclick=()=>stroke('L'); $('r-pr').onclick=()=>stroke('R');
 };
@@ -283,7 +283,7 @@ SCENES.swim=function(alive){
       st.obs.push(o);
       if(Math.random()<.7) st.obs.push({x:x+(t==='gate'?0:st.W*.3),star:true,sy:t==='gate'?mid:H*(.25+Math.random()*.5),gate:o});
     },
-    tap(st){ st.push=.18; sfx.water(); S2.btn.classList.add('crawl'); clearTimeout(st.pt); st.pt=setTimeout(()=>S2.btn.classList.remove('crawl'),350) },
+    tap(st){ st.push=.18; sfx.water(); S2.btn.classList.add('crawl'); clearTimeout(st.pt); st.pt=later(()=>S2.btn.classList.remove('crawl'),350) },
     physics(st,dt){
       if(!st.tapped){st.y=st.H*.5+Math.sin(st.t*2)*6; return}
       // гребок разгоняет вверх не мгновенно, а за долю секунды
@@ -344,7 +344,7 @@ SCENES.back=function(alive){
   function size(){const r=rr(),dpr=Math.min(2,devicePixelRatio||1);st.W=r.width;st.H=r.height;st.sw=S2.wrap.offsetWidth;st.ox=r.left;st.oy=r.top;cv.width=Math.round(st.W*dpr);cv.height=Math.round(st.H*dpr);g.setTransform(dpr,0,0,dpr,0,0)}
   size(); st.x=lx(1); let resized=false; const ro=new ResizeObserver(()=>{resized=true}); ro.observe(room);
   const L=()=>st.H*.34*32, SPEED=()=>st.H*.34;
-  setTimeout(()=>alive()&&talk2(S2,'Ложусь на спинку и смотрю в потолок! Плыву!',2400),400);
+  later(()=>alive()&&talk2(S2,'Ложусь на спинку и смотрю в потолок! Плыву!',2400),400);
   handlers2={move(){},down(e){
     if(st.failed){ if(st.canRetry){st.canRetry=false;enter2(l2)} return }
     if(st.done||busy2) return; if(!st.started){st.started=true;$('r-tz').style.opacity=0}
@@ -392,7 +392,7 @@ SCENES.back=function(alive){
     S2.wrap.style.transform=`translate(${st.x-st.sw/2}px,${sy-st.sw*.425}px)`; S2.btn.classList.toggle('crawl',st.started&&!st.done);
     const want=Math.floor(Math.min(1,st.dist/L())*25); if(want>p2&&!st.done){p2=want;render2()}
     if(!st.done&&st.dist>=L()){st.done=true;fails6.back=0;p2=25;render2();S2.btn.classList.remove('crawl');talk2(S2,'Коснулся бортика! На спине тоже умею!',2400);sfx.fanfare();
-      try{localStorage.setItem('spider-ep6-stars-run',String(stars6))}catch(e){} setTimeout(()=>alive()&&celebrate2(),1500)}
+      try{localStorage.setItem('spider-ep6-stars-run',String(stars6))}catch(e){} later(()=>alive()&&celebrate2(),1500)}
     requestAnimationFrame(frame);
   })();
 };
@@ -437,7 +437,7 @@ function raceScene(alive,key){
     if(R6.lanes&&e&&e.clientY!=null){ const ly=LY(), y=e.clientY-st.oy, want=y<(ly[2]+ly[3])/2?2:3;
       if(want!==st.pl){st.pl=want; tone(want===2?700:500,.07,'sine',0,.05)} }
     st.pv=Math.min(st.W*.32,st.pv+st.W*.05); tone(rand(500,700),.05,'sine',0,.04);
-    restart(S2.btn,'paddle'); clearTimeout(st.pT); st.pT=setTimeout(()=>S2.btn.classList.remove('paddle'),340);
+    restart(S2.btn,'paddle'); clearTimeout(st.pT); st.pT=later(()=>S2.btn.classList.remove('paddle'),340);
   }
   handlers2={move(){},down:stroke};
   (async()=>{
@@ -446,7 +446,7 @@ function raceScene(alive,key){
     await wait(1700); if(!alive())return;
     for(const n of ['3','2','1']){ const go=$('r-go'); go.textContent=n; restart(go,'pop'); tone(520,.15,'sine',0,.07); await wait(700); if(!alive())return }
     const go=$('r-go'); go.textContent='Старт!'; restart(go,'pop'); tone(880,.3,'triangle',0,.08); st.phase='go';
-    setTimeout(()=>{if(alive()){go.textContent='';$('r-tz').style.opacity=.9}},700);
+    later(()=>{if(alive()){go.textContent='';$('r-tz').style.opacity=.9}},700);
   })();
   async function finish(win){
     st.phase='end'; P.btn.classList.remove('crawl'); $('r-tz').style.opacity=0;
@@ -526,18 +526,18 @@ SCENES.medal=function(alive){
   const top3=anchor(pod.children[2],.5,0); put(Rd,{x:top3.x,y:top3.y-Rd.wrap.offsetWidth*.32});
   const m=$('r-medal'); m.style.left=(s.width*.78)+'px'; m.style.top=(s.height*.3)+'px'; m.style.translate='-50% -50%'; tapme(m,true);
   setHint('Нажми на медаль, и тренер наградит паука');
-  setTimeout(()=>alive()&&talk2(C,'Ква! Награждается чемпион заплыва… чёрный паук!',3200),400);
-  setTimeout(()=>alive()&&!m.disabled&&talk2(P,'Ты был быстрее меня! Поздравляю!',2600),3900);
+  later(()=>alive()&&talk2(C,'Ква! Награждается чемпион заплыва… чёрный паук!',3200),400);
+  later(()=>alive()&&!m.disabled&&talk2(P,'Ты был быстрее меня! Поздравляю!',2600),3900);
   m.onclick=async()=>{
     if(m.disabled) return; m.disabled=true; tapme(m,false);
     const sp=S2.wrap.getBoundingClientRect(), rm=rr(); m.style.left=(sp.left-rm.left+sp.width/2)+'px'; m.style.top=(sp.top-rm.top+sp.height*.62)+'px'; m.style.scale='.4'; sfx.whoosh();
     await wait(950); if(!alive())return;
     m.remove(); S2.wrap.classList.add('w-medal'); restart(S2.btn,'jump'); sfx.fanfare(); banner('Чемпион!'); add2(1,false);
-    for(let k=0;k<4;k++) setTimeout(()=>burst(rand(.15,.85)*innerWidth,rand(.25,.5)*innerHeight,55,10),k*300);
+    for(let k=0;k<4;k++) later(()=>burst(rand(.15,.85)*innerWidth,rand(.25,.5)*innerHeight,55,10),k*300);
     talk2(S2,`Ура! Я научился плавать! И собрал ${stars6} ${plural(stars6,'звёздочку','звёздочки','звёздочек')}!`,3200);
-    setTimeout(()=>{ if(!alive())return; P.wrap.classList.add('w-medal','silver'); restart(P.btn,'jump'); sfx.magic();
+    later(()=>{ if(!alive())return; P.wrap.classList.add('w-medal','silver'); restart(P.btn,'jump'); sfx.magic();
       speak('Ура, серебро!',P.pitch,P.rate,P.who,P.voice); burst(rr().left+P.wrap.offsetLeft,rr().top+P.wrap.offsetTop,16,5) },3500);
-    setTimeout(()=>{ if(!alive())return; Rd.wrap.classList.add('w-medal','bronze'); restart(Rd.btn,'jump'); sfx.magic(); speak('Бронза — тоже медаль!',Rd.pitch,Rd.rate,Rd.who,Rd.voice); burst(rr().left+Rd.wrap.offsetLeft,rr().top+Rd.wrap.offsetTop,16,5) },5600);   // коротко, чтобы облачко не закрывало чемпиона
+    later(()=>{ if(!alive())return; Rd.wrap.classList.add('w-medal','bronze'); restart(Rd.btn,'jump'); sfx.magic(); speak('Бронза — тоже медаль!',Rd.pitch,Rd.rate,Rd.who,Rd.voice); burst(rr().left+Rd.wrap.offsetLeft,rr().top+Rd.wrap.offsetTop,16,5) },5600);   // коротко, чтобы облачко не закрывало чемпиона
     try{ if(stars6>lsGet('spider-ep6-stars',-1)) lsSet('spider-ep6-stars',stars6) }catch(e){}
     EPS.fin=['Паук научился плавать!',`Медаль и ${stars6} ⭐`];
     l2=EPX.length; lsSet(EPS.store,l2); render2();

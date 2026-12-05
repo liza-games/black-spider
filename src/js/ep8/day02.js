@@ -21,7 +21,7 @@ SCENES.adv2=function(alive){
   drawBall();
   setHint('Води пальцем влево-вправо — катай снежный ком, он будет расти!');
   talk2(S2,'Слепим снеговика всей компанией? Катай ком пальцем!',2400);
-  setTimeout(()=>alive()&&chip(F.purple,'Мы поможем!'),2600);
+  later(()=>alive()&&chip(F.purple,'Мы поможем!'),2600);
   // болельщики: не чаще раза в 2,5 с
   let cheerT=0; const CHEER=['Больше! Ещё больше!','Ого, какой ком!','Катай-катай!','Давай-давай!','Вот это да!'];
   const cheer=()=>{ const now=performance.now(); if(now-cheerT<2500) return; cheerT=now; const w=pick([F.purple,F.red]); restart(w.btn,'jump'); chip(w,pick(CHEER),1200) };
@@ -77,7 +77,7 @@ SCENES.adv2=function(alive){
   function dropped(el){
     const st=STEPS[si], r=el.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
     const T=[].concat(st.to()), ok=T.some(t=>{ const q=t.getBoundingClientRect(); return cx>q.left-20&&cx<q.right+20&&cy>q.top-30&&cy<q.bottom+20 });
-    if(!ok){ el.style.transition='left .3s,top .3s'; el.style.left=el.dataset.hx; el.style.top=el.dataset.hy; setTimeout(()=>el.style.transition='',320); tone(300,.1,'triangle',0,.03); return }
+    if(!ok){ el.style.transition='left .3s,top .3s'; el.style.left=el.dataset.hx; el.style.top=el.dataset.hy; later(()=>el.style.transition='',320); tone(300,.1,'triangle',0,.03); return }
     el.remove(); put2(st.deco,st.item); add2(1,false); stage='busy'; next() }
   async function next(){ const st=STEPS[si]; if(cur!==S2){ chip(cur,pick(['Красота!','Ура!','Ему идёт!']),1100); await wait(1200); if(!alive()) return; put(cur,{x:cur===F.blue?s.width*.5:cur===F.green?s.width*.92:cur.home,y:GY}) } else { say(S2,'<b>Смотрит!</b>',900) } await wait(900); if(alive()) decorate() }
   // нажатия по снеговику: глазки и пуговки
@@ -91,6 +91,6 @@ SCENES.adv2=function(alive){
     P.forEach(([w,x])=>put(w,{x:s.width*x,y:GY})); await wait(1000); if(!alive()) return;
     talk2(S2,'Все вместе! Скажите «снег»!',1600); await wait(1700); if(!alive()) return;
     P.forEach(([w])=>restart(w.btn,'jump')); restart(S2.btn,'jump');
-    const fl=document.createElement('div'); fl.className='flash2'; room.appendChild(fl); noise(.12,5000,2000,.12,0,'highpass',.7); tone(1800,.05,'square',0,.03); setTimeout(()=>fl.remove(),900);
+    const fl=document.createElement('div'); fl.className='flash2'; room.appendChild(fl); noise(.12,5000,2000,.12,0,'highpass',.7); tone(1800,.05,'square',0,.03); later(()=>fl.remove(),900);
     await wait(900); if(!alive()) return; chip(F.green,'Хи-хи! Отличное фото!',1500); await wait(1600); if(alive()) add2(1) }
 };

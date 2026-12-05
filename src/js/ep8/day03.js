@@ -37,7 +37,7 @@ SCENES.adv3=function(alive){
       const m=anchor(S2.btn,.5,.5), st=rr();
       [a,b].forEach(x=>{ const r=x.getBoundingClientRect(); x.style.setProperty('--tx',`${m.x+st.left-(r.left+r.width/2)}px`); x.style.setProperty('--ty',`${m.y+st.top-(r.top+r.height/2)}px`); x.classList.add('gone') });
       await wait(700); if(!alive())return; wearMitts(pairs[+a.dataset.i]); restart(S2.btn,'jump'); lock=false; if(p2<3) say(S2,pick(['<b>Пара!</b>','<b>Тёпленько!</b>','<b>Ура!</b>']),900);
-      if(p2===3){ room.querySelectorAll('.mitt:not(.gone)').forEach((x,k)=>setTimeout(()=>{ x.style.setProperty('--tx','0px'); x.style.setProperty('--ty','-120%'); x.classList.add('gone') },k*120)); say(S2,'<b>Все лапки в варежках!</b> А эти — без пары',1500) }
+      if(p2===3){ room.querySelectorAll('.mitt:not(.gone)').forEach((x,k)=>later(()=>{ x.style.setProperty('--tx','0px'); x.style.setProperty('--ty','-120%'); x.classList.add('gone') },k*120)); say(S2,'<b>Все лапки в варежках!</b> А эти — без пары',1500) }
       add2(1) }
     else { const a=sel; sel=null; [a,b].forEach(x=>{x.classList.remove('sel'); restart(x,'shake')}); tone(260,.15,'triangle',0,.04,200);
       // подсказываем, чем отличаются (если отличие одно)

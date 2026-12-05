@@ -40,21 +40,21 @@ SCENES.adv24=function(alive){
       (function fly(){ if(!alive()) return; const now=performance.now(), kk=(now-t0)/T, x=s.width*(1.15-kk*1.4);
         sl.style.transform=`translate(${x}px,${y0+Math.sin(kk*9)*8}px)`;
         if(now>nextDrop&&x>s.width*.08&&x<s.width*.92&&caught<6){ nextDrop=now+rand(650,1000); drop(x+30,y0+30) }
-        if(kk<1) requestAnimationFrame(fly); else { sl.remove(); flying=false; if(caught<6) setTimeout(pass,600) } })();
+        if(kk<1) requestAnimationFrame(fly); else { sl.remove(); flying=false; if(caught<6) later(pass,600) } })();
     }
     function drop(x,y){
       const g=document.createElement('div'); g.className='gift24'; g.textContent=pick(COLS); room.appendChild(g);
       let vy=s.height*.12, gx=x, gy=y, done=false; const t0=performance.now(), ph=Math.random()*6;
       g.addEventListener('pointerdown',e=>{ e.stopPropagation(); if(done) return; done=true; caught++;
         const r=g.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,16,4,['#ffe27a','#fff','#ff9ab8']); [1046,1318].forEach((f,i)=>tone(f,.12,'sine',i*.07,.05));
-        g.classList.add('got'); const pile=$('r-pile'); setTimeout(()=>{ g.remove(); pile.insertAdjacentHTML('beforeend',`<i>${g.textContent}</i>`) },350);
+        g.classList.add('got'); const pile=$('r-pile'); later(()=>{ g.remove(); pile.insertAdjacentHTML('beforeend',`<i>${g.textContent}</i>`) },350);
         add2(1,false); if(caught===3) talk2(S2,'Ещё! Ещё!',900);
-        if(caught===6){ setTimeout(()=>{ if(!alive()) return; talk2(S2,'Все подарки собрали! А теперь — праздничный салют!',2400); setTimeout(()=>alive()&&fireworks(),2600) },700) } });
+        if(caught===6){ later(()=>{ if(!alive()) return; talk2(S2,'Все подарки собрали! А теперь — праздничный салют!',2400); later(()=>alive()&&fireworks(),2600) },700) } });
       (function fall(){ if(!alive()||done) return; const dt=1/60; vy=Math.min(s.height*.32,vy+s.height*.1*dt); gy+=vy*dt;
         g.style.transform=`translate(${gx+Math.sin((performance.now()-t0)/400+ph)*14}px,${gy}px) rotate(${Math.sin((performance.now()-t0)/300+ph)*15}deg)`;
-        if(gy>s.height*.86){ done=true; g.classList.add('miss'); setTimeout(()=>g.remove(),500); return } requestAnimationFrame(fall) })();
+        if(gy>s.height*.86){ done=true; g.classList.add('miss'); later(()=>g.remove(),500); return } requestAnimationFrame(fall) })();
     }
-    setTimeout(pass,1200);
+    later(pass,1200);
   }
 
   // 3) Салют: нажимай на небо — туда летит ракета и рассыпается огнями. После 8 залпов прилетают все пауки
@@ -67,14 +67,14 @@ SCENES.adv24=function(alive){
       const rk=document.createElement('i'); rk.className='rocket24'; rk.style.left=p.x+'px'; rk.style.top=s.height*.86+'px'; room.appendChild(rk);
       tone(300,.5,'sawtooth',0,.02,1200); noise(.5,2000,800,.03);
       requestAnimationFrame(()=>{ rk.style.top=p.y+'px' });
-      setTimeout(()=>{ if(!alive()) return; rk.remove(); const c=pick(COL);
+      later(()=>{ if(!alive()) return; rk.remove(); const c=pick(COL);
         burst(s.left+p.x,s.top+p.y,46,7,[c[0],c[1],'#fff']); burst(s.left+p.x,s.top+p.y,20,4,[c[1]]);
         noise(.7,1200,100,.16,0,'lowpass',.7); tone(80,.3,'sine',0,.1,40); [0,.15,.3,.45].forEach(t=>noise(.05,6000,3000,.03,t+.2,'highpass',.8));
-        const fl=document.createElement('i'); fl.className='flash24'; fl.style.left=p.x+'px'; fl.style.top=p.y+'px'; fl.style.setProperty('--c',c[0]); room.appendChild(fl); setTimeout(()=>fl.remove(),900);
+        const fl=document.createElement('i'); fl.className='flash24'; fl.style.left=p.x+'px'; fl.style.top=p.y+'px'; fl.style.setProperty('--c',c[0]); room.appendChild(fl); later(()=>fl.remove(),900);
       },600);
       add2(1,false);
       if(shots===4) talk2(S2,'Ух ты, как красиво!',1200);
-      if(shots===8){ fin=true; handlers2={}; setTimeout(()=>alive()&&party(),1400) }
+      if(shots===8){ fin=true; handlers2={}; later(()=>alive()&&party(),1400) }
     }};
   }
 
@@ -83,13 +83,13 @@ SCENES.adv24=function(alive){
     const W=s.width, H=s.height, guests=[['purple',.3],['red',.5],['blue',.7],['gold',.88]];
     for(const [cls,x] of guests){ if(!alive()) return;
       const P2=makeWalker(cls+' small',{pitch:1.4,rate:1.1,who:cls,voice:1,label:''}); wearAll(P2,['santa']); put(P2,{x:W*x,y:-60});
-      setTimeout(()=>{ P2.wrap.style.transition='top .9s cubic-bezier(.3,1.3,.5,1)'; put(P2,{x:W*x,y:H*.88}) },50);
+      later(()=>{ P2.wrap.style.transition='top .9s cubic-bezier(.3,1.3,.5,1)'; put(P2,{x:W*x,y:H*.88}) },50);
       tone(700+x*400,.15,'sine',0,.04); await wait(350) }
     await wait(700); if(!alive()) return;
     const big=document.createElement('div'); big.className='ny24'; big.innerHTML='С Рождеством!'; room.appendChild(big); restart(big,'pop'); taDa();
-    for(let k=0;k<6;k++) setTimeout(()=>{ if(alive()) burst(s.left+rand(.1,.9)*W,s.top+rand(.1,.5)*H,30,6) },k*300);
+    for(let k=0;k<6;k++) later(()=>{ if(alive()) burst(s.left+rand(.1,.9)*W,s.top+rand(.1,.5)*H,30,6) },k*300);
     talk2(S2,'С Рождеством, друзья! Спасибо, что открывал окошки со мной!',3200);
-    room.querySelectorAll('.sw').forEach((w,i)=>setTimeout(()=>restart(w.querySelector('button')||w,'jump'),i*150));
+    room.querySelectorAll('.sw').forEach((w,i)=>later(()=>restart(w.querySelector('button')||w,'jump'),i*150));
     await wait(4200); if(alive()) add2(0);
   }
 };

@@ -30,7 +30,7 @@ SCENES.adv16=function(alive){
     await new Promise(res=>{ let n=0; pick.className='pick16 emo'; pick.innerHTML=Object.keys(W).map(k=>`<button>${k}</button>`).join(''); restart(pick,'pop'); fit();
       pick.onclick=e=>{ const b=e.target.closest('button'); if(!b||b.disabled||n>=3) return; b.disabled=true;
         const em=b.textContent, sl=slots[n++]; sl.textContent=em; restart(sl,'stamp'); sfx.page(); speak(W[em],S2.pitch,S2.rate,S2.who,S2.voice); add2(1,false);
-        if(n===3){ pick.onclick=null; setTimeout(()=>{ pick.innerHTML=''; res() },600) } } });
+        if(n===3){ pick.onclick=null; later(()=>{ pick.innerHTML=''; res() },600) } } });
     if(!alive()) return; await wait(400);
     say2v('А теперь пожелаем что-нибудь Санте!'); setHint('Выбери пожелание');
     t=await choose(['Желаю тебе тёплых варежек!','Счастливого Рождества!','Пусть олени не устают!']); if(!alive()) return;

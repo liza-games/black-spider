@@ -33,8 +33,8 @@ SCENES.adv8=function(alive){
     if(part==='heart'){ talk2(S2,'Теперь фигурное катание! Нарисуем коньками сердечко — по точкам!',2800); setHint('Катись по светящимся точкам по очереди — получится сердечко') }
     if(part==='tag'){ talk2(S2,'Ой, кто это там? Фиолетовый! Нарядим его — возьми бантик и догони!',2800); setHint('Подбери украшение на льду, а потом догони Фиолетового и надень на него');
       P=makeWalker('purple small free',{pitch:1.3,rate:1.15,who:'r7',voice:1,label:'Фиолетовый паук'}); P.wrap.style.width=sw*.9+'px'; P.dots=true;
-      pv.x=s.width*.85; pv.y=s.height*.2; setTimeout(()=>alive()&&P&&talk2(P,'Не догонишь! Я самый быстрый на льду!',2000),1200);
-      setTimeout(()=>alive()&&spawnItem(),900) }
+      pv.x=s.width*.85; pv.y=s.height*.2; later(()=>alive()&&P&&talk2(P,'Не догонишь! Я самый быстрый на льду!',2000),1200);
+      later(()=>alive()&&spawnItem(),900) }
   }
   window._rink={st,pv,toTag:()=>{ st.got=8; hi=HEART.length; p2=18; render2(); nextPart('tag') }};   // для автопроверки
   let last=performance.now(), swish=0;
@@ -47,11 +47,11 @@ SCENES.adv8=function(alive){
     // 1) звёздочки
     if(st.part==='stars'){ for(const z of st.stars){ z.k+=dt; if(!z.got&&Math.hypot(z.x-st.x,z.y-st.y)<sw*.55){ z.got=true; st.got++; sparkle(z.x,z.y); [1318,1568].forEach((f,i)=>tone(f,.12,'sine',i*.07,.04));
           if(st.got%3===1) say(S2,pick(['<b>Вжух!</b>','<b>Звёздочка!</b>','<b>Ура!</b>']),700); add2(1,false);
-          if(st.got<8) setTimeout(()=>alive()&&addStar(),350); else { st.part='wait'; st.stars.forEach(z=>{ if(!z.got){ z.got=true; sparkle(z.x,z.y,10) } }); setTimeout(()=>alive()&&nextPart('heart'),900) } } }
+          if(st.got<8) later(()=>alive()&&addStar(),350); else { st.part='wait'; st.stars.forEach(z=>{ if(!z.got){ z.got=true; sparkle(z.x,z.y,10) } }); later(()=>alive()&&nextPart('heart'),900) } } }
       st.stars=st.stars.filter(z=>!z.got) }
     // 2) сердечко
     if(st.part==='heart'&&hi<HEART.length){ const h=HEART[hi]; if(Math.hypot(h.x-st.x,h.y-st.y)<sw*.75){ h.on=true; hi++; tone(660+hi*60,.12,'sine',0,.04); add2(1,false);
-        if(hi===HEART.length){ sparkle(s.width*.5,s.height*.5,60); taDa(); talk2(S2,'Сердечко на льду! Красота!',1800); setTimeout(()=>alive()&&nextPart('tag'),2200) } } }
+        if(hi===HEART.length){ sparkle(s.width*.5,s.height*.5,60); taDa(); talk2(S2,'Сердечко на льду! Красота!',1800); later(()=>alive()&&nextPart('tag'),2200) } } }
     // 3) догонялки: убегает от паука, отталкивается от бортиков
     if(st.part==='tag'&&P){
       pv.stun=Math.max(0,pv.stun-dt); pv.immune=Math.max(0,(pv.immune||0)-dt);
@@ -84,8 +84,8 @@ SCENES.adv8=function(alive){
         sparkle(pv.x,pv.y,26); restart(P.btn,'shake'); sfx.pop();
         S2.wrap.querySelector('.carry')?.remove(); { const r=rr(); burst(r.left+pv.x,r.top+pv.y,30,6,['#ff9ab8','#ffe27a','#fff','#c77dff']) }
         const said=carry.say; carry=null; wornN++; add2(1,false);
-        if(p2<EPX[l2].goal){ talk2(P,said,1600); setTimeout(()=>alive()&&spawnItem(),1200) }
-        else { talk2(P,'Я самый нарядный на катке! Сдаюсь, ты победил!',2200); st.part='done'; P.dots=false; setTimeout(()=>alive()&&add2(0),1800) } }
+        if(p2<EPX[l2].goal){ talk2(P,said,1600); later(()=>alive()&&spawnItem(),1200) }
+        else { talk2(P,'Я самый нарядный на катке! Сдаюсь, ты победил!',2200); st.part='done'; P.dots=false; later(()=>alive()&&add2(0),1800) } }
       P.btn.style.rotate=Math.max(-20,Math.min(20,pv.vx*.06)).toFixed(1)+'deg'; P.wrap.style.transform=`translate(${(pv.x-sw*.45).toFixed(1)}px,${(pv.y-sw*.45).toFixed(1)}px)`;
       P.wrap.style.opacity=pv.immune>0?.55+.45*Math.round(st.t*8%1):1 }
     // рисуем: следы коньков, звёзды, точки сердечка

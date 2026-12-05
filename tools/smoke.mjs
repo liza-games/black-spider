@@ -4,6 +4,9 @@
 //   node tools/smoke.mjs --file other.html ... — проверить другую сборку (например, из прошлого коммита)
 //   --only 7,8   — только эти эпизоды
 //   --lang en    — язык игры (по умолчанию ru)
+//   --monkey 40  — ещё и 40 случайных нажатий по сцене (с одинаковой «случайностью»)
+//   --leave      — после скриншота уйти в меню и промотать ещё 5 с: ловим и то,
+//                  что сцена делает после ухода
 // Случайность и время зафиксированы, CSS-анимации на скриншоте досматриваются до конца —
 // чтобы одинаковый код давал одинаковые картинки. Сравнение: python3 tools/smokediff.py A B OUT
 import { createRequire } from 'module';
@@ -16,7 +19,7 @@ const { chromium, devices } = require('playwright');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d };
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const file = path.resolve(arg('--file', path.join(root, 'index.html')));
-const lang = arg('--lang', 'ru'), shots = arg('--shots', null), only = arg('--only', null)?.split(',').map(Number);
+const lang = arg('--lang', 'ru'), leave = process.argv.includes('--leave'), monkey = +arg('--monkey', 0), shots = arg('--shots', null), only = arg('--only', null)?.split(',').map(Number);
 const url = pathToFileURL(file).href;
 if (shots) fs.mkdirSync(shots, { recursive: true });
 
@@ -60,6 +63,12 @@ async function visit(s) {
     if (shots && s.ep === 0) fs.writeFileSync(path.join(shots, `ep0-${String(s.i).padStart(2, '0')}.txt`),   // меню длинное — подписи всех карточек текстом
       await p.evaluate(() => [...document.querySelectorAll('.card')].map(c => c.id + ': ' + c.innerText.replace(/\s+/g, ' ')).join('\n') + '\n'));
     if (shots) await p.screenshot({ path: path.join(shots, `ep${s.ep}-${String(s.i).padStart(2, '0')}.png`), animations: 'disabled' });
+    // «обезьянка»: случайные нажатия по сцене (одинаковые от запуска к запуску) — доходим до середины уровней
+    if (monkey) { let a = 777 + s.ep * 100 + s.i; const r = () => (a = (a * 1103515245 + 12345) % 2147483648) / 2147483648;
+      const vp = p.viewportSize();
+      for (let k = 0; k < monkey; k++) { await p.mouse.click(vp.width * (.05 + .9 * r()), vp.height * (.2 + .75 * r())); await p.clock.runFor(150 + 500 * r()) } }
+    // уйти в меню посреди сцены и промотать время: отложенное сценой не должно сработать после ухода
+    if (leave && s.ep > 0) { await p.evaluate(() => showMenu()); await p.clock.runFor(5000); await p.waitForTimeout(20) }
   } catch (e) { errs.push('smoke: ' + e.message.split('\n')[0]) }
   await ctx.close(); return errs;
 }

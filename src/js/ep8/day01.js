@@ -34,8 +34,8 @@ SCENES.adv1=function(alive){
     const O=ORDERS[o]; ml.innerHTML=''; $('r-num').innerHTML=O.txt; restart($('r-mug'),'pop'); G?.wrap.remove(); G=null;
     if(O.self){ talk2(S2,O.ask,2600) }
     else { G=makeWalker(O.cls+' small',{pitch:O.pitch,rate:1.15,who:O.cls,voice:1,label:''}); wearAll(G,['santa']); put(G,{x:s.width*.86,y:s.height*.86}); restart(G.btn,'jump');
-      setTimeout(()=>alive()&&advChip(G,O.ask,2600,O.col),300);
-      if(O.tickle){ setTimeout(()=>alive()&&tickle(O.tickle),2900); G.btn.addEventListener('click',()=>tickle(O.tickle)) }
+      later(()=>alive()&&advChip(G,O.ask,2600,O.col),300);
+      if(O.tickle){ later(()=>alive()&&tickle(O.tickle),2900); G.btn.addEventListener('click',()=>tickle(O.tickle)) }
       else G.btn.addEventListener('click',()=>advChip(G,O.ask,2600,O.col)) }
     setHint(o===0?'Положи зефирки и нажми «Подать». Лишнюю зефирку можно съесть — нажми на неё':'Собери заказ и нажми «Подать»'); lock=false }
   function add(kind){
@@ -72,5 +72,5 @@ SCENES.adv1=function(alive){
       restart(cp,'sip'); noise(.35,700,300,.05,.15,'lowpass',1); if(w!==S2) advChip(w,pick(LINES),900,col); else say(S2,'<b>'+pick(LINES)+'</b>',900) }
     await wait(900); if(alive()) add2(0) }
   talk2(S2,'Открываем кафе горячего шоколада! Слушай заказы!',2200);
-  setTimeout(()=>alive()&&order(),2200);
+  later(()=>alive()&&order(),2200);
 };

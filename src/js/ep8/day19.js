@@ -17,7 +17,7 @@ SCENES.adv19=function(alive){
       top.push(n===0?x:x); n++; noise(.15,900,300,.08,0,'lowpass',.8); tone(300+n*40,.08,'sine',0,.04); add2(1,false);
       if(n===8){ mv.remove(); const f=document.createElement('i'); f.className='flag19'; f.textContent='🚩'; f.style.left=x+'px'; f.style.top=(y-BH*1.4)+'px'; fort.appendChild(f); talk2(S2,'Ура! Крепость готова!',1600); add2(0); return }
       if(n%3===0) talk2(S2,pick(['Выше!','Крепкая!','Ещё кирпичик!']),1000) }
-    else { const b=document.createElement('i'); b.className='blk19 fall'; b.style.cssText=`left:${x}px;top:${y}px;width:${BW}px;height:${BH}px`; fort.appendChild(b); sfx.boing(); talk2(S2,'Ой, упал! Ещё раз!',1200); setTimeout(()=>b.remove(),900) }
+    else { const b=document.createElement('i'); b.className='blk19 fall'; b.style.cssText=`left:${x}px;top:${y}px;width:${BW}px;height:${BH}px`; fort.appendChild(b); sfx.boing(); talk2(S2,'Ой, упал! Ещё раз!',1200); later(()=>b.remove(),900) }
     t0=performance.now()-Math.random()*2000; drop=false;
   }
 };

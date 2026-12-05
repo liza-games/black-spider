@@ -36,7 +36,7 @@ SVG.palm=`<svg viewBox="0 0 170 220"><path d="M78 220 Q70 140 92 70 L104 74 Q88 
   <g fill="#3fa652"><path d="M96 72 Q40 40 6 70 Q50 60 96 80Z"/><path d="M96 72 Q60 10 20 14 Q66 30 92 78Z"/><path d="M96 72 Q110 10 156 8 Q122 30 102 78Z"/><path d="M96 72 Q150 44 168 78 Q132 62 98 82Z"/><path d="M96 72 Q120 100 110 130 Q104 100 90 80Z"/></g>
   <circle cx="92" cy="78" r="8" fill="#7a4a2a"/><circle cx="104" cy="82" r="7" fill="#8a5a36"/></svg>`;
 
-function splash2(p){const c=document.createElement('div');c.className='cloud';c.style.left=p.x+'px';c.style.top=p.y+'px';c.style.transform='scale(.6)';room.appendChild(c);setTimeout(()=>c.remove(),1500)}
+function splash2(p){const c=document.createElement('div');c.className='cloud';c.style.left=p.x+'px';c.style.top=p.y+'px';c.style.transform='scale(.6)';room.appendChild(c);later(()=>c.remove(),1500)}
 function onStone(el){const p=anchor(el,.5,.2);p.y-=S2.wrap.offsetWidth*.32;return p}
 function wetDrops(x,y,n=22){for(let i=0;i<n;i++){const a=rand(0,TAU),v=rand(3,8);
   parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,r:0,vr:0,w:rand(5,8),h:rand(8,12),c:pick(['#4ea3e6','#8cc8f5','#3d8fd1']),life:rand(30,50)})}}
@@ -54,7 +54,7 @@ SCENES.boat=function(alive){
         GIRL=talkerFor($('pa-girl'),{pitch:1.9,rate:1.1,who:'girl',voice:1});
   S2=makeMain('small vanish'); put(S2,anchor(basket,.5,.2));
   setHint('Кто это шуршит в корзинке? Нажми на неё'); tapme(basket,true);
-  setTimeout(()=>alive()&&talk2(MOM,'Какая хорошая погода!'),400);
+  later(()=>alive()&&talk2(MOM,'Какая хорошая погода!'),400);
   let used=false;
   basket.onclick=async()=>{
     if(used) return; used=true; tapme(basket,false); setHint('Ой-ой…'); sfx.click();
@@ -151,7 +151,7 @@ function stonesScene(alive,ops,opt={}){
   // карта пути и остров: сначала там, где закончился прошлый этап, потом плавно подтягиваются
   { const k0=seaK(); onRender2=seaMapUpd; seaMapUpd();
     const isle=$('r-isle'); isle.classList.add('noanim'); requestAnimationFrame(()=>isle.classList.remove('noanim'));
-    if(SEA_STAGES.indexOf(EPX[l2].key)>0) setTimeout(()=>{ if(alive()){ restart(isle,'wave'); } },600) }
+    if(SEA_STAGES.indexOf(EPX[l2].key)>0) later(()=>{ if(alive()){ restart(isle,'wave'); } },600) }
   setHint(opt.strict?'Не ошибись! Упадёшь в воду и начнёшь сначала, а рыба поплывёт быстрее'
          :opt.fish?'Успей съесть муху с ответом, пока рыба не доплыла. За ошибку на камень назад'
          :'Нажми на муху с правильным ответом. За ошибку паук отлетает на камень назад');
@@ -245,7 +245,7 @@ function stonesScene(alive,ops,opt={}){
     f.el.remove(); flies=flies.filter(q=>q!==f); sfx.chomp(); talk2(FISH,pick(['Я умная рыба!','Научилась считать!','Ам! Это был ответ!','Рыбы тоже ходят в школу!','А я посчитала быстрее!','Буль-буль! Пять с плюсом!','Я знаю ответ! Ам!',ex.op==='mul'?'Я выучила таблицу умножения!':'Считаю лучше всех в море!']),2200);
     await wait(1300); if(!alive())return;
     dir=-dir; fishEl.classList.toggle('left',dir<0);
-    fishEl.style.left=fishX(s.width)+'px'; fishEl.style.top=s.height*FISH_Y+'px'; setTimeout(()=>{if(alive()){splash2({x:fishX(s.width),y:s.height*FISH_Y});sfx.water()}},300);
+    fishEl.style.left=fishX(s.width)+'px'; fishEl.style.top=s.height*FISH_Y+'px'; later(()=>{if(alive()){splash2({x:fishX(s.width),y:s.height*FISH_Y});sfx.water()}},300);
     await wait(600); if(!alive())return;
     talk2(S2,pick(['Эй! Это была моя муха!','Ну вот, не успел!','Ах ты, рыба!']));
     await wait(1500); if(!alive())return;
@@ -277,7 +277,7 @@ function stonesScene(alive,ops,opt={}){
         const ag=Math.pow(Math.max(0,(near-.5)/.5),2);
         const sv=fishEl.querySelector('svg'); sv.style.rotate=(Math.sin(now/(420-280*ag))*(1.5+9*ag)).toFixed(1)+'deg';
         fishEl.classList.toggle('near',near>.82&&!lock);
-        if(!lock&&Math.random()<dt/1000*(.25+6*ag)){ const b=document.createElement('i'); b.className='fbub'; b.style.left=fx+(dir>0?1:-1)*fishEl.offsetWidth*.4+'px'; b.style.top=s.height*FISH_Y+'px'; room.appendChild(b); setTimeout(()=>b.remove(),1400) } }
+        if(!lock&&Math.random()<dt/1000*(.25+6*ag)){ const b=document.createElement('i'); b.className='fbub'; b.style.left=fx+(dir>0?1:-1)*fishEl.offsetWidth*.4+'px'; b.style.top=s.height*FISH_Y+'px'; room.appendChild(b); later(()=>b.remove(),1400) } }
       if(rem<.3&&rem>.05&&!taunted&&!lock){taunted=true;restart(fishEl,'hop');sfx.water();
         talk2(FISH,pick(['Думай быстрее!','Я уже близко!','Плыву-плыву!','Буль! Я почти посчитала!','Сейчас я съем ответ!']),1500)}
       if(rem<=0&&!lock) fishEats();
@@ -290,7 +290,7 @@ function stonesScene(alive,ops,opt={}){
     leaving=leaving.filter(f=>!f.gone);
     requestAnimationFrame(tick);
   })();
-  if(fishEl){ fishK=opt.fish; meetFish() } else setTimeout(()=>alive()&&ask(),500);
+  if(fishEl){ fishK=opt.fish; meetFish() } else later(()=>alive()&&ask(),500);
 }
 SCENES.stones1=alive=>stonesScene(alive,['add']);
 const FISHES={
@@ -318,7 +318,7 @@ SCENES.shore=function(alive){
   setHint('Паук весь мокрый! Нажимай на него, пусть отряхнётся');
   handlers2={move(){}}; // свой обработчик нажатий вместо обычного прыжка
   tapme(S2.btn,true);
-  setTimeout(()=>alive()&&talk2(S2,'Брр! Я весь мокрый!'),300);
+  later(()=>alive()&&talk2(S2,'Брр! Я весь мокрый!'),300);
   let step=0;
   const shakeOff=()=>{
     if(step!==0) return;
@@ -358,7 +358,7 @@ SCENES.shore=function(alive){
     await wait(1800); if(!alive())return;
     restart(S2.btn,'jump'); sfx.fanfare(); banner('Друзья!');
     talk2(S2,'Я чёрный паук! Я умею считать!',2800);
-    for(let k=0;k<4;k++) setTimeout(()=>burst(rand(.15,.85)*innerWidth,rand(.25,.5)*innerHeight,55,10),k*300);
+    for(let k=0;k<4;k++) later(()=>burst(rand(.15,.85)*innerWidth,rand(.25,.5)*innerHeight,55,10),k*300);
     l2=EPX.length; lsSet(EPS.store,l2); render2();
   };
 };

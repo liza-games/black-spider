@@ -14,7 +14,7 @@ SCENES.adv14=function(alive){
   const chips={};
   function chip(t,txt,ms=1400,col='#222'){ chips[t.who||'me']?.remove(); const c=document.createElement('div'); c.className='chip9'; c.style.setProperty('--wc',col); c.innerHTML=bold(txt);
     const x=parseFloat(t.wrap.style.left), y=parseFloat(t.wrap.style.top); c.style.top=(t===S2?y-62:y+38)+'px'; if(x<W/2) c.style.left=(x+30)+'px'; else c.style.right=(W-x+30)+'px';
-    room.appendChild(c); chips[t.who||'me']=c; speak(txt,t.pitch,t.rate,t.who,t.voice); setTimeout(()=>c.remove(),ms) }
+    room.appendChild(c); chips[t.who||'me']=c; speak(txt,t.pitch,t.rate,t.who,t.voice); later(()=>c.remove(),ms) }
   let x1=W/2, x2=W/2, bx=W/2, by=H/2, vx=0, vy=0, sp=H*.5, me=0, him=0, live=false, last=performance.now(), aiErr=0;
   const draw=()=>{ p1.style.transform=`translate(${x1-PW/2}px,${Y1}px)`; p2el.style.transform=`translate(${x2-PW/2}px,${Y2-PH}px)`;
     ballEl.style.transform=`translate(${bx-BR}px,${by-BR}px)`; put(S2,{x:x1,y:Y1-S2.wrap.offsetHeight*.32}); put(P,{x:x2,y:Y2-PH-P.wrap.offsetHeight*.32}) };
@@ -25,14 +25,14 @@ SCENES.adv14=function(alive){
   const newErr=()=>{ aiErr=Math.random()<.25?(Math.random()<.5?-1:1)*PW*(.62+Math.random()*.25):(Math.random()-.5)*PW*.5 };
   // подача: Фиолетовому — без ошибки и примерно туда, где он стоит, чтобы он не пропускал первый же мяч
   function serve(toMe){ live=false; aiErr=toMe?0:(Math.random()-.5)*PW*.3; bx=W/2; by=H/2; vx=vy=0; sp=H*.5; draw();
-    setTimeout(()=>{ if(!alive()) return; let a=(Math.random()-.5)*.9;
+    later(()=>{ if(!alive()) return; let a=(Math.random()-.5)*.9;
       if(!toMe){ const dy=H/2-Y2, want=x2+(Math.random()-.5)*PW*.4; a=Math.max(-.45,Math.min(.45,Math.atan2(want-W/2,dy))) }
       vx=Math.sin(a)*sp; vy=Math.cos(a)*sp*(toMe?1:-1); live=true; sfx.pop() },1100) }
   handlers2={ down(e,p){ x1=Math.max(PW/2,Math.min(W-PW/2,p.x)) }, move(e,p){ x1=Math.max(PW/2,Math.min(W-PW/2,p.x)) } };
   setHint('Води пальцем влево-вправо — отбивай шарик своей дощечкой!');
   talk2(S2,'Сыграем в снежный пинг-понг! До пяти очков!',2200);
-  setTimeout(()=>alive()&&chip(P,'Я тебя обыграю!',1600,'#8a3fe0'),1600);
-  setTimeout(()=>alive()&&serve(true),3200);
+  later(()=>alive()&&chip(P,'Я тебя обыграю!',1600,'#8a3fe0'),1600);
+  later(()=>alive()&&serve(true),3200);
   (function tick(){
     if(!alive()) return; const now=performance.now(), dt=Math.min(.033,(now-last)/1000); last=now;
     // Фиолетовый: тянется за шариком, но не идеально и не слишком быстро
@@ -47,7 +47,7 @@ SCENES.adv14=function(alive){
       const YH=Y1-S2.wrap.offsetHeight*.55; if(vy>0&&by+BR>=YH&&by+BR<=YH+PH+24){ if(hit(x1,YH,-1)){ by=YH-BR; restart(S2.btn,'squish'); tone(660,.06,'square',0,.03); newErr() } }
       if(vy<0&&by-BR<=Y2&&by-BR>=Y2-PH-20){ if(hit(x2,Y2,1)){ by=Y2+BR; tone(520,.06,'square',0,.03) } }
       if(by>H+BR){ live=false; him++; score(); chip(P,pick(['Ха-ха! Моё очко!','Хи-хи! Не поймал!','Ха-ха-ха!']),1300,'#8a3fe0'); restart(S2.btn,'shake');
-        if(him>=5){ setTimeout(()=>{ if(!alive()) return; chip(P,'Я выиграл! Давай реванш!',1800,'#8a3fe0'); me=0; him=0; p2=0; render2(); score(); serve(true) },1400) } else serve(true) }
+        if(him>=5){ later(()=>{ if(!alive()) return; chip(P,'Я выиграл! Давай реванш!',1800,'#8a3fe0'); me=0; him=0; p2=0; render2(); score(); serve(true) },1400) } else serve(true) }
       if(by<-BR){ live=false; me++; score(); burst(s.left+bx,s.top+12,20,5,['#fff','#ffe27a','#e8483c']); tone(880,.1,'sine',0,.05); tone(1175,.12,'sine',.1,.05);
         chip(P,pick(['Ой! Пропустил!','Эх!','Ну ничего, отыграюсь!']),1300,'#8a3fe0'); restart(P.btn,'shake'); if(me>=5){ live=false; add2(1) } else { add2(1,false); serve(false) } }
     }

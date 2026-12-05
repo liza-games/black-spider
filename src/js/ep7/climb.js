@@ -33,7 +33,7 @@ function climb7(alive){
     const r=rows[st.row]; st.from=st.h; st.fromSide=st.side; st.side=o.s; st.jt=0; st.row++; tone(500+st.row*12,.07,'triangle',0,.04); restart(S2.btn,'jump');
     if(o.coin){ o.coin=false; st.earned+=10; tone(1800,.07,'sine',.1,.05); tone(2400,.09,'sine',.16,.04); float('+10 £','#ffe27a',sideX(o.s),Yof(r.h)-20) }
     if(o.bee){ if(own.includes('helmet')){ float('Дзынь! Каска!','#ffd23a',sideX(o.s),Yof(r.h)-20); sfx.boing(); o.bee=false; return }
-      setTimeout(()=>{ if(!alive())return; st.stun=.9; st.row=Math.max(0,st.row-2); st.from=st.h; st.fromSide=st.side; st.jt=0; o.bee=false;
+      later(()=>{ if(!alive())return; st.stun=.9; st.row=Math.max(0,st.row-2); st.from=st.h; st.fromSide=st.side; st.jt=0; o.bee=false;
         sfx.thud(); restart(S2.btn,'shake'); bubble(S2,'<b>Ай!</b> Пчела! Ж-ж-ж!',1200,true); tone(220,.5,'sawtooth',0,.02,260) },180) }
   }
   handlers2={
@@ -49,7 +49,7 @@ function climb7(alive){
   function finish(place){ st.phase='end'; tz.style.opacity=0; award7(alive,key,place,st.earned) }
   function specials(){
     const rt=st.t-st.t0, P=riv.find(r=>r.c==='purple'), B=riv.find(r=>r.c==='blue');
-    if(P&&!P.gag&&rt>6&&P.h>goal*.35){ P.gag=true; P.stun=1.8; P.flip=true; say(P.w,'<b>Смотрите!</b> Я вниз головой!',1700); setTimeout(()=>{P.flip=false},1800) }
+    if(P&&!P.gag&&rt>6&&P.h>goal*.35){ P.gag=true; P.stun=1.8; P.flip=true; say(P.w,'<b>Смотрите!</b> Я вниз головой!',1700); later(()=>{P.flip=false},1800) }
     if(B&&!B.gag&&rt>6&&B.h>goal*.55){ B.gag=true; B.stun=1.5; B.h=Math.max(0,B.h-1.5); say(B.w,'<b>Ай!</b> Сова! Уху!',1600); tone(420,.3,'sine',0,.05,380); tone(330,.4,'sine',.35,.05,300) }
   }
   (function frame(){

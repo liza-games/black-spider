@@ -65,8 +65,8 @@ function sling7(alive){
   function nextTry(){
     if(st.try>=TRIES){ return finish() }
     st.try++; st.sx=0; st.sy=H0; st.vx=st.vy=0; st.rot=0; st.who='me'; st.phase='aim'; st.camX=-4;
-    const go=$('r-go'); go.textContent=`Попытка ${st.try} из ${TRIES}`; restart(go,'pop'); setTimeout(()=>{ if(alive()&&go.textContent.startsWith('Попытка')) go.textContent='' },1200);
-    tz.style.opacity=.9; if(st.try===1) setTimeout(()=>alive()&&st.phase==='aim'&&talk2(S2,'Тяни меня назад!',1500),1300);
+    const go=$('r-go'); go.textContent=`Попытка ${st.try} из ${TRIES}`; restart(go,'pop'); later(()=>{ if(alive()&&go.textContent.startsWith('Попытка')) go.textContent='' },1200);
+    tz.style.opacity=.9; if(st.try===1) later(()=>alive()&&st.phase==='aim'&&talk2(S2,'Тяни меня назад!',1500),1300);
   }
   function finish(){
     st.phase='end'; tz.style.opacity=0;
@@ -85,7 +85,7 @@ function sling7(alive){
     if(d>rb){ restart(S2.btn,'jump'); talk2(S2,pick(['Дальше всех!','Ух ты, как далеко!','Я лечу как птица!']),1600); sfx.magic() }
     else if(d<8){ restart(S2.btn,'sad'); talk2(S2,'Ой, совсем рядом! Тяни сильнее!',1800) }
     else { talk2(S2,'Ещё чуть-чуть! Целься повыше!',1800) }
-    setTimeout(()=>{ if(alive()&&st.phase==='landed') nextTry() },2100);
+    later(()=>{ if(alive()&&st.phase==='landed') nextTry() },2100);
   }
   (function frame(){
     if(!alive()){ro.disconnect();return}

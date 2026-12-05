@@ -37,7 +37,7 @@ SCENES.adv10=function(alive){
     box.innerHTML=Array.from({length:n},(_,k)=>`<button class="drift" data-k="${k}" aria-label="Сугроб"><span class="in${dec[k]==='porc'?' porc':''}">${k===hog?'🦔':DOCC[dec[k]]||(dec[k]&&dec[k].length<3?dec[k]:occ[k][0])}</span><i></i>${dec[k]?decoyHTML(dec[k]):''}</button>`).join('');
     box.style.setProperty('--n',n); putClue(); lock=false; talk2(S2,clue[1],3200);
     // если совсем долго не находим — примета становится заметнее
-    clearTimeout(pulseT); pulseT=setTimeout(()=>{ if(alive()&&!lock) box.classList.add('help10') },14000); box.classList.remove('help10');
+    clearTimeout(pulseT); pulseT=later(()=>{ if(alive()&&!lock) box.classList.add('help10') },14000); box.classList.remove('help10');
   }
   box.addEventListener('click',async e=>{
     const d=e.target.closest('.drift'); if(!d||lock||d.classList.contains('dug')) return;
@@ -49,7 +49,7 @@ SCENES.adv10=function(alive){
     const o=OCC.find(x=>x[0]===what), q=document.createElement('span'); q.className='q10'; q.textContent=o?o[1]:'Не тут!'; d.appendChild(q);
     d.querySelector('.in').classList.add('jump10'); speak(q.textContent,1.5,1.15,'B',1);
     ({'🐇':sfx.boing,'🦉':()=>[0,.3].forEach(t=>tone(420,.25,'sine',t,.05,380)),'🐻':sfx.snore,'🐦':()=>[0,.12,.24].forEach(t=>tone(2600,.06,'sine',t,.04)),'🐁':()=>tone(2200,.15,'sine',0,.04,2800)}[what]||sfx.boing)();
-    setTimeout(()=>q.remove(),1800);
+    later(()=>q.remove(),1800);
     if(++miss>=2){ lock=true; await wait(1300); if(!alive()) return;
       const free=[...box.querySelectorAll('.drift:not(.dug)')].map(x=>+x.dataset.k).filter(k=>k!==hog);
       if(free.length){ const to=pick(free), a=box.querySelector(`.drift[data-k="${hog}"] .in`), b=box.querySelector(`.drift[data-k="${to}"] .in`);
@@ -57,5 +57,5 @@ SCENES.adv10=function(alive){
         talk2(S2,'Ой! Ёжик испугался шума и перебежал! Ищи примету снова!',2400) }
       miss=0; lock=false }
   });
-  setTimeout(()=>alive()&&start(),1200);
+  later(()=>alive()&&start(),1200);
 };

@@ -6,9 +6,9 @@ const POKES={
   moon:{say:['Луна улыбается!','Привет, луна!'],snd:()=>sfx.love()},
   web:{say:['Паутинка звенит!','Дзынь-дзынь!'],snd:()=>[880,660,990].forEach((f,i)=>tone(f,.25,'triangle',i*.06,.04))},
   thread:{say:['Ниточка качается!'],snd:()=>tone(500,.3,'triangle',0,.05,900)},
-  wind:{say:['У-у-у! Ветер!'],snd:()=>{sfx.whoosh();setTimeout(()=>sfx.whoosh(),250)}},
+  wind:{say:['У-у-у! Ветер!'],snd:()=>{sfx.whoosh();later(()=>sfx.whoosh(),250)}},
   town:{say:['Тсс! Город спит.','В окошках горит свет.'],snd:()=>sfx.click()},
-  house:{say:['Тук-тук! Все спят.','Это дом паучка.'],snd:()=>{sfx.click();setTimeout(()=>sfx.click(),160)}}
+  house:{say:['Тук-тук! Все спят.','Это дом паучка.'],snd:()=>{sfx.click();later(()=>sfx.click(),160)}}
 };
 // opts.hid — спрятанные звёздочки {pos,found} (+ opts.saveHid()), opts.minis — {страница: мини-игра} и opts.games — сами мини-игры
 function taleScene(alive,from,count,book,opts={}){
@@ -24,16 +24,16 @@ function taleScene(alive,from,count,book,opts={}){
     if(miniStop){miniStop();miniStop=null}
     miniDone=true;
     if(opts.minis&&opts.minis[gi]){ miniDone=false; $('r-pg').querySelector('.nx').classList.add('off');
-      setTimeout(()=>{ if(alive()&&idx===i) miniStop=opts.games[opts.minis[gi]]($('r-mini'),()=>{ miniDone=true; const nx=$('r-pg').querySelector('.nx'); if(nx) nx.classList.remove('off') }) },2600) }
+      later(()=>{ if(alive()&&idx===i) miniStop=opts.games[opts.minis[gi]]($('r-mini'),()=>{ miniDone=true; const nx=$('r-pg').querySelector('.nx'); if(nx) nx.classList.remove('off') }) },2600) }
   };
-  const read=i=>{speak(book[from+i].t,.5,.92,'B',0); lock=true; setTimeout(()=>{lock=false},900)};
+  const read=i=>{speak(book[from+i].t,.5,.92,'B',0); lock=true; later(()=>{lock=false},900)};
   render(0);
   S2=makeMain('small'); S2.wrap.style.zIndex=8; const p=anchor(sb,.82,0); p.y-=S2.wrap.offsetWidth*.32;
   { const rt=rr(); p.y=Math.max(p.y,S2.wrap.offsetWidth*.45) }   // сидит на краю книжки поверх неё; если книжка у самого верха — опускаем, чтобы голова не обрезалась
   put(S2,p); // сидит на верхнем краю книжки
   setHint(hidOn?'На каждой странице спрятана звёздочка — найди её! Чтобы читать дальше, нажми на текст'
                :'Нажимай на картинку, там всё живое. Чтобы читать дальше, нажми на текст');
-  setTimeout(()=>alive()&&read(0),600);
+  later(()=>alive()&&read(0),600);
   function poke(g){
     const P=POKES[g.dataset.k]; if(!P) return;
     restart(g,'boing'); P.snd();
@@ -43,7 +43,7 @@ function taleScene(alive,from,count,book,opts={}){
     const r=svg.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*160, y=(e.clientY-r.top)/r.height*90;
     const g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.setAttribute('class','spark');
     g.innerHTML=`<path d="M${x} ${y-6} L${x+1.5} ${y-1.5} L${x+6} ${y} L${x+1.5} ${y+1.5} L${x} ${y+6} L${x-1.5} ${y+1.5} L${x-6} ${y} L${x-1.5} ${y-1.5}Z" fill="#fff"/>`;
-    svg.appendChild(g); setTimeout(()=>g.remove(),700); tone(rand(1400,2000),.1,'sine',0,.04);
+    svg.appendChild(g); later(()=>g.remove(),700); tone(rand(1400,2000),.1,'sine',0,.04);
   }
   function findHidden(h){
     const gi=+h.dataset.p; if(HID.found.includes(gi)) return;

@@ -32,17 +32,17 @@ SCENES.adv5=function(alive){
   async function startRound(){
     makeFoe(); m=0; hits=0; trickN=0; tug(); rounds(); up=false;
     await wait(300); if(!alive()) return; P.x=.55; posP(.55,true); restart(P.btn,'jump'); talk2(P,F.hello,2200);
-    await wait(2300); if(!alive()) return; posP(.55,false); over=false; setTimeout(popup,700);
+    await wait(2300); if(!alive()) return; posP(.55,false); over=false; later(popup,700);
   }
   async function popup(){
     if(!alive()||over) return;
     const x=pick(F.holes||[.3,.55,.8]); P.x=x; posP(x,false); await wait(60); if(!alive()||over) return; posP(x,true); up=true; tone(700,.08,'sine',0,.03,900);
     let stay=Math.max(F.stay[0],F.stay[1]-hits*60);
     // Фиолетовый иногда выпендривается: трюк, и он стоит дольше — лёгкая мишень
-    if(F.tricks&&Math.random()<.25){ const tr=pick(TRICKS7.filter(t=>!t.hearts)); trickN++; talk2(P,tr.t,1600); setTimeout(()=>{ if(up&&alive()) restart(P.btn,tr.c) },300); stay+=tr.ms+300 }
-    else if(Math.random()<F.throwP){ setTimeout(()=>{ if(up&&alive()&&!over) enemyThrow(x) },stay*.35) }
+    if(F.tricks&&Math.random()<.25){ const tr=pick(TRICKS7.filter(t=>!t.hearts)); trickN++; talk2(P,tr.t,1600); later(()=>{ if(up&&alive()) restart(P.btn,tr.c) },300); stay+=tr.ms+300 }
+    else if(Math.random()<F.throwP){ later(()=>{ if(up&&alive()&&!over) enemyThrow(x) },stay*.35) }
     else if(Math.random()<.4) say(P,'<b>'+pick(F.peek)+'</b>',800);
-    hidingT=setTimeout(()=>{ up=false; posP(x,false); setTimeout(popup,rand(...F.gap)) },stay);
+    hidingT=later(()=>{ up=false; posP(x,false); later(popup,rand(...F.gap)) },stay);
   }
   // снежок противника: летит к нашему пауку
   function enemyThrow(x){
@@ -51,20 +51,20 @@ SCENES.adv5=function(alive){
     say(P,pick(['<b>Получай!</b>','<b>Лови!</b>','<b>Ап!</b>']),700); restart(P.btn,'jump');
     arc(from,to,F.cls==='red'?330:460,()=>{ if(!alive()) return; const st=rr(); burst(st.left+to.x,st.top+to.y,14,4,['#fff','#e6f6ff']); noise(.12,1500,500,.06);
       if(over) return;
-      if(hit){ S2.wrap.classList.add('snowy'); setTimeout(()=>S2.wrap.classList.remove('snowy'),1600); m--; tug();
+      if(hit){ S2.wrap.classList.add('snowy'); later(()=>S2.wrap.classList.remove('snowy'),1600); m--; tug();
         if(F.tickle){ // щекотный снежок: паук хохочет и пару секунд не может кидать
           giggling=performance.now()+1800; restart(S2.btn,'dance7'); talk2(S2,pick(['Ха-ха-ха! Щекотно!','Хи-хи-хи! Не могу кидать!','Ой, не могу, хи-хи!']),1600);
           [900,1150,1000,1250].forEach((h,q)=>tone(h,.07,'square',q*.12,.02)) }
         else { restart(S2.btn,'shake'); tone(330,.18,'triangle',0,.04,220); talk2(S2,pick(['Ай! Прямо в нос!','Брр! Снег за шиворот!','Эй! Я теперь снеговик!','Ой! Холодно-холодно!']),1500) }
         if(m<=-WIN){ foeWins(); return }
-        setTimeout(()=>alive()&&!over&&say(P,'<b>'+pick(['Ха-ха!','Попался!','Ага!'])+'</b>',900),900) }
+        later(()=>alive()&&!over&&say(P,'<b>'+pick(['Ха-ха!','Попался!','Ага!'])+'</b>',900),900) }
       else say(P,'<b>'+pick(['Мимо!','Эх, промазал!'])+'</b>',900) });
   }
   // противник дотянул шкалу до своего края — радуется, реванш с ним же
   async function foeWins(){
     over=true; clearTimeout(hidingT); posP(P.x||.55,true); restart(P.btn,'laugh'); sfx.laugh(); talk2(P,F.win,2200);
     await wait(2400); if(!alive()) return; talk2(S2,'Нечестно! Реванш!',1500); await wait(1400); if(!alive()) return;
-    m=0; tug(); over=false; up=false; posP(P.x||.55,false); setTimeout(popup,900);
+    m=0; tug(); over=false; up=false; posP(P.x||.55,false); later(popup,900);
   }
   function arc(a,b,D,done){
     const e=document.createElement('div'); e.className='snowball'; room.appendChild(e); const t0=performance.now();
@@ -89,14 +89,14 @@ SCENES.adv5=function(alive){
       burst(st.left+p.x,st.top+p.y,14,4,['#fff','#e6f6ff']); noise(.12,1500,500,.06);
       if(inP&&up&&!over){ clearTimeout(hidingT); up=false; hits++; P.btn.getAnimations().forEach(a=>a.cancel()); restart(P.btn,'shake'); m++; tug(); [784,1046].forEach((f,i)=>tone(f,.1,'sine',i*.07,.04));
         if(m>=WIN){ over=true; talk2(P,F.lose,1800);
-          setTimeout(async()=>{ if(!alive()) return;
+          later(async()=>{ if(!alive()) return;
             if(++fi<FOES.length){ rounds(); posP(P.x,false); await wait(700); if(!alive()) return; talk2(S2,['Ура! Кто следующий?','Ещё один! Давай, Зелёный!'][fi-1],1500); await wait(1500); if(alive()) startRound() }
-            else { rounds(); talk2(S2,'Я всех победил! Вот это снежная битва!',2000); FOES.forEach((q,i)=>setTimeout(()=>sfx.pop(),i*200)); setTimeout(()=>alive()&&add2(1),1400) } },1500); return }
+            else { rounds(); talk2(S2,'Я всех победил! Вот это снежная битва!',2000); FOES.forEach((q,i)=>later(()=>sfx.pop(),i*200)); later(()=>alive()&&add2(1),1400) } },1500); return }
         talk2(P,pick(F.hit),1000);
-        if(hits%2===1) setTimeout(()=>alive()&&!over&&talk2(S2,pick(['Есть!','Вот тебе!','Попал!','Ура!']),800),1100);
-        setTimeout(()=>{ posP(P.x,false); setTimeout(popup,rand(...F.gap)+200) },500) } }) },
+        if(hits%2===1) later(()=>alive()&&!over&&talk2(S2,pick(['Есть!','Вот тебе!','Попал!','Ура!']),800),1100);
+        later(()=>{ posP(P.x,false); later(popup,rand(...F.gap)+200) },500) } }) },
     move(){}, up(){} };
   setHint('Друг выглядывает из-за крепости — нажми на него, и паук кинет снежок!');
   talk2(S2,'Снежная битва! Сразимся со всеми по очереди!',2400);
-  rounds(); setTimeout(()=>alive()&&startRound(),2400);
+  rounds(); later(()=>alive()&&startRound(),2400);
 };

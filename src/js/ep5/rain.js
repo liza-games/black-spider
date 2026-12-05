@@ -164,7 +164,7 @@ SCENES.quiz=function(alive){
     $('r-opts').querySelectorAll('button').forEach(b=>b.onclick=()=>pickAns(b,b.textContent===Q.a));
     if(i>0) restart(qc,'swap');
     const p=anchor(qc,.84,0); p.y-=S2.wrap.offsetWidth*.42; put(S2,p);   // паук сидит на верхнем краю карточки
-    setTimeout(()=>{ if(!alive())return;
+    later(()=>{ if(!alive())return;
       speak(`${Q.q} ${opts.slice(0,-1).join(', ')} или ${opts[opts.length-1]}?`,S2.pitch,S2.rate,S2.who,S2.voice); lock=false },i?150:600);
   }
   async function pickAns(b,ok){
@@ -190,7 +190,7 @@ SCENES.quiz=function(alive){
     qc.innerHTML=`<div class="foot"><span>Квиз по книжке</span></div><div class="big-num">${N}</div>
       <div class="q" style="text-align:center;min-height:0">${plural(N,'вопрос','вопроса','вопросов')}</div><div class="opts"><button class="brave" id="r-brave">💪 Подбодрить паучка</button></div>`;
     seat(); scared(true); setHint('Паучок испугался! Подбодри его');
-    setTimeout(()=>{if(alive()){restart(S2.btn,'shake');sfx.yuck();talk2(S2,N===10?'Ой-ой! Целых десять вопросов?! Мне страшно…':N>10?`Ой! Сегодня целых ${NUMQ[N]} вопросов?! Обычно же десять! Мне страшно…`:`Ой! ${cap(NUMQ[N])} вопросов? Почему не десять? Как непривычно… Мне страшно!`,3400)}},500);
+    later(()=>{if(alive()){restart(S2.btn,'shake');sfx.yuck();talk2(S2,N===10?'Ой-ой! Целых десять вопросов?! Мне страшно…':N>10?`Ой! Сегодня целых ${NUMQ[N]} вопросов?! Обычно же десять! Мне страшно…`:`Ой! ${cap(NUMQ[N])} вопросов? Почему не десять? Как непривычно… Мне страшно!`,3400)}},500);
     $('r-brave').onclick=async()=>{
       $('r-brave').disabled=true; scared(false); restart(S2.btn,'jump'); sfx.magic();
       talk2(S2,N===10?'Спасибо! Я смогу! Всё возможно!':'Спасибо! Непривычно, но не страшно! Я справлюсь, всё возможно!',2600);
@@ -222,9 +222,9 @@ SCENES.quiz=function(alive){
     const t0=performance.now();
     (function count(){ const k=Math.min(1,(performance.now()-t0)/1200); if(!$('r-pct'))return;
       $('r-pct').textContent=Math.round(pct*k)+'%'; if(k<1) requestAnimationFrame(count) })();
-    setTimeout(()=>{ if(!alive())return;
+    later(()=>{ if(!alive())return;
       restart(S2.btn,'jump'); sfx.fanfare(); banner(pct+'%');
-      for(let k=0;k<4;k++) setTimeout(()=>burst(rand(.15,.85)*innerWidth,rand(.25,.5)*innerHeight,55,10),k*300);
+      for(let k=0;k<4;k++) later(()=>burst(rand(.15,.85)*innerWidth,rand(.25,.5)*innerHeight,55,10),k*300);
       talk2(S2,(QUIZ5.length!==10&&pct>=70?'Даже с непривычным числом вопросов справился! ':'')+(pct>=100?'Сто процентов! Я всё запомнил!':pct>=70?`${pct} процентов! Ура, я молодец!`:`${pct} процентов. Не страшно! Перечитаю книжку и попробую ещё.`),3600);
     },1250);
     // ещё раз: та же книжка, но другое число вопросов и другие вопросы

@@ -56,7 +56,7 @@ const STARFISH9=`<svg viewBox="0 0 100 100"><path d="M50 8 L61 38 L94 39 L68 59 
 let chipB=null, chipBT=0;
 function bsay(t,ms=1800){ if(!S2) return; chipB?.remove(); clearTimeout(chipBT); const c=document.createElement('div'); c.className='chip9'; c.innerHTML=bold(t); c.style.setProperty('--wc','#222');
   const s=rr(), x=parseFloat(S2.wrap.style.left), y=parseFloat(S2.wrap.style.top); c.style.top=(y+28)+'px'; c.style.right=(s.width-x+30)+'px';
-  room.appendChild(c); chipB=c; speak(t,S2.pitch,S2.rate,S2.who,S2.voice); chipBT=setTimeout(()=>{ c.remove(); if(chipB===c) chipB=null },ms) }
+  room.appendChild(c); chipB=c; speak(t,S2.pitch,S2.rate,S2.who,S2.voice); chipBT=later(()=>{ c.remove(); if(chipB===c) chipB=null },ms) }
 function spider9(){
   S2=makeMain('small'); wearAll(S2,['santa']); S2.onTap=()=>bsay(pick(['Хи-хи, щекотно!','Я чёрный паук!','Красивая ёлка, правда?']),1500); const s=rr(); put(S2,{x:s.width*.86,y:s.height*.16});
   const th=document.createElement('div'); th.className='thread'; th.style.left=s.width*.86+'px'; th.style.height=s.height*.16+'px'; room.prepend(th);
@@ -101,7 +101,7 @@ SCENES.toys9=function(alive){
   let chip=null, chipT=0;
   function rsay(R,t,ms=1500){ chip?.remove(); clearTimeout(chipT); const c=document.createElement('div'); c.className='chip9'; c.textContent=t; c.style.setProperty('--wc',R.col);
     const s=rr(); c.style.top=(s.height*R.y-8)+'px'; if(R.x<.5) c.style.left=(s.width*R.x+34)+'px'; else c.style.right=(s.width*(1-R.x)+34)+'px';
-    room.appendChild(c); chip=c; speak(t,R.pitch,1.15,R.cls,1); chipT=setTimeout(()=>{ c.remove(); if(chip===c) chip=null },ms) }
+    room.appendChild(c); chip=c; speak(t,R.pitch,1.15,R.cls,1); chipT=later(()=>{ c.remove(); if(chip===c) chip=null },ms) }
   setHint('Сначала послушай, кто какие игрушки хочет…');
   tray.classList.add('lock9');
   let n=0, started=false;
@@ -114,7 +114,7 @@ SCENES.toys9=function(alive){
     for(const t of ['3','2','1','Вешаем!']){ if(!alive()) return; cd.textContent=t; restart(cd,'pop'); tone(t.length>1?880:520,.18,'sine',0,.06); await wait(t.length>1?700:800) }
     cd.remove(); if(!alive()) return;
     started=true; tray.classList.remove('lock9'); setHint('Нажимай на игрушки! Хватай быстрее — разноцветные пауки хотят повесить их сами!');
-    schedule(RIV[0]); setTimeout(()=>alive()&&schedule(RIV[1]),900); RIV.slice(2).forEach((R,i)=>setTimeout(()=>{ if(alive()) schedule(R) },2500+i*1400));
+    schedule(RIV[0]); later(()=>alive()&&schedule(RIV[1]),900); RIV.slice(2).forEach((R,i)=>later(()=>{ if(alive()) schedule(R) },2500+i*1400));
   })();
   // кто какую игрушку повесил: me — чёрный паук (игрок), иначе буква паука-соперника
   const SLOT=Array(TOYS9.length).fill(null);
@@ -129,7 +129,7 @@ SCENES.toys9=function(alive){
       f.style.left=(x0+(to.x-x0)*q)+'px'; f.style.top=(y0+(to.y-y0)*q-Math.sin(k*Math.PI)*50)+'px';
       if(k<1) return requestAnimationFrame(step);
       f.remove(); const o=hang9(i,true); o.innerHTML=toy9(t); SLOT[i].el=o; SLOT[i].toy=+b.dataset.i; ARR9=SLOT.map((x,k)=>x&&x.toy!=null?x.toy:k); jingle9(i); burst(s.left+to.x,s.top+to.y+12,14,4,['#fff','#ffe27a',t.c||'#ff9ab8']);
-      if(wrong) setTimeout(()=>crash(i,wrong),700); else { SLOT[i].ok=true; sync() }
+      if(wrong) later(()=>crash(i,wrong),700); else { SLOT[i].ok=true; sync() }
     })();
   }
   // счётчик = сколько игрушек правильно висит на ёлке (без прибавок — так он никогда не собьётся)
@@ -148,14 +148,14 @@ SCENES.toys9=function(alive){
   // соперник повесил шарик не своего цвета — шарик падает и сбивает все игрушки чёрного паука; их надо вешать заново
   function crash(i,R){
     if(!alive()) return;
-    const drop=k=>{ const sl=SLOT[k]; SLOT[k]=null; n--; if(sl.el){ sl.el.classList.add('fall9'); setTimeout(()=>sl.el.remove(),900) }
+    const drop=k=>{ const sl=SLOT[k]; SLOT[k]=null; n--; if(sl.el){ sl.el.classList.add('fall9'); later(()=>sl.el.remove(),900) }
       sl.b.disabled=false; sl.b.classList.remove('gone','want9'); sync(); };
     restart(SLOT[i].el,'shake'); rsay(R,pick(['Ой! Я перепутал цвет!','Ой-ой! Это же не мой шарик!']),1600); tone(300,.3,'triangle',0,.05,120);
-    setTimeout(()=>{ if(!alive()) return;
+    later(()=>{ if(!alive()) return;
       drop(i); let lost=0;
-      SLOT.forEach((sl,k)=>{ if(sl&&sl.owner==='me'&&sl.el){ setTimeout(()=>{ if(SLOT[k]===sl){ drop(k) } },60*lost); lost++ } });
+      SLOT.forEach((sl,k)=>{ if(sl&&sl.owner==='me'&&sl.el){ later(()=>{ if(SLOT[k]===sl){ drop(k) } },60*lost); lost++ } });
       sfx.thud(); noise(.6,1500,200,.12,0,'lowpass',.6); [0,.12,.24,.36].forEach(t=>tone(rand(700,1400),.08,'sine',t+.2,.03));
-      sync(); if(lost){ restart(S2.btn,'shake'); setTimeout(()=>alive()&&bsay('Ой-ой-ой! Все мои игрушки упали! Вешаем заново!',2200),500) }
+      sync(); if(lost){ restart(S2.btn,'shake'); later(()=>alive()&&bsay('Ой-ой-ой! Все мои игрушки упали! Вешаем заново!',2200),500) }
     },650);
   }
   tray.addEventListener('click',e=>{
@@ -168,7 +168,7 @@ SCENES.toys9=function(alive){
     fly(b);
   });
   // паук присматривает «свою» игрушку (она дрожит и светится), и если её не нажать — забирает
-  function schedule(R){ clearTimeout(R.T); R.T=setTimeout(()=>aim(R),rand(...R.gap)) }
+  function schedule(R){ clearTimeout(R.T); R.T=later(()=>aim(R),rand(...R.gap)) }
   function aim(R){
     if(!alive()) return; if(busy2) return schedule(R);
     const left=[...tray.querySelectorAll('.toy9:not(.gone)')].filter(b=>TOYS9[+b.dataset.i][R.k]);
@@ -178,7 +178,7 @@ SCENES.toys9=function(alive){
     R.mist=SLOT.filter(x=>x&&x.owner==='me').length>=2&&alien.length>0&&Math.random()<.22;
     const cand=R.mist?alien:left.filter(b=>!busyB.includes(b)); if(!cand.length) return schedule(R);
     R.target=pick(cand); R.target.style.setProperty('--wc',R.col); R.target.classList.add('want9'); tone(500+R.pitch*250,.15,'triangle',0,.03,700+R.pitch*400);
-    R.T=setTimeout(()=>{ if(!alive()||!R.target) return; const b=R.target; R.target=null;
+    R.T=later(()=>{ if(!alive()||!R.target) return; const b=R.target; R.target=null;
       restart(R.P.btn,'jump');
       if(R.mist){ R.mist=false; fly(b,R.k,R); rsay(R,'Ха-ха! Моя!',1000); schedule(R); return }
       R.his++; fly(b,R.k); rsay(R,pick(R.laugh),1400); sfx.laugh(); schedule(R) },R.wait);
@@ -195,7 +195,7 @@ SCENES.star9=function(alive){
   room.insertAdjacentHTML('beforeend',`<div class="sea9" id="r-sea"></div><div class="glass9" id="r-glass"><i id="r-gw"></i></div><div class="sf9" id="r-sf">${STARFISH9}</div>`);
   const glass=$('r-glass'), gw=$('r-gw'), sea=$('r-sea'), sf=$('r-sf');
   { const gW=Math.round(s.width*.09); glass.style.width=gW+'px'; glass.style.height=Math.round(gW*1.38)+'px' }
-  const go=(ms)=>new Promise(r=>setTimeout(r,ms));
+  const go=(ms)=>new Promise(r=>later(r,ms));
   // паук ездит по ниточке вверх-вниз
   // без CSS-перехода у паука: иначе ниточка уезжает вниз раньше, а паук догоняет её с опозданием
   function slide(P,th,x,y0,y1,ms){ const t0=performance.now(); P.wrap.classList.add('noanim'); return new Promise(res=>(function st(){ if(!alive()) return; const k=Math.min(1,(performance.now()-t0)/ms), q=k<.5?2*k*k:1-(-2*k+2)**2/2, y=y0+(y1-y0)*q;
@@ -229,7 +229,7 @@ SCENES.star9=function(alive){
     race();
   })();
   // реплики морской звезды — облачком над ней
-  function sayStar(t,ms){ sf.querySelector('.q9')?.remove(); const q=document.createElement('span'); q.className='q9'; q.textContent=t; sf.appendChild(q); speak(t,1.6,1.05,'B',1); setTimeout(()=>q.remove(),ms) }
+  function sayStar(t,ms){ sf.querySelector('.q9')?.remove(); const q=document.createElement('span'); q.className='q9'; q.textContent=t; sf.appendChild(q); speak(t,1.6,1.05,'B',1); later(()=>q.remove(),ms) }
   async function race(){
     // завязка: спорят, кто поставит звезду, и договариваются наперегонки
     bsay('Нет-нет, звезду поставлю я! Я же весь вечер ёлку наряжал!',2400); await go(2600); if(!alive()) return;
