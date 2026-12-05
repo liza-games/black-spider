@@ -11,9 +11,10 @@ SCENES.adv12=function(alive){
   const SONG=[['C','A','A','G','A','F','C','C','C'],['C','A','A','B','G','c'],
               ['A','A','A','A','A','A','A','c','F','G','A'],['B','B','B','B','B','A','A','c','c','B','G','F'],
               ['F','A','c','A','F','A','c','c','B','A','G','F']];
-  const WORDS=[['В','ле','су','ро','ди','лась','ё','лоч','ка'],['В','ле','су','о','на','рос-ла'],
-               ['Динь','динь','динь','динь','динь','динь','ле','тят','са','ни','к нам'],['Ве','се','лый','зим','ний','день','у','нас','динь','дон','дзинь','дон'],
-               ['Ще','ко','чу','ще','ко','чу','всех','па','уч','ков','хи','хи']];
+  // слова — по строке на фразу, слоги через | (переводится вся строка целиком: слогов столько же, сколько нот)
+  const WORDS=['В|ле|су|ро|ди|лась|ё|лоч|ка','В|ле|су|о|на|рос-ла',
+               'Динь|динь|динь|динь|динь|динь|ле|тят|са|ни|к нам','Ве|се|лый|зим|ний|день|у|нас|динь|дон|дзинь|дон',
+               'Ще|ко|чу|ще|ко|чу|всех|па|уч|ков|хи|хи'].map(w=>w.split('|'));
   const WHO=[0,0,1,1,2], FIRST=[0,2,4];
   room.innerHTML=`<div class="snowfall">${Array.from({length:14},()=>`<i style="left:${rand(0,100).toFixed(1)}%;animation-delay:${rand(-8,0).toFixed(1)}s;animation-duration:${rand(6,11).toFixed(1)}s;--s:${rand(3,6).toFixed(1)}px"></i>`).join('')}</div>
     <div class="bells stair12">${ORDER.map((n,i)=>`<button class="bell" data-n="${n}" style="--c:${COLS[i]};--i:${i}" aria-label="Колокольчик"><svg viewBox="0 0 60 70"><path d="M30 6 Q14 8 12 30 L8 52 H52 L48 30 Q46 8 30 6Z" fill="var(--c)" stroke="#0003" stroke-width="2"/><rect x="6" y="50" width="48" height="7" rx="3.5" fill="var(--c)" stroke="#0003" stroke-width="2"/><circle cx="30" cy="61" r="5" fill="#d9b54a"/><circle cx="30" cy="5" r="4" fill="none" stroke="#d9b54a" stroke-width="2"/><text x="30" y="40" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" stroke="#0004" stroke-width=".6">${NNAME[i]}</text></svg></button>`).join('')}</div>
