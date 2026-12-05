@@ -64,7 +64,9 @@ python3 -m http.server -d build/site 8000
 
 ## Разработка
 
-Нужен только Node 20+ (для скриншотов в тестах — ещё Playwright и python3 с Pillow).
+Порядок работы для Claude (в Claude Code или в чате) — в `CLAUDE.md`.
+
+Нужен только Node 18+ (для скриншотов в тестах — ещё Playwright и python3 с Pillow).
 
 ```
 node build.mjs                    # проверки + сборка в build/ (сайт — build/site)
