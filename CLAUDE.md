@@ -77,9 +77,11 @@ hand-write a whole-game HTML file: it cannot be merged back. Every change goes i
 
 ## Game code conventions
 
-- In new scene code, use `later(fn, ms)` / `await wait(ms)` (see `js/story/engine.js`) instead of
-  `setTimeout`: they are cancelled when the player leaves the stage, so nothing fires on the next
-  screen. Older code still has bare `setTimeout`s; convert one when you touch it, if it is easy.
+- Delayed actions in episode code use `later(fn, ms)` / `await wait(ms)` (see `js/story/engine.js`),
+  never `setTimeout`: they are cancelled when the player leaves the stage (or presses "Сначала"), so
+  nothing fires on the next screen. Plain `setTimeout` only for removing a leftover visual effect
+  (an element or a class) that must disappear even after leaving.
+- Save progress the moment it is earned, not in a delayed callback: the callback may be cancelled.
 - Saved progress goes through the helpers in `js/core/util.js` (`lsGet`, `lsStr`, …), never
   `localStorage` directly.
 - No image or audio files: graphics are SVG/CSS in code, sound is synthesized (Web Audio), and the
