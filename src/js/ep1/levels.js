@@ -16,19 +16,13 @@ const COUNT_WORDS=['Раз!','Два!','Три!','Четыре!','Пять!','Ш
 function save(){lsSet('spider-level',level)}
 window.claude?.hot?.snapshot?.(()=>({level,episode,l2}));
 
-$('steps').innerHTML=LEVELS.map(()=>'<i></i>').join('');
 // полоска при кручении глаз: обновляется один раз за кадр и сразу, без анимации
 let eyeRaf=0;
 function eyeBar(){ if(eyeRaf) return; eyeRaf=requestAnimationFrame(()=>{ eyeRaf=0; const L=LEVELS[level]; if(L&&L.key==='eyes') $('barMe').style.width=Math.min(100,eyeAcc/TAU/L.goal*100)+'%' }) }
 function render(){
-  [...$('steps').children].forEach((d,i)=>{d.className=i<level?'done':i===level?'now':''});
-  const fin=level>=LEVELS.length;
-  $('bars').style.visibility=$('count').style.visibility=fin?'hidden':'';   /* место остаётся — сцена в конце не прыгает */ $('replay').hidden=true; if(fin) showEndStar(); else endShown=false;
-  if(fin){$('eyebrow').textContent='Все этапы пройдены';$('task').textContent='Ты чемпион!';
-    $('hint').textContent='Лови букашек сколько хочешь или забери звезду';return}
   const L=LEVELS[level];
-  $('eyebrow').textContent=`Эпизод 1 · этап ${level+1} из ${LEVELS.length}`;
-  $('task').textContent=L.title; $('hint').textContent=L.hint;
+  if(stageHud({n:1,at:level,of:LEVELS.length,task:L?.title,hint:L?.hint,
+    done:['Все этапы пройдены','Ты чемпион!','Лови букашек сколько хочешь или забери звезду']})) return;
   const turns=eyeAcc/TAU;
   const frac=L.key==='eyes'?turns/L.goal:prog/L.goal;
   $('barMe').classList.toggle('live',L.key==='eyes');   // при кручении глаз полоска едет за пальцем без пружинки
@@ -260,7 +254,6 @@ requestAnimationFrame(frame);
 function startEp1(){
   openScope();
   showScreen(1);
-  $('steps').innerHTML=LEVELS.map(()=>'<i></i>').join('');
   resetAll();
   const sv=Math.max(0,lsGet('spider-level',0)|0); enterLevel(sv>=LEVELS.length?0:sv);   // пройденный эпизод из меню начинается сначала
 }
