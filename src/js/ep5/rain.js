@@ -1,7 +1,15 @@
 /* =====================================================================
    ЭПИЗОД 5 — КНИЖКА «ПАУЧОК И ДОЖДИК» И КВИЗ ИЗ 10 ВОПРОСОВ
    ===================================================================== */
-const tap=(k,g)=>`<g class="tp" data-k="${k}">${g}</g>`;
+const EP5=[
+  {key:'rain1',title:'Глава 1. Тучка',          goal:6, unit:'стр.',     done:'Сейчас будет дождик!'},
+  {key:'rain2',title:'Глава 2. Радуга',         goal:6, unit:'стр.',     done:'А теперь вопросы!'},
+  {key:'quiz', title:'Квиз по книжке',          goal:10,unit:'вопросов', done:''} // goal подменяется числом вопросов
+];
+STORIES[5]={n:5,levels:EP5,store:'spider-ep5',fin:['Квиз пройден!',''],
+  status(){ const e=lsGet('spider-ep5',0), best=lsGet('spider-quiz-best-pct',-1);
+    return e>=EP5.length?`Пройден ✓${best>=0?` · лучший результат ${best}%`:''}`:e===2?`Квиз${best>=0?` · лучший результат ${best}%`:''}`:e>0?'Глава 2 из 2':'Начать' }
+};
 const R5={ // дневные кирпичики, поле 160 × 90
   sky:grey=>`<rect width="160" height="90" fill="${grey?'#a9bccd':'#bfe6f5'}"/><rect y="76" width="160" height="14" fill="#8fc45a"/><path d="M0 76 q8 -5 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0" fill="#8fc45a"/>`,
   cloud:(x,y,s=1,grey=true)=>tap('cloud',`<g fill="${grey?'#8e9aa8':'#fff'}"><ellipse cx="${x}" cy="${y}" rx="${26*s}" ry="${11*s}"/><ellipse cx="${x-12*s}" cy="${y-7*s}" rx="${13*s}" ry="${10*s}"/><ellipse cx="${x+8*s}" cy="${y-10*s}" rx="${15*s}" ry="${12*s}"/></g>`),
@@ -48,8 +56,6 @@ const TREES={maple:{loc:'клёне',ans:'На клёне'},oak:{loc:'дубе',
 const INSTR={violin:{ins:'со скрипочкой',on:'на скрипочке',ans:'На скрипочке'},pipe:{ins:'с дудочкой',on:'на дудочке',ans:'На дудочке'},drum:{ins:'с барабаном',on:'на барабане',ans:'На барабане'},guitar:{ins:'с гитарой',on:'на гитаре',ans:'На гитаре'}};
 const NUMF=['ноль','одна','две','три','четыре','пять','шесть','семь','восемь','девять','десять','одиннадцать','двенадцать']; // женский род: ягодки, точки
 const NUMQ=['ноль','один','два','три','четыре','пять','шесть','семь','восемь','девять','десять','одиннадцать','двенадцать'];
-const cap=w=>w[0].toUpperCase()+w.slice(1);
-const plural=(n,one,few,many)=>{if(LANG==='en') return n===1?one:many; const a=n%10,b=n%100;return a===1&&b!==11?one:a>=2&&a<=4&&(b<12||b>14)?few:many};
 function newV5(){
   const rnd=a=>a[Math.floor(Math.random()*a.length)];
   return {snail:rnd(['Тоня','Соня','Нюша']),lady:rnd(['Мила','Ника','Тася']),hopper:rnd(['Гоша','Кеша','Тёма']),

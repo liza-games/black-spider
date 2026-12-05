@@ -83,3 +83,4 @@ $('sound').addEventListener('click',()=>{
   if(!soundOn){ stopSpeech(); stopMusic() } else playMusic(episode);
 });
 
+function jingle9(k){ const sc=[72,74,76,77,79,81,83,84,86,88]; const f=440*2**((sc[k%sc.length]-69)/12); tone(f,.25,'sine',0,.05); tone(f*2,.12,'sine',.03,.02); tone(f*3,.08,'triangle',.05,.01) }

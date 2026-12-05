@@ -76,3 +76,13 @@ function advStatus(){
   return (advMagic()?'🪄 ':'')+(dn>=24?'Ёлка наряжена ✓':`Открыто ${dn} из 24`);
 }
 
+STORIES[8]={n:8,levels:EP8,store:'spider-ep8',hub:true,fin:['Ёлка наряжена!',''],
+  status:()=>advStatus(),
+  // календарь: из дня возвращаемся на ёлку, и игрушка дня прилетает на неё
+  afterStage(i){ advMark(i); advJust=i; enter2(0) },
+  hud(){ $('steps').innerHTML=''; $('eyebrow').textContent=l2===0?`Эпизод 8 · открыто ${advDone().size} из 24${advMagic()?' · 🪄':''}`:`Адвент-календарь · ${l2} декабря`;
+    $('bars').style.visibility=$('count').style.visibility=(l2===0||EPX[l2].ownBar)?'hidden':'' },
+  // сезонный эпизод: с середины ноября до Рождества (и в волшебном режиме) — первым в меню, с лентой; иначе — в конце
+  onMenu(){ const c=$('m8'), box=c.parentElement, on=advSeason();
+    c.classList.toggle('season',on); c.dataset.rib='❄ Только в декабре ❄'; if(on){ if(box.firstElementChild!==c) box.prepend(c) } else if(box.lastElementChild!==c) box.append(c) }
+};

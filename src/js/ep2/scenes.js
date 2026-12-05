@@ -1,3 +1,15 @@
+const EP2=[
+  {key:'toilet', title:'Сходи в туалет',        goal:4, unit:'',        done:'Чистые лапки!'},
+  {key:'teeth',  title:'Почисти зубы',          goal:6, unit:'пятнышек', done:'Зубки блестят!'},
+  {key:'shower', title:'Помойся в душе',        goal:15,unit:'пузырей', done:'Брр! Чистый-пречистый!'},
+  {key:'doors',  title:'Найди спальню',         goal:1, unit:'',        done:'Вот моя спальня!'},
+  {key:'blanket',title:'Говорящее одеяло',      goal:3, unit:'прыжка',  done:'Какое весёлое одеяло!'},
+  {key:'book',   title:'Почитай книжку',        goal:6, unit:'стр.',    done:'Ха-ха! Смешная сказка!'},
+  {key:'hugs',   title:'Обними маму и папу',    goal:2, unit:'',        done:'Я вас люблю!'},
+  {key:'sleep',  title:'Спокойной ночи',        goal:1, unit:'',        done:''}
+];
+STORIES[2]={n:2,levels:EP2,store:'spider-ep2',fin:['Спокойной ночи!','Чёрный паук сладко спит']};
+
 const SCENES={
   /* 1. Туалет */
   toilet(alive){
@@ -344,7 +356,7 @@ const SCENES={
       talk2(CV,'Сладких снов, паучок…',2800);
       await wait(2400); if(!alive())return;
       banner('Спокойной ночи!');
-      if(EPS.n===4) constellation();
+      EPS.onSleep?.();   // эпизод 4: созвездие из найденных звёздочек
       const w=room.querySelector('.window').getBoundingClientRect();
       for(let k=0;k<3;k++) setTimeout(()=>hearts(w.left+w.width/2,w.top+w.height,10),k*400);
       l2=EPX.length; lsSet(EPS.store,l2); render2();

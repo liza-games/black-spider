@@ -10,6 +10,7 @@
 import {readFileSync, readdirSync, statSync} from 'node:fs';
 import {join, relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {parse} from './vendor/acorn.mjs';
 
 export const root = fileURLToPath(new URL('..', import.meta.url));
 export const srcDir = join(root, 'src');
@@ -34,6 +35,8 @@ function joinParts(files) {
   for (const f of files) {
     const t = readFileSync(join(srcDir, f), 'utf8');
     if (t && !t.endsWith('\n')) throw new Error(`${f}: file must end with a newline`);
+    // каждый файл — законченный кусок кода: так файлы можно двигать и читать по отдельности
+    if (f.endsWith('.js')) try { parse(t, {ecmaVersion: 'latest'}) } catch (e) { throw new Error(`src/${f}: ${e.message}`) }
     spans.push({file: f, start: text.length});
     text += t;
   }

@@ -80,3 +80,44 @@ const PAGES=[
 
 /* ---- сцены ---- */
 const BED_ROOM=`<div class="wall"></div><div class="floor"></div><div class="window">${SVG.window}</div>`;
+
+const T={ // кирпичики для картинок, поле 160 × 90
+  night:(dark)=>`<rect width="160" height="90" fill="${dark?'#1b2452':'#31428a'}"/>`+[[14,12],[40,26],[66,8],[92,20],[120,10],[146,24],[30,50],[150,54],[8,74]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%2?1:1.4}" fill="#fff" opacity=".8"/>`).join(''),
+  star:(cx,cy,R,mood)=>{let d='';for(let i=0;i<10;i++){const r=i%2?R*.46:R,a=-Math.PI/2+i*Math.PI/5;d+=(i?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)}
+    const e=R*.2, m=mood==='sad'?`M${cx-e} ${cy+R*.36} Q${cx} ${cy+R*.18} ${cx+e} ${cy+R*.36}`:`M${cx-e} ${cy+R*.22} Q${cx} ${cy+R*.42} ${cx+e} ${cy+R*.22}`;
+    return `<circle cx="${cx}" cy="${cy}" r="${R*1.5}" fill="#ffe27a" opacity=".18"/><path d="${d}Z" fill="#ffe27a" stroke="#f5b83a" stroke-width="${Math.max(.8,R*.08)}" stroke-linejoin="round"/>`+
+      (R>5?`<circle cx="${cx-e}" cy="${cy}" r="${R*.09}" fill="#5a4a1a"/><circle cx="${cx+e}" cy="${cy}" r="${R*.09}" fill="#5a4a1a"/><path d="${m}" stroke="#5a4a1a" stroke-width="${R*.08}" fill="none" stroke-linecap="round"/>`:'')+
+      (mood==='sad'?`<path d="M${cx-e} ${cy+R*.14} q-${R*.1} ${R*.2} 0 ${R*.28} q${R*.1} -${R*.08} 0 -${R*.28}Z" fill="#9fd3ff"/>`:'')},
+  web:(x,y,r)=>{let d='';for(let i=0;i<8;i++){const a=i*Math.PI/4;d+=`M${x} ${y} L${(x+r*Math.cos(a)).toFixed(1)} ${(y+r*Math.sin(a)).toFixed(1)} `}
+    for(const k of [.4,.7,1]){for(let i=0;i<=8;i++){const a=i*Math.PI/4;d+=(i?'L':'M')+(x+r*k*Math.cos(a)).toFixed(1)+' '+(y+r*k*Math.sin(a)).toFixed(1)+' '}}
+    return `<path d="${d}" stroke="#cfd6e8" stroke-width=".9" fill="none" opacity=".9"/>`},
+  roof:()=>`<path d="M0 0 H160 V10 L0 30Z" fill="#6b4a32"/><path d="M0 30 L160 10" stroke="#8a6444" stroke-width="3"/>`,
+  sp:(x,y,s=.5,sleep)=>mini(x,y,s)+(sleep?`<path d="M${x-6*s} ${y-6*s} q${2*s} ${3*s} ${4*s} 0 M${x+2*s} ${y-6*s} q${2*s} ${3*s} ${4*s} 0" stroke="#141412" stroke-width="${5*s}" fill="none"/><path d="M${x-6*s} ${y-5*s} q${2*s} ${3*s} ${4*s} 0 M${x+2*s} ${y-5*s} q${2*s} ${3*s} ${4*s} 0" stroke="#fff" stroke-width="${1.6*s}" fill="none"/>`:''),
+  thread:(x,y1,y2,bend=0)=>`<path d="M${x} ${y1} Q${x+bend} ${(y1+y2)/2} ${x} ${y2}" stroke="#e8ecf5" stroke-width="1.2" fill="none"/>`,
+  fly:(x,y,s=1)=>`<circle cx="${x}" cy="${y+3*s}" r="${11*s}" fill="#fff27a" opacity=".3"/><ellipse cx="${x-4*s}" cy="${y-4*s}" rx="${5*s}" ry="${3*s}" fill="#dfeaff" opacity=".8"/><ellipse cx="${x+4*s}" cy="${y-4*s}" rx="${5*s}" ry="${3*s}" fill="#dfeaff" opacity=".8"/>
+    <ellipse cx="${x}" cy="${y}" rx="${3.2*s}" ry="${4*s}" fill="#4a3a2a"/><ellipse cx="${x}" cy="${y+4.5*s}" rx="${3.4*s}" ry="${3.6*s}" fill="#fff27a"/>`,
+  moth:(x,y,s=1)=>`<path d="M${x} ${y} Q${x-22*s} ${y-22*s} ${x-30*s} ${y-4*s} Q${x-24*s} ${y+8*s} ${x} ${y+4*s}Z M${x} ${y} Q${x+22*s} ${y-22*s} ${x+30*s} ${y-4*s} Q${x+24*s} ${y+8*s} ${x} ${y+4*s}Z" fill="#d9cdb8"/>
+    <path d="M${x} ${y+3*s} Q${x-16*s} ${y+18*s} ${x-18*s} ${y+6*s}Z M${x} ${y+3*s} Q${x+16*s} ${y+18*s} ${x+18*s} ${y+6*s}Z" fill="#c2b29a"/><circle cx="${x-16*s}" cy="${y-6*s}" r="${3*s}" fill="#a8957a"/><circle cx="${x+16*s}" cy="${y-6*s}" r="${3*s}" fill="#a8957a"/>
+    <ellipse cx="${x}" cy="${y+3*s}" rx="${3.5*s}" ry="${11*s}" fill="#7a6a55"/><path d="M${x-1*s} ${y-7*s} q-${4*s} -${7*s} -${8*s} -${6*s} M${x+1*s} ${y-7*s} q${4*s} -${7*s} ${8*s} -${6*s}" stroke="#7a6a55" stroke-width="${1.2*s}" fill="none"/>`,
+  moon:(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r*1.35}" fill="#f5e7a1" opacity=".2"/><circle cx="${x}" cy="${y}" r="${r}" fill="#f5e7a1"/><circle cx="${x-r*.3}" cy="${y-r*.4}" r="${r*.12}" fill="#e2d184"/><circle cx="${x+r*.45}" cy="${y+r*.35}" r="${r*.16}" fill="#e2d184"/>
+    <circle cx="${x-r*.28}" cy="${y-r*.05}" r="${r*.07}" fill="#5a4a1a"/><circle cx="${x+r*.22}" cy="${y-r*.05}" r="${r*.07}" fill="#5a4a1a"/><path d="M${x-r*.3} ${y+r*.28} Q${x} ${y+r*.55} ${x+r*.28} ${y+r*.28}" stroke="#5a4a1a" stroke-width="${r*.07}" fill="none" stroke-linecap="round"/>`,
+  town:()=>`<path d="M0 90 V76 l8 -12 l8 12 l6 -16 l8 16 l7 -11 l8 11 V90Z" fill="#16331f"/><path d="M52 90 Q80 74 104 90Z" fill="#3d6fb5" opacity=".7"/>
+    <path d="M106 90 V70 h10 V60 h12 v14 h9 V66 h12 V90Z" fill="#0f1533"/>`+[[109,74],[119,64],[124,72],[140,70],[145,78],[130,80]].map(([x,y])=>`<rect x="${x}" y="${y}" width="3" height="3" fill="#ffd166"/>`).join(''),
+  house:()=>`<path d="M0 90 V70 L26 52 L52 70 V90Z" fill="#6b4a32"/><rect x="36" y="48" width="7" height="14" fill="#8a6444"/><path d="M64 90 V78 q8 -22 16 0 V90Z" fill="#16331f"/><rect x="18" y="74" width="9" height="9" fill="#ffd166"/>`,
+  wind:()=>`<path d="M10 30 q30 -12 54 0 q10 5 4 10 q-6 4 -9 -2 M70 62 q34 -10 60 2 q10 5 4 10 q-6 3 -8 -3 M20 70 q16 -6 30 0" stroke="#aebbe6" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>`,
+  wrap:g=>`<svg viewBox="0 0 160 90">${g}</svg>`
+};
+// всё, что нарисовано кирпичиками, можно потрогать
+for(const k of ['star','web','sp','thread','fly','moth','moon','town','house','wind'])
+  T[k]=(f=>(...a)=>`<g class="tp" data-k="${k}">${f(...a)}</g>`)(T[k]);
+
+const tap=(k,g)=>`<g class="tp" data-k="${k}">${g}</g>`;
+
+/* Кубок чемпиона после финала */
+const CUP7=`<svg viewBox="0 0 120 140"><path d="M30 10 H90 V40 Q90 78 60 82 Q30 78 30 40Z" fill="#f5c03a" stroke="#c98f12" stroke-width="4"/>
+  <path d="M30 22 H14 Q10 50 34 56 M90 22 H106 Q110 50 86 56" fill="none" stroke="#c98f12" stroke-width="6"/>
+  <rect x="52" y="82" width="16" height="22" fill="#e0a412"/><rect x="34" y="104" width="52" height="14" rx="3" fill="#c98f12"/><rect x="28" y="118" width="64" height="14" rx="3" fill="#8a5a12"/>
+  <path d="M60 24 l5 10 11 1.5 -8 7.5 2 11 -10 -5.5 -10 5.5 2 -11 -8 -7.5 11 -1.5z" fill="#fff6"/><path d="M40 18 Q44 40 52 52" stroke="#fff8" stroke-width="4" fill="none"/></svg>`;
+
+function ball9(c){ return `<svg viewBox="0 0 40 48"><rect x="15" y="0" width="10" height="7" rx="2" fill="#c9a24a"/><circle cx="20" cy="27" r="18" fill="${c}" stroke="#0002" stroke-width="1.5"/>
+  <path d="M5 24 Q20 32 35 24" stroke="#fff8" stroke-width="3" fill="none"/><ellipse cx="13" cy="19" rx="5" ry="3.5" fill="#fff" opacity=".7" transform="rotate(-30 13 19)"/></svg>` }

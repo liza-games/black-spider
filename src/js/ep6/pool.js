@@ -1,6 +1,20 @@
 /* =====================================================================
    ЭПИЗОД 6 — ПАУК УЧИТСЯ ПЛАВАТЬ
    ===================================================================== */
+const EP6=[
+  {key:'gear',   title:'Раздевалка',            goal:3,  unit:'',       done:'Я готов плавать!'},
+  {key:'run',    title:'Беги к бассейну',       goal:100,unit:'%',      done:'Вот он, бассейн!'},
+  {key:'strokes',title:'Первые гребки',         goal:12, unit:'гребков',done:'Ура, я плыву!'},
+  {key:'swim',   title:'Заплыв на 25 метров',   goal:25, unit:'м',      done:'Я доплыл!'},
+  {key:'back',   title:'Плавание на спине',     goal:25, unit:'м',      done:'На спине плавать здорово!'},
+  {key:'race',   title:'Гонка с Фиолетовым',    goal:25, unit:'м',      done:''},
+  {key:'race2',  title:'Гонка с Красным',       goal:25, unit:'м',      done:''},
+  {key:'medal',  title:'Награждение',           goal:1,  unit:'',       done:''}
+];
+STORIES[6]={n:6,levels:EP6,store:'spider-ep6',fin:['Паук научился плавать!',''],
+  status(){ const f6=lsGet('spider-ep6',0), st6=lsGet('spider-ep6-stars',-1);
+    return f6>=EP6.length?`Пройден ✓${st6>=0?` · ⭐ ${st6}`:''}`:f6>0?`Этап ${f6+1} из ${EP6.length}`:'Начать' }
+};
 const FROG=`<svg viewBox="0 0 120 120"><ellipse cx="60" cy="86" rx="40" ry="30" fill="#5cbf4f"/><ellipse cx="60" cy="92" rx="24" ry="18" fill="#c8ec9a"/>
   <circle cx="38" cy="44" r="17" fill="#5cbf4f"/><circle cx="82" cy="44" r="17" fill="#5cbf4f"/><circle cx="38" cy="42" r="11" fill="#fff"/><circle cx="82" cy="42" r="11" fill="#fff"/>
   <circle cx="40" cy="44" r="5.5" fill="#222"/><circle cx="80" cy="44" r="5.5" fill="#222"/><ellipse cx="60" cy="66" rx="34" ry="20" fill="#5cbf4f"/>
@@ -16,7 +30,6 @@ function coachAt(x,y){
   el.style.left=x+'px'; el.style.top=y+'px'; room.appendChild(el);
   return talkerFor(el,{pitch:1.25,rate:1.05,who:'coach',voice:1});
 }
-function wearAll(t,list){list.forEach(k=>t.wrap.classList.add('w-'+k))}
 let stars6=0;
 
 /* 1. Раздевалка: очки, шапочка, нарукавники */

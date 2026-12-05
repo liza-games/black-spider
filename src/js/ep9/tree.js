@@ -1,6 +1,12 @@
 /* =====================================================================
    ЭПИЗОД 9 — НАРЯЖАЕМ ЁЛКУ (придумала Лиза): нажимаешь на игрушку — она сама летит и вешается на ёлку
    ===================================================================== */
+const EP9=[
+  {key:'toys9',  title:'Повесь игрушки на ёлку',      goal:16, unit:'игрушек', done:'Какая нарядная ёлка!'},
+  {key:'star9',  title:'Звезда на макушку',           goal:1,  unit:'',        done:'Звёздочка сияет!'},
+  {key:'lights9',title:'Зажги огоньки',               goal:11, unit:'огоньков',done:'С Новым годом!'}
+];
+STORIES[9]={n:9,levels:EP9,store:'spider-ep9',fin:['Ёлка готова!','Паук любуется огоньками']};
 const TREE9=`<svg viewBox="0 0 200 240" class="tree9svg" aria-hidden="true">
   <rect x="88" y="200" width="24" height="34" rx="4" fill="#8a5a32"/>
   <path d="M100 104 L192 206 Q100 216 8 206 Z" fill="#2f8f4a"/>
@@ -14,8 +20,6 @@ const TOYS9=[
   {c:'#e8483c',r:1},{c:'#3d8fe0',b:1},{c:'#9b4fe0',p:1},{c:'#f5c03a',y:1},{c:'#ff7ab0',k:1},{c:'#7a3cc9',p:1},{c:'#d62a1e',r:1},{c:'#4fae5a',g:1},
   {c:'#2f6fcf',b:1},{c:'#b07aff',p:1},{c:'#ffd84a',y:1},{c:'#ff5a4a',r:1},{c:'#3c9a4a',g:1},{c:'#6a2cb8',p:1},{c:'#ff9ac8',k:1},{c:'#e8483c',r:1}
 ];
-function ball9(c){ return `<svg viewBox="0 0 40 48"><rect x="15" y="0" width="10" height="7" rx="2" fill="#c9a24a"/><circle cx="20" cy="27" r="18" fill="${c}" stroke="#0002" stroke-width="1.5"/>
-  <path d="M5 24 Q20 32 35 24" stroke="#fff8" stroke-width="3" fill="none"/><ellipse cx="13" cy="19" rx="5" ry="3.5" fill="#fff" opacity=".7" transform="rotate(-30 13 19)"/></svg>` }
 function toy9(t){ return t.e?`<span class="emo9">${t.e}</span>`:ball9(t.c) }
 const STAR9=`<svg viewBox="0 0 100 100"><path d="M50 4 L62 36 L96 37 L69 58 L79 92 L50 72 L21 92 L31 58 L4 37 L38 36 Z" fill="#ffd84a" stroke="#e8a816" stroke-width="5" stroke-linejoin="round"/><circle cx="41" cy="46" r="4" fill="#7a5a12"/><circle cx="59" cy="46" r="4" fill="#7a5a12"/><path d="M41 58 Q50 66 59 58" stroke="#7a5a12" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
 
@@ -57,7 +61,6 @@ function spider9(){
   S2=makeMain('small'); wearAll(S2,['santa']); S2.onTap=()=>bsay(pick(['Хи-хи, щекотно!','Я чёрный паук!','Красивая ёлка, правда?']),1500); const s=rr(); put(S2,{x:s.width*.86,y:s.height*.16});
   const th=document.createElement('div'); th.className='thread'; th.style.left=s.width*.86+'px'; th.style.height=s.height*.16+'px'; room.prepend(th);
 }
-function jingle9(k){ const sc=[72,74,76,77,79,81,83,84,86,88]; const f=440*2**((sc[k%sc.length]-69)/12); tone(f,.25,'sine',0,.05); tone(f*2,.12,'sine',.03,.02); tone(f*3,.08,'triangle',.05,.01) }
 
 // 1. Игрушки: внизу лежат в коробке — нажимаешь, игрушка летит на ёлку.
 // Фиолетовый паук хочет сам повесить все фиолетовые игрушки: если не успеть нажать на фиолетовую, он её утащит
@@ -284,3 +287,7 @@ SCENES.lights9=function(alive){
     if(!best||bd>44) return;
     best.classList.add('on'); best.style.animationDelay=(-Math.random()*1.4)+'s'; const r=best.getBoundingClientRect();
     burst(r.left+r.width/2,r.top+r.height/2,10,3,['#fff',best.style.getPropertyValue('--c')]); jingle9(lit++);
+    if(lit===B.length){ handlers2={}; room.classList.add('glow9'); sfx.magic() }
+    add2(1);
+  }};
+};

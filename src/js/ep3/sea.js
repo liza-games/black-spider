@@ -1,4 +1,14 @@
 /* ---- эпизод 3: картинки ---- */
+const EP3=[
+  {key:'boat',   title:'На лодке',             goal:1, unit:'',       done:''},
+  {key:'stones1',title:'Сложение: лови муху с ответом', goal:5, unit:'камней', done:'Я умею складывать!'},
+  {key:'stones2',title:'Вычитание: наперегонки с карпом', goal:5, unit:'камней', done:'Я быстрее карпа!'},
+  {key:'stones3',title:'Умножение: наперегонки с Золотинкой', goal:5, unit:'камней', done:'Я умею умножать!'},
+  {key:'stones5',title:'Наперегонки со щукой', goal:5, unit:'камней', done:'Я обогнал даже щуку!'},
+  {key:'stones4',title:'Не упади в воду',      goal:5, unit:'камней', done:'Берег! Я допрыгал!'},
+  {key:'shore',  title:'На берегу',            goal:4, unit:'',       done:''}
+];
+STORIES[3]={n:3,levels:EP3,store:'spider-ep3',fin:['Друзья!','Паук вернулся на лодку и считает волны']};
 // море: насколько мы уже близко к берегу (0 — лодка, 1 — берег) по всем этапам с камнями
 const SEA_STAGES=['stones1','stones2','stones3','stones5','stones4'];
 function seaK(){ const i=SEA_STAGES.indexOf(EPX[l2]&&EPX[l2].key); if(i<0) return EPX[l2]&&EPX[l2].key==='shore'?1:0;

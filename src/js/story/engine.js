@@ -1,74 +1,17 @@
 /* =====================================================================
-   ЭПИЗОД 2 — ЧЁРНЫЙ ПАУК ИДЁТ СПАТЬ
+   ДВИЖОК ЭПИЗОДОВ 2–9
+   Каждый эпизод регистрирует себя в STORIES (см. js/epN/):
+     STORIES[n]={n, levels:[{key,title,goal,unit,done}…], store:'ключ сохранения', fin:['заголовок','подпись'],
+       status(f)  — подпись на карточке в меню (f — сохранённый этап); по умолчанию «Этап 2 из 8»
+       onMenu()   — дополнительно при показе меню
+       hud()      — дополнительно при обновлении карточки этапа
+       afterStage(i) — этап пройден; без него — следующий этап
+       onSleep()  — в общей сцене «Спокойной ночи»}
+   Сцена этапа — SCENES[level.key](alive): рисует room, ставит S2 = главного паука и зовёт add2(n).
    ===================================================================== */
 const room=$('room');
-const EP2=[
-  {key:'toilet', title:'Сходи в туалет',        goal:4, unit:'',        done:'Чистые лапки!'},
-  {key:'teeth',  title:'Почисти зубы',          goal:6, unit:'пятнышек', done:'Зубки блестят!'},
-  {key:'shower', title:'Помойся в душе',        goal:15,unit:'пузырей', done:'Брр! Чистый-пречистый!'},
-  {key:'doors',  title:'Найди спальню',         goal:1, unit:'',        done:'Вот моя спальня!'},
-  {key:'blanket',title:'Говорящее одеяло',      goal:3, unit:'прыжка',  done:'Какое весёлое одеяло!'},
-  {key:'book',   title:'Почитай книжку',        goal:6, unit:'стр.',    done:'Ха-ха! Смешная сказка!'},
-  {key:'hugs',   title:'Обними маму и папу',    goal:2, unit:'',        done:'Я вас люблю!'},
-  {key:'sleep',  title:'Спокойной ночи',        goal:1, unit:'',        done:''}
-];
-const EP3=[
-  {key:'boat',   title:'На лодке',             goal:1, unit:'',       done:''},
-  {key:'stones1',title:'Сложение: лови муху с ответом', goal:5, unit:'камней', done:'Я умею складывать!'},
-  {key:'stones2',title:'Вычитание: наперегонки с карпом', goal:5, unit:'камней', done:'Я быстрее карпа!'},
-  {key:'stones3',title:'Умножение: наперегонки с Золотинкой', goal:5, unit:'камней', done:'Я умею умножать!'},
-  {key:'stones5',title:'Наперегонки со щукой', goal:5, unit:'камней', done:'Я обогнал даже щуку!'},
-  {key:'stones4',title:'Не упади в воду',      goal:5, unit:'камней', done:'Берег! Я допрыгал!'},
-  {key:'shore',  title:'На берегу',            goal:4, unit:'',       done:''}
-];
-const EP4=[
-  {key:'tale1',title:'Глава 1. Гостья с неба', goal:6, unit:'стр.', done:'Что же будет дальше?'},
-  {key:'tale2',title:'Глава 2. Дорога наверх',  goal:6, unit:'стр.', done:'Ух, как высоко!'},
-  {key:'tale3',title:'Глава 3. Дома',           goal:6, unit:'стр.', done:'Какая добрая сказка!'},
-  {key:'sleep',title:'Спокойной ночи',          goal:1, unit:'',     done:''}
-];
-const EP5=[
-  {key:'rain1',title:'Глава 1. Тучка',          goal:6, unit:'стр.',     done:'Сейчас будет дождик!'},
-  {key:'rain2',title:'Глава 2. Радуга',         goal:6, unit:'стр.',     done:'А теперь вопросы!'},
-  {key:'quiz', title:'Квиз по книжке',          goal:10,unit:'вопросов', done:''} // goal подменяется числом вопросов
-];
-const EP6=[
-  {key:'gear',   title:'Раздевалка',            goal:3,  unit:'',       done:'Я готов плавать!'},
-  {key:'run',    title:'Беги к бассейну',       goal:100,unit:'%',      done:'Вот он, бассейн!'},
-  {key:'strokes',title:'Первые гребки',         goal:12, unit:'гребков',done:'Ура, я плыву!'},
-  {key:'swim',   title:'Заплыв на 25 метров',   goal:25, unit:'м',      done:'Я доплыл!'},
-  {key:'back',   title:'Плавание на спине',     goal:25, unit:'м',      done:'На спине плавать здорово!'},
-  {key:'race',   title:'Гонка с Фиолетовым',    goal:25, unit:'м',      done:''},
-  {key:'race2',  title:'Гонка с Красным',       goal:25, unit:'м',      done:''},
-  {key:'medal',  title:'Награждение',           goal:1,  unit:'',       done:''}
-];
-const EP7=[
-  {key:'spr7',   title:'Спринт: бег в ритм',          goal:30, unit:'м', done:''},
-  {key:'shop7a', title:'Магазин',                     goal:1,  unit:'',  done:''},
-  {key:'sling7', title:'Прыжок с рогатки',            goal:40, unit:'м', done:''},
-  {key:'shop7b', title:'Магазин',                     goal:1,  unit:'',  done:''},
-  {key:'climb7', title:'Лазание по дереву',           goal:25, unit:'м', done:''},
-  {key:'shop7c', title:'Магазин',                     goal:1,  unit:'',  done:''},
-  {key:'run7d',  title:'Финал: барьерный бег с Серебристым',goal:60, unit:'м', done:''},
-  {key:'cup7',   title:'Кубок чемпиона',              goal:1,  unit:'',  done:''}
-];
-const EP9=[
-  {key:'toys9',  title:'Повесь игрушки на ёлку',      goal:16, unit:'игрушек', done:'Какая нарядная ёлка!'},
-  {key:'star9',  title:'Звезда на макушку',           goal:1,  unit:'',        done:'Звёздочка сияет!'},
-  {key:'lights9',title:'Зажги огоньки',               goal:11, unit:'огоньков',done:'С Новым годом!'}
-];
-// (эпизод 8 — ниже, рядом со сценами)
-const STORIES={
-  9:{n:9,levels:EP9,store:'spider-ep9',fin:['Ёлка готова!','Паук любуется огоньками']},
-  8:{n:8,levels:null,store:'spider-ep8',hub:true,fin:['Ёлка наряжена!','']},
-  7:{n:7,levels:EP7,store:'spider-ep7',fin:['Паук — чемпион олимпиады!','']},
-  2:{n:2,levels:EP2,store:'spider-ep2',fin:['Спокойной ночи!','Чёрный паук сладко спит']},
-  6:{n:6,levels:EP6,store:'spider-ep6',fin:['Паук научился плавать!','']},
-  5:{n:5,levels:EP5,store:'spider-ep5',fin:['Квиз пройден!','']},
-  4:{n:4,levels:EP4,store:'spider-ep4',fin:['Спокойной ночи!','Паучок спит, а звёздочка светит над ним']},
-  3:{n:3,levels:EP3,store:'spider-ep3',fin:['Друзья!','Паук вернулся на лодку и считает волны']}
-};
-let EPS=STORIES[2], EPX=EP2;
+const STORIES={};
+let EPS=null, EPX=[];
 let l2=0,p2=0,busy2=false,hint2='',sceneId=0,S2=null,talkers2=[],ptr2=null,handlers2={};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const rr=()=>room.getBoundingClientRect();
@@ -80,8 +23,6 @@ function talk2(t,text,ms){
   if(t.dots){ speak(text,t.pitch,t.rate,t.who,t.voice,{start:()=>say(t,'',60000,true),end:()=>{ clearTimeout(t.hideT); t.bubble.classList.remove('show') }}); return }
   say(t,bold(text),ms);speak(text,t.pitch,t.rate,t.who,t.voice)}
 function tapme(el,on){if(el)el.classList.toggle('tapme',on)}
-function mix(a,b,t){t=Math.max(0,Math.min(1,t));const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);
-  return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 function clampDom(s){
   const bb=s.bubble; if(!bb||!bb.classList.contains('show')) return;
   const st=rr(), wr=s.wrap.getBoundingClientRect(), left=wr.left-st.left+bb.offsetLeft, w=bb.offsetWidth;
@@ -125,8 +66,7 @@ function render2(){
   const L=EPX[l2];
   $('eyebrow').textContent=`Эпизод ${EPS.n} · этап ${l2+1} из ${EPX.length}`;
   $('task').textContent=L.title; $('hint').textContent=hint2;
-  if(EPS.hub){ $('steps').innerHTML=''; $('eyebrow').textContent=l2===0?`Эпизод 8 · открыто ${advDone().size} из 24${advMagic()?' · 🪄':''}`:`Адвент-календарь · ${l2} декабря`;
-    $('bars').style.visibility=$('count').style.visibility=(l2===0||EPX[l2].ownBar)?'hidden':'' }
+  EPS.hud?.();
   $('barMe').style.width=Math.min(100,p2/L.goal*100)+'%';
   $('count').innerHTML=`<b>${Math.min(p2,L.goal)}</b> / ${L.goal}${L.unit?' '+L.unit:''}`;
   if(onRender2) onRender2();
@@ -143,7 +83,7 @@ function celebrate2(){
   setTimeout(()=>{burst(innerWidth*.2,innerHeight*.35,40,8);burst(innerWidth*.8,innerHeight*.35,40,8)},250);
   sfx.fanfare(); banner(pick(['Отлично!','Супер!','Молодец!','Класс!','Ура!']));
   if(L.done) talk2(S2,L.done,2200);
-  const sid=sceneId; setTimeout(()=>{if(sid===sceneId){busy2=false; if(EPS.hub){advMark(l2);advJust=l2;enter2(0)} else enter2(l2+1)}},2600);
+  const sid=sceneId; setTimeout(()=>{if(sid===sceneId){busy2=false; if(EPS.afterStage) EPS.afterStage(l2); else enter2(l2+1)}},2600);
 }
 function leave2(){sceneId++;room.innerHTML='';talkers2=[];S2=null;handlers2={};busy2=false}
 function enter2(i){
@@ -178,3 +118,5 @@ function loop2(){
   requestAnimationFrame(loop2);
 }
 loop2();
+
+function wearAll(t,list){list.forEach(k=>t.wrap.classList.add('w-'+k))}

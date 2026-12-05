@@ -4,6 +4,20 @@
    Много пауков на беговой дорожке. Обогнал всех — 100 игровых фунтов в копилку паучка.
    Пришёл не первым — ничего не теряешь, просто бежишь ещё раз (соперники становятся чуть медленнее).
    ===================================================================== */
+const EP7=[
+  {key:'spr7',   title:'Спринт: бег в ритм',          goal:30, unit:'м', done:''},
+  {key:'shop7a', title:'Магазин',                     goal:1,  unit:'',  done:''},
+  {key:'sling7', title:'Прыжок с рогатки',            goal:40, unit:'м', done:''},
+  {key:'shop7b', title:'Магазин',                     goal:1,  unit:'',  done:''},
+  {key:'climb7', title:'Лазание по дереву',           goal:25, unit:'м', done:''},
+  {key:'shop7c', title:'Магазин',                     goal:1,  unit:'',  done:''},
+  {key:'run7d',  title:'Финал: барьерный бег с Серебристым',goal:60, unit:'м', done:''},
+  {key:'cup7',   title:'Кубок чемпиона',              goal:1,  unit:'',  done:''}
+];
+STORIES[7]={n:7,levels:EP7,store:'spider-ep7',fin:['Паук — чемпион олимпиады!',''],
+  status(){ const f7=lsGet('spider-ep7',0), bank7=lsGet('spider-ep7-bank',0);
+    return (f7>=EP7.length?'Пройден ✓ 🏆':f7>0?({shop:'Магазин',cup7:'Кубок',run7d:'Финал',spr7:'Спринт',sling7:'Рогатка',climb7:'Лазание'}[EP7[f7].key.startsWith('shop')?'shop':EP7[f7].key]||''):'Начать')+(bank7>0?` · 🐷 ${bank7} £`:'') }
+};
 const COL7={silver:['Серебристый','#9fb3c8'],purple:['Фиолетовый'],green:['Зелёный'],blue:['Синий'],red:['Красный'],orange:['Оранжевый','#f08a1e'],pink:['Розовый','#e85d9a'],yellow:['Жёлтый','#d9b31a']};
 const RACE7={
   spr7:{len:3.2,riv:['purple','green','blue'],base:[.11,.12,.13],rhythm:true},
@@ -300,3 +314,7 @@ function rivals7(list){
     if(col) w.wrap.style.setProperty('--spider',col); return {w,c,name} });
 }
 
+SCENES.spr7=alive=>race7(alive,'spr7');
+SCENES.run7b=alive=>race7(alive,'run7b');
+SCENES.run7c=alive=>race7(alive,'run7c');
+SCENES.run7d=alive=>race7(alive,'run7d');

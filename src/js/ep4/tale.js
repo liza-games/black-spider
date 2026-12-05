@@ -2,46 +2,16 @@
 /* =====================================================================
    ЭПИЗОД 4 — СКАЗКА НА НОЧЬ «ПАУЧОК И ЗВЁЗДОЧКА»
    ===================================================================== */
-const T={ // кирпичики для картинок, поле 160 × 90
-  night:(dark)=>`<rect width="160" height="90" fill="${dark?'#1b2452':'#31428a'}"/>`+[[14,12],[40,26],[66,8],[92,20],[120,10],[146,24],[30,50],[150,54],[8,74]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%2?1:1.4}" fill="#fff" opacity=".8"/>`).join(''),
-  star:(cx,cy,R,mood)=>{let d='';for(let i=0;i<10;i++){const r=i%2?R*.46:R,a=-Math.PI/2+i*Math.PI/5;d+=(i?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)}
-    const e=R*.2, m=mood==='sad'?`M${cx-e} ${cy+R*.36} Q${cx} ${cy+R*.18} ${cx+e} ${cy+R*.36}`:`M${cx-e} ${cy+R*.22} Q${cx} ${cy+R*.42} ${cx+e} ${cy+R*.22}`;
-    return `<circle cx="${cx}" cy="${cy}" r="${R*1.5}" fill="#ffe27a" opacity=".18"/><path d="${d}Z" fill="#ffe27a" stroke="#f5b83a" stroke-width="${Math.max(.8,R*.08)}" stroke-linejoin="round"/>`+
-      (R>5?`<circle cx="${cx-e}" cy="${cy}" r="${R*.09}" fill="#5a4a1a"/><circle cx="${cx+e}" cy="${cy}" r="${R*.09}" fill="#5a4a1a"/><path d="${m}" stroke="#5a4a1a" stroke-width="${R*.08}" fill="none" stroke-linecap="round"/>`:'')+
-      (mood==='sad'?`<path d="M${cx-e} ${cy+R*.14} q-${R*.1} ${R*.2} 0 ${R*.28} q${R*.1} -${R*.08} 0 -${R*.28}Z" fill="#9fd3ff"/>`:'')},
-  web:(x,y,r)=>{let d='';for(let i=0;i<8;i++){const a=i*Math.PI/4;d+=`M${x} ${y} L${(x+r*Math.cos(a)).toFixed(1)} ${(y+r*Math.sin(a)).toFixed(1)} `}
-    for(const k of [.4,.7,1]){for(let i=0;i<=8;i++){const a=i*Math.PI/4;d+=(i?'L':'M')+(x+r*k*Math.cos(a)).toFixed(1)+' '+(y+r*k*Math.sin(a)).toFixed(1)+' '}}
-    return `<path d="${d}" stroke="#cfd6e8" stroke-width=".9" fill="none" opacity=".9"/>`},
-  roof:()=>`<path d="M0 0 H160 V10 L0 30Z" fill="#6b4a32"/><path d="M0 30 L160 10" stroke="#8a6444" stroke-width="3"/>`,
-  sp:(x,y,s=.5,sleep)=>mini(x,y,s)+(sleep?`<path d="M${x-6*s} ${y-6*s} q${2*s} ${3*s} ${4*s} 0 M${x+2*s} ${y-6*s} q${2*s} ${3*s} ${4*s} 0" stroke="#141412" stroke-width="${5*s}" fill="none"/><path d="M${x-6*s} ${y-5*s} q${2*s} ${3*s} ${4*s} 0 M${x+2*s} ${y-5*s} q${2*s} ${3*s} ${4*s} 0" stroke="#fff" stroke-width="${1.6*s}" fill="none"/>`:''),
-  thread:(x,y1,y2,bend=0)=>`<path d="M${x} ${y1} Q${x+bend} ${(y1+y2)/2} ${x} ${y2}" stroke="#e8ecf5" stroke-width="1.2" fill="none"/>`,
-  fly:(x,y,s=1)=>`<circle cx="${x}" cy="${y+3*s}" r="${11*s}" fill="#fff27a" opacity=".3"/><ellipse cx="${x-4*s}" cy="${y-4*s}" rx="${5*s}" ry="${3*s}" fill="#dfeaff" opacity=".8"/><ellipse cx="${x+4*s}" cy="${y-4*s}" rx="${5*s}" ry="${3*s}" fill="#dfeaff" opacity=".8"/>
-    <ellipse cx="${x}" cy="${y}" rx="${3.2*s}" ry="${4*s}" fill="#4a3a2a"/><ellipse cx="${x}" cy="${y+4.5*s}" rx="${3.4*s}" ry="${3.6*s}" fill="#fff27a"/>`,
-  moth:(x,y,s=1)=>`<path d="M${x} ${y} Q${x-22*s} ${y-22*s} ${x-30*s} ${y-4*s} Q${x-24*s} ${y+8*s} ${x} ${y+4*s}Z M${x} ${y} Q${x+22*s} ${y-22*s} ${x+30*s} ${y-4*s} Q${x+24*s} ${y+8*s} ${x} ${y+4*s}Z" fill="#d9cdb8"/>
-    <path d="M${x} ${y+3*s} Q${x-16*s} ${y+18*s} ${x-18*s} ${y+6*s}Z M${x} ${y+3*s} Q${x+16*s} ${y+18*s} ${x+18*s} ${y+6*s}Z" fill="#c2b29a"/><circle cx="${x-16*s}" cy="${y-6*s}" r="${3*s}" fill="#a8957a"/><circle cx="${x+16*s}" cy="${y-6*s}" r="${3*s}" fill="#a8957a"/>
-    <ellipse cx="${x}" cy="${y+3*s}" rx="${3.5*s}" ry="${11*s}" fill="#7a6a55"/><path d="M${x-1*s} ${y-7*s} q-${4*s} -${7*s} -${8*s} -${6*s} M${x+1*s} ${y-7*s} q${4*s} -${7*s} ${8*s} -${6*s}" stroke="#7a6a55" stroke-width="${1.2*s}" fill="none"/>`,
-  moon:(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r*1.35}" fill="#f5e7a1" opacity=".2"/><circle cx="${x}" cy="${y}" r="${r}" fill="#f5e7a1"/><circle cx="${x-r*.3}" cy="${y-r*.4}" r="${r*.12}" fill="#e2d184"/><circle cx="${x+r*.45}" cy="${y+r*.35}" r="${r*.16}" fill="#e2d184"/>
-    <circle cx="${x-r*.28}" cy="${y-r*.05}" r="${r*.07}" fill="#5a4a1a"/><circle cx="${x+r*.22}" cy="${y-r*.05}" r="${r*.07}" fill="#5a4a1a"/><path d="M${x-r*.3} ${y+r*.28} Q${x} ${y+r*.55} ${x+r*.28} ${y+r*.28}" stroke="#5a4a1a" stroke-width="${r*.07}" fill="none" stroke-linecap="round"/>`,
-  town:()=>`<path d="M0 90 V76 l8 -12 l8 12 l6 -16 l8 16 l7 -11 l8 11 V90Z" fill="#16331f"/><path d="M52 90 Q80 74 104 90Z" fill="#3d6fb5" opacity=".7"/>
-    <path d="M106 90 V70 h10 V60 h12 v14 h9 V66 h12 V90Z" fill="#0f1533"/>`+[[109,74],[119,64],[124,72],[140,70],[145,78],[130,80]].map(([x,y])=>`<rect x="${x}" y="${y}" width="3" height="3" fill="#ffd166"/>`).join(''),
-  house:()=>`<path d="M0 90 V70 L26 52 L52 70 V90Z" fill="#6b4a32"/><rect x="36" y="48" width="7" height="14" fill="#8a6444"/><path d="M64 90 V78 q8 -22 16 0 V90Z" fill="#16331f"/><rect x="18" y="74" width="9" height="9" fill="#ffd166"/>`,
-  wind:()=>`<path d="M10 30 q30 -12 54 0 q10 5 4 10 q-6 4 -9 -2 M70 62 q34 -10 60 2 q10 5 4 10 q-6 3 -8 -3 M20 70 q16 -6 30 0" stroke="#aebbe6" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>`,
-  wrap:g=>`<svg viewBox="0 0 160 90">${g}</svg>`
-};
-// всё, что нарисовано кирпичиками, можно потрогать
-for(const k of ['star','web','sp','thread','fly','moth','moon','town','house','wind'])
-  T[k]=(f=>(...a)=>`<g class="tp" data-k="${k}">${f(...a)}</g>`)(T[k]);
-const POKES={
-  star:{say:['Дзынь!','Звёздочка мигает!','Как блестит!'],snd:()=>sfx.magic()},
-  sp:{say:['Это паучок!','Хи-хи, щекотно!','Паучок прыгает!'],snd:()=>sfx.jump()},
-  fly:{say:['Светлячок светит!','Огонёк!'],snd:()=>{tone(1200,.12,'sine',0,.06);tone(1600,.2,'sine',.1,.05)}},
-  moth:{say:['Мотылёк машет крыльями!','Вжух!'],snd:()=>sfx.whoosh()},
-  moon:{say:['Луна улыбается!','Привет, луна!'],snd:()=>sfx.love()},
-  web:{say:['Паутинка звенит!','Дзынь-дзынь!'],snd:()=>[880,660,990].forEach((f,i)=>tone(f,.25,'triangle',i*.06,.04))},
-  thread:{say:['Ниточка качается!'],snd:()=>tone(500,.3,'triangle',0,.05,900)},
-  wind:{say:['У-у-у! Ветер!'],snd:()=>{sfx.whoosh();setTimeout(()=>sfx.whoosh(),250)}},
-  town:{say:['Тсс! Город спит.','В окошках горит свет.'],snd:()=>sfx.click()},
-  house:{say:['Тук-тук! Все спят.','Это дом паучка.'],snd:()=>{sfx.click();setTimeout(()=>sfx.click(),160)}}
+const EP4=[
+  {key:'tale1',title:'Глава 1. Гостья с неба', goal:6, unit:'стр.', done:'Что же будет дальше?'},
+  {key:'tale2',title:'Глава 2. Дорога наверх',  goal:6, unit:'стр.', done:'Ух, как высоко!'},
+  {key:'tale3',title:'Глава 3. Дома',           goal:6, unit:'стр.', done:'Какая добрая сказка!'},
+  {key:'sleep',title:'Спокойной ночи',          goal:1, unit:'',     done:''}
+];
+STORIES[4]={n:4,levels:EP4,store:'spider-ep4',fin:['Спокойной ночи!','Паучок спит, а звёздочка светит над ним'],
+  status(){ const d=lsGet('spider-ep4',0), b4=lsGet('spider-ep4-best',-1);
+    return d>=EP4.length?`Прочитана ✓${b4>=0?` · ⭐ ${b4} из 18`:''}`:d>0?`Глава ${Math.min(d+1,3)} из 3`:'Начать' },
+  onSleep:()=>constellation()
 };
 const TALE=[
   // Глава 1
@@ -92,60 +62,6 @@ function ensureHid(fresh){
   if(!fresh){try{HID=JSON.parse(localStorage.getItem('spider-ep4-hid'))}catch(e){}}
   if(fresh||!HID||!HID.pos){HID={pos:TALE.map(()=>[Math.round(rand(10,150)),Math.round(rand(8,80))]),found:[]}}
   try{localStorage.setItem('spider-ep4-hid',JSON.stringify(HID))}catch(e){}
-}
-function taleScene(alive,from,count,book=TALE,opts={}){
-  room.className='room bedroom';
-  room.innerHTML=BED_ROOM+`<button class="storybook" id="r-sb" aria-label="Книжка со сказкой. Нажми, чтобы перевернуть страницу"><div class="pgin" id="r-pg" aria-live="polite"></div></button>`;
-  const sb=$('r-sb'); let idx=0, lock=true, miniDone=true, miniStop=null;
-  const hidOn=!!opts.hidden;
-  const render=i=>{const gi=from+i, P=book[gi];
-    const hid=hidOn&&!HID.found.includes(gi)?`<g class="hid" data-p="${gi}"><circle cx="${HID.pos[gi][0]}" cy="${HID.pos[gi][1]}" r="7" fill="transparent"/><path transform="translate(${HID.pos[gi][0]} ${HID.pos[gi][1]})" d="M0 -4 L1.1 -1.1 L4 0 L1.1 1.1 L0 4 L-1.1 1.1 L-4 0 L-1.1 -1.1Z" fill="#fff8c0"/></g>`:'';
-    const svg=T.wrap(P.p()).replace('</svg>',hid+'</svg>');
-    const found=hidOn?`<span class="hidc">⭐ ${HID.found.length} / ${book.length}</span>`:'';
-    $('r-pg').innerHTML=`<div class="pic">${svg}<div class="mini" id="r-mini" hidden></div></div><div class="tx">${P.t}</div><div class="pn"><span class="nx">${i<count-1?'Дальше ›':'Конец главы ›'}</span>${found}<span>${gi+1} / ${book.length}</span></div>`;
-    if(miniStop){miniStop();miniStop=null}
-    miniDone=true;
-    if(opts.minis&&TALE_MINI[gi]){ miniDone=false; $('r-pg').querySelector('.nx').classList.add('off');
-      setTimeout(()=>{ if(alive()&&idx===i) miniStop=MINI[TALE_MINI[gi]]($('r-mini'),()=>{ miniDone=true; const nx=$('r-pg').querySelector('.nx'); if(nx) nx.classList.remove('off') }) },2600) }
-  };
-  const read=i=>{speak(book[from+i].t,.5,.92,'B',0); lock=true; setTimeout(()=>{lock=false},900)};
-  render(0);
-  S2=makeMain('small'); S2.wrap.style.zIndex=8; const p=anchor(sb,.82,0); p.y-=S2.wrap.offsetWidth*.32;
-  { const rt=rr(); p.y=Math.max(p.y,S2.wrap.offsetWidth*.45) }   // сидит на краю книжки поверх неё; если книжка у самого верха — опускаем, чтобы голова не обрезалась
-  put(S2,p); // сидит на верхнем краю книжки
-  setHint(hidOn?'На каждой странице спрятана звёздочка — найди её! Чтобы читать дальше, нажми на текст'
-               :'Нажимай на картинку, там всё живое. Чтобы читать дальше, нажми на текст');
-  setTimeout(()=>alive()&&read(0),600);
-  function poke(g){
-    const P=POKES[g.dataset.k]; if(!P) return;
-    restart(g,'boing'); P.snd();
-    const text=pick(typeof P.say==='function'?P.say():P.say); say(S2,bold(text),1400); speak(text,.75,1.1,'poke',0);
-  }
-  function sparkle(svg,e){ // нажали мимо всех: на небе вспыхивает искорка
-    const r=svg.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*160, y=(e.clientY-r.top)/r.height*90;
-    const g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.setAttribute('class','spark');
-    g.innerHTML=`<path d="M${x} ${y-6} L${x+1.5} ${y-1.5} L${x+6} ${y} L${x+1.5} ${y+1.5} L${x} ${y+6} L${x-1.5} ${y+1.5} L${x-6} ${y} L${x-1.5} ${y-1.5}Z" fill="#fff"/>`;
-    svg.appendChild(g); setTimeout(()=>g.remove(),700); tone(rand(1400,2000),.1,'sine',0,.04);
-  }
-  function findHidden(h){
-    const gi=+h.dataset.p; if(HID.found.includes(gi)) return;
-    HID.found.push(gi); try{localStorage.setItem('spider-ep4-hid',JSON.stringify(HID))}catch(e){}
-    const r=h.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,18,5); sfx.magic();
-    h.remove(); const c=$('r-pg').querySelector('.hidc'); if(c) c.textContent=`⭐ ${HID.found.length} / ${book.length}`;
-    say(S2,bold(pick(['Нашла звёздочку!','Ура, звёздочка!','Вот она где!'])).replace('Нашла','Нашли'),1200);
-  }
-  sb.onclick=e=>{
-    if(e.target.closest('.mini')) return;            // мини-игра ловит нажатия сама
-    const h=e.target.closest('.hid'); if(h){findHidden(h);return}
-    const g=e.target.closest('.tp'), svg=e.target.closest('svg');
-    if(g){poke(g);return}
-    if(svg&&e.clientX){sparkle(svg,e);return}   // по картинке страницы не листаются
-    if(lock||busy2) return;
-    if(!miniDone){ restart(S2.btn,'shake'); say(S2,'<b>Сначала помоги паучку!</b>',1200); return }
-    sfx.page();
-    if(idx<count-1){idx++; add2(1,false); render(idx); restart(sb,'turn'); read(idx)}
-    else add2(1);
-  };
 }
 
 /* звёздочки, найденные в сказке, складываются на небе в созвездие паучка */
@@ -235,7 +151,8 @@ MINI.beam=(el,done)=>{
   el.onpointerup=()=>{drag=false};
   return ()=>{fin=true};
 };
-SCENES.tale1=alive=>{ensureHid(true); taleScene(alive,0,6,TALE,{minis:true,hidden:true})};
-SCENES.tale2=alive=>{ensureHid(false); taleScene(alive,6,6,TALE,{minis:true,hidden:true})};
-SCENES.tale3=alive=>{ensureHid(false); taleScene(alive,12,6,TALE,{minis:true,hidden:true})};
+const TALE_OPTS=()=>({minis:TALE_MINI,games:MINI,hid:HID,saveHid:()=>lsSet('spider-ep4-hid',JSON.stringify(HID))});
+SCENES.tale1=alive=>{ensureHid(true); taleScene(alive,0,6,TALE,TALE_OPTS())};
+SCENES.tale2=alive=>{ensureHid(false); taleScene(alive,6,6,TALE,TALE_OPTS())};
+SCENES.tale3=alive=>{ensureHid(false); taleScene(alive,12,6,TALE,TALE_OPTS())};
 

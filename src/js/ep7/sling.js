@@ -150,3 +150,4 @@ function sling7(alive){
   function bubble2(html){ say(S2,html,900) }
 }
 
+SCENES.sling7=sling7;

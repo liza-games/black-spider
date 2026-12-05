@@ -206,8 +206,6 @@
 "'Пройден ✓'": "'Done ✓'",
 "`Этап ${a+1} из ${LEVELS.length}`": "`Stage ${a+1} of ${LEVELS.length}`",
 "'Начать'": "'Start'",
-"`Этап ${b+1} из ${EP2.length}`": "`Stage ${b+1} of ${EP2.length}`",
-"`Этап ${c+1} из ${EP3.length}`": "`Stage ${c+1} of ${EP3.length}`",
 "`Пройден ✓${st6>=0?` · ⭐ ${st6}`:''}`": "`Done ✓${st6>=0?` · ⭐ ${st6}`:''}`",
 "`Этап ${f6+1} из ${EP6.length}`": "`Stage ${f6+1} of ${EP6.length}`",
 "'Пройден ✓ 🏆'": "'Done ✓ 🏆'",
@@ -1107,7 +1105,6 @@
 "'А где мой подарок?'": "\"Where's my present?\"",
 "'Без подарка не считается!'": "\"No present, it doesn't count!\"",
 "'Я самый нарядный на катке! Сдаюсь, ты победил!'": "\"I'm the best dressed on the ice! I give up, you win!\"",
-"`Этап ${f9+1} из ${EP9.length}`": "`Stage ${f9+1} of ${EP9.length}`",
 "'Повесь игрушки на ёлку'": "'Hang the ornaments on the tree'",
 "'игрушек'": "'ornaments'",
 "'Какая нарядная ёлка!'": "'What a pretty tree!'",
@@ -1609,6 +1606,7 @@
 "'Ещё один! Давай, Зелёный!'": "'One more! Come on, Green!'",
 "'Я всех победил! Вот это снежная битва!'": "'I beat everyone! What a snowball fight!'",
 "'Друг выглядывает из-за крепости — нажми на него, и паук кинет снежок!'": "'A friend peeks out from the snow fort — tap him and the spider throws a snowball!'",
-"'Снежная битва! Сразимся со всеми по очереди!'": "\"Snowball fight! Let's take everyone on, one by one!\""
+"'Снежная битва! Сразимся со всеми по очереди!'": "\"Snowball fight! Let's take everyone on, one by one!\"",
+"`Этап ${f+1} из ${S.levels.length}`": "`Stage ${f+1} of ${S.levels.length}`"
 }
 }

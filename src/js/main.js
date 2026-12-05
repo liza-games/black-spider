@@ -1,9 +1,8 @@
-    if(lit===B.length){ handlers2={}; room.classList.add('glow9'); sfx.magic() }
-    add2(1);
-  }};
-};
-
 /* ---- старт ---- */
+// кнопки меню — здесь, когда все эпизоды уже записались в STORIES
+$('m1').addEventListener('click',()=>{unlockAudio();startEp1()});
+for(const n in STORIES) $('m'+n).addEventListener('click',()=>{unlockAudio();startStory(+n,STORIES[n].hub?0:undefined)});   // календарь — всегда с ёлки
+$('menuBtn').addEventListener('click',showMenu);
 const hot=window.claude?.hot?.data;
 if(hot?.episode===1) startEp1();
 else if(STORIES[hot?.episode]) startStory(hot.episode,hot.l2|0);

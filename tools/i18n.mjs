@@ -40,7 +40,7 @@ function jsUnits(code) {
   return found.sort((a, b) => a.start - b.start);
 }
 
-function apply(text, units, map, missing, where) {
+function apply(src, text, units, map, missing, where) {
   let out = '', pos = 0;
   for (const u of units) {
     out += text.slice(pos, u.start);
@@ -65,7 +65,7 @@ export function buildLanguages(src = assemble(), en = readEn()) {
   const missing = [];
   const out = {
     ru: {html, js},
-    en: {html: apply(html, hU, en.html || {}, missing, 'markup'), js: apply(js, jU, en.js || {}, missing, 'js')},
+    en: {html: apply(src, html, hU, en.html || {}, missing, 'markup'), js: apply(src, js, jU, en.js || {}, missing, 'js')},
     head, missing
   };
   // английская сборка должна разбираться без ошибок
