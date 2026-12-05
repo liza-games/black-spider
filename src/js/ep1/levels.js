@@ -52,10 +52,10 @@ function complete(){
   B.wrap.classList.remove('eyes','asleep');
   scatterBugs();
   restart(B.btn,'jump'); talk(B,L.done,.45,2200);
-  setTimeout(()=>{busy=false;enterLevel(level+1)},2300);
+  lsSet('spider-level',level+1);   // этап пройден — сразу в сохранение: если сейчас уйти в меню, переход ниже отменится
+  later(()=>{busy=false;enterLevel(level+1)},2300);
 }
 function enterLevel(i){
-  if(episode!==1){level=i;save();return} // отложенный переход, а игрок уже ушёл в меню
   level=i; prog=0; rprog=0; eyeAcc=0; lastA=null; save();
   const key=LEVELS[i]?.key||'final';
   B.wrap.classList.toggle('asleep',key==='wake');
@@ -67,32 +67,32 @@ function enterLevel(i){
   spawnPause=rivalComing?Infinity:performance.now()+900;
   switch(key){
     case 'poison': spawnOn=true; maxBugs=5; badChance=.1; poisonChance=.72; introBugs(()=>'bluebug',2);
-      setTimeout(()=>talk(B,'Синие вонючки! Их надо съесть, пока не пшикнули!'),1200); break;
+      later(()=>talk(B,'Синие вонючки! Их надо съесть, пока не пшикнули!'),1200); break;
     case 'wake': spawnOn=false; break;
-    case 'eyes': spawnOn=false; setTimeout(()=>talk(B,'Ой, глаза затекли! Давай их покрутим!'),200); break;
-    case 'jump': spawnOn=false; setTimeout(()=>talk(B,'Теперь попрыгаем!'),200); break;
-    case 'eat': spawnOn=true; maxBugs=3; badChance=0; setTimeout(()=>talk(B,'Ух, проголодался!'),200); break;
+    case 'eyes': spawnOn=false; later(()=>talk(B,'Ой, глаза затекли! Давай их покрутим!'),200); break;
+    case 'jump': spawnOn=false; later(()=>talk(B,'Теперь попрыгаем!'),200); break;
+    case 'eat': spawnOn=true; maxBugs=3; badChance=0; later(()=>talk(B,'Ух, проголодался!'),200); break;
     case 'purple': spawnOn=true; maxBugs=5; badChance=.2; poisonChance=.12;
       if(!R){ summonRival('purple');
         // первый соперник — наш паук удивляется: подпрыгивает, «Ой! Кто это?», а после приветствия Фиолетового отвечает
         const still=()=>episode===1&&level===i;
-        setTimeout(()=>{ if(!still())return; restart(B.btn,'jump'); tone(500,.12,'sine',0,.06,900); tone(900,.15,'sine',.12,.05,1300); talk(B,'Ой! Кто это там спускается?',.45,1800) },500);
+        later(()=>{ if(!still())return; restart(B.btn,'jump'); tone(500,.12,'sine',0,.06,900); tone(900,.15,'sine',.12,.05,1300); talk(B,'Ой! Кто это там спускается?',.45,1800) },500);
         const s=R, hi=s.onArrive; s.onArrive=()=>{ hi();
-          setTimeout(()=>{ if(!still()||R!==s)return; restart(B.btn,'jump'); talk(B,'Эй! Это я тут охочусь! Кто быстрее?',.45,2200) },1600) } }
+          later(()=>{ if(!still()||R!==s)return; restart(B.btn,'jump'); talk(B,'Эй! Это я тут охочусь! Кто быстрее?',.45,2200) },1600) } }
       break;
     case 'red': case 'blue': case 'green': {
       const want=LEVELS[i].race||LEVELS[i].rival, still=()=>level===i&&!R; spawnOn=true; maxBugs=5; badChance=.2; poisonChance=.12;   // у соперников летают все букашки
-      if(R&&R.cfg.cls!==want){dismissRival();setTimeout(()=>{if(still())summonRival(want)},1800)}
-      else if(!R){if(key==='red')summonRival(want);else setTimeout(()=>{if(still())summonRival(want)},1200)}
-      if(key==='blue') setTimeout(()=>talk(B,'Ещё один паук? Синий!'),300);
-      if(key==='green') setTimeout(()=>talk(B,'Ой, а этот зелёный!'),300);
+      if(R&&R.cfg.cls!==want){dismissRival();later(()=>{if(still())summonRival(want)},1800)}
+      else if(!R){if(key==='red')summonRival(want);else later(()=>{if(still())summonRival(want)},1200)}
+      if(key==='blue') later(()=>talk(B,'Ещё один паук? Синий!'),300);
+      if(key==='green') later(()=>talk(B,'Ой, а этот зелёный!'),300);
       break}
     case 'yuck': spawnOn=true; maxBugs=5; badChance=.75; dismissRival(); introBugs(()=>pick(BAD));
-      setTimeout(()=>talk(B,'Осторожно! Осы и вонючки невкусные!'),1200); break;
+      later(()=>talk(B,'Осторожно! Осы и вонючки невкусные!'),1200); break;
     default: spawnOn=true; maxBugs=5; badChance=.2; poisonChance=.15; dismissRival();
       sfx.fanfare(); banner('Чемпион!');
-      for(let k=0;k<5;k++) setTimeout(()=>burst(rand(.15,.85)*innerWidth,rand(.2,.5)*innerHeight,60,11),k*300);
-      setTimeout(()=>talk(B,'Ура! Я самый сытый паук!',.45,2500),400);
+      for(let k=0;k<5;k++) later(()=>burst(rand(.15,.85)*innerWidth,rand(.2,.5)*innerHeight,60,11),k*300);
+      later(()=>talk(B,'Ура! Я самый сытый паук!',.45,2500),400);
   }
 }
 
@@ -160,7 +160,7 @@ function update(s,h){
       const p=s.wcp, dx=p.x-s.x, dy=p.y-h*.62-s.y, d=Math.hypot(dx,dy);
       if(d>4){const v=Math.min(6,d);s.x+=dx/d*v;s.y+=dy/d*v}
       else if(!s.inWc){ s.inWc=true; s.wrap.classList.add('tremble'); say(s,'<b>М-м-м…</b>',1500); restart(s.wcEl,'shake');   // сидит на унитазе
-        setTimeout(()=>{ sfx.flush(); setTimeout(()=>{ s.inWc=false; s.wrap.classList.remove('yuck','tremble'); s.wcEl&&s.wcEl.remove(); s.wcEl=null;
+        later(()=>{ sfx.flush(); later(()=>{ s.inWc=false; s.wrap.classList.remove('yuck','tremble'); s.wcEl&&s.wcEl.remove(); s.wcEl=null;
           s.yucky=false; if(spiders.includes(s)&&s.state==='wc'){ s.state='return'; say(s,'<b>Фух! Полегчало!</b>',1200) } },1200) },2000) }
       break}
     case 'hunt': {
@@ -253,16 +253,12 @@ function resetAll(){
   for(const s of [...spiders]) if(s!==B) destroy(s);
   B.target=null; B.state='home'; B.anchorT=.5; B.scared=false; B.tickled=false; B.wrap.classList.remove('tickled'); busy=false;
 }
-$('restart').addEventListener('click',()=>{if(episode===7){lsSet('spider-ep7-bank',0);lsSet('spider-ep7-items','[]')} if(episode>=2){enter2(0);return}resetAll();enterLevel(0)});
-// конец эпизода: звезда улетает с салютом, потом сами возвращаемся в меню, и карточка эпизода радостно подпрыгивает
-$('replay').addEventListener('click',()=>{
-  const b=$('replay'); if(b.classList.contains('taken')) return; b.classList.add('taken');
-  const r=b.querySelector('svg').getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,70,10); ringFx(r.left+r.width/2,r.top+r.height/2,'#ffd23a'); sfx.magic();
-  const ep=episode; setTimeout(()=>{ b.classList.remove('taken'); showMenu(); celebrateCard(ep) },1050);
-});
 requestAnimationFrame(frame);
 
+// Эпизод 1 живёт без движка этапов, но его отложенные действия (later) принадлежат ему:
+// уход в меню или «Сначала» отменяет их, и старый этап не заговорит и не переключится уже потом
 function startEp1(){
+  openScope();
   showScreen(1);
   $('steps').innerHTML=LEVELS.map(()=>'<i></i>').join('');
   resetAll();
@@ -270,6 +266,10 @@ function startEp1(){
 }
 EP1={
   start:startEp1,
-  leave(){ resetAll(); spawnOn=false },
+  levels:LEVELS,
+  startAt(i){ startEp1(); enterLevel(i) },   // для проверок (tools/smoke.mjs)
+  finishStage(){ complete() },               // для проверок
+  leave(){ closeScope(); resetAll(); spawnOn=false },
+  restart(){ openScope(); resetAll(); enterLevel(0) },
   status(){ const a=lsGet('spider-level',0); return a>=LEVELS.length?'Пройден ✓':a>0?`Этап ${a+1} из ${LEVELS.length}`:'Начать' }
 };

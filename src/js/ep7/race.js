@@ -15,6 +15,7 @@ const EP7=[
   {key:'cup7',   title:'Кубок чемпиона',              goal:1,  unit:'',  done:''}
 ];
 STORIES[7]={n:7,levels:EP7,store:'spider-ep7',fin:['Паук — чемпион олимпиады!',''],
+  onRestart(){ lsSet('spider-ep7-bank',0); lsSet('spider-ep7-items','[]') },   // «Сначала» обнуляет копилку и покупки
   status(){ const f7=lsGet('spider-ep7',0), bank7=lsGet('spider-ep7-bank',0);
     return (f7>=EP7.length?'Пройден ✓ 🏆':f7>0?({shop:'Магазин',cup7:'Кубок',run7d:'Финал',spr7:'Спринт',sling7:'Рогатка',climb7:'Лазание'}[EP7[f7].key.startsWith('shop')?'shop':EP7[f7].key]||''):'Начать')+(bank7>0?` · 🐷 ${bank7} £`:'') }
 };

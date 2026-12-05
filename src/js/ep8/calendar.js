@@ -42,9 +42,11 @@ var EP8=[{key:'cal',title:'Адвент-календарь',goal:1,unit:'',done:
 // прогресс не сломается. НЕ переименовывать ключи и не менять номера дней!
 // Настоящий прогресс — в своём ключе на каждый год (старый 'spider-adv-done' мог содержать записи ранних проверок).
 // В волшебном режиме прогресс отдельный ('-test') и стирается при включении/выключении — настоящий не трогаем.
-const ADV_YEAR=2026;
+// Год календаря — год его декабря: с ноября — текущий, с января по октябрь — прошлый (после праздников
+// видно, что успели открыть). В следующем декабре прогресс начинается заново.
+const advYear=()=>{const d=new Date(); return d.getMonth()>=10?d.getFullYear():d.getFullYear()-1};
 const advMagic=()=>lsGet('spider-adv-magic',0)===1;
-const advKey=()=>advMagic()?'spider-adv-done-test':'spider-adv-done-'+ADV_YEAR;
+const advKey=()=>advMagic()?'spider-adv-done-test':'spider-adv-done-'+advYear();
 // настоящий прогресс не может опережать дату: дни «из будущего» (остались от проверок) не считаем
 const advDone=()=>{const m=advMagic(), t=m?24:advToday(); return new Set(lsStr(advKey(),'').split(',').filter(Boolean).map(Number).filter(d=>d<=t))};
 const advMark=d=>{const s=advDone(); s.add(d); lsSet(advKey(),[...s].join(','))};

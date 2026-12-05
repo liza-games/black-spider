@@ -39,8 +39,8 @@ async function listScreens() {
   if (errs.length) { console.log('✗ игра не запускается:\n   ' + errs.join('\n   ')); process.exit(1) }
   const L = await p.evaluate(() => {
     const out = [{ ep: 0, i: 0, name: 'меню (новая игра)' }, { ep: 0, i: 1, name: 'меню (с прогрессом)' }];
-    if (typeof LEVELS !== 'undefined') for (let i = 0; i < LEVELS.length; i++) out.push({ ep: 1, i, name: LEVELS[i].title });
-    for (const n of Object.keys(STORIES)) { const S = STORIES[n]; const lv = S.levels || (typeof EP8 !== 'undefined' && +n === 8 ? EP8 : []);
+    EP1.levels.forEach((l, i) => out.push({ ep: 1, i, name: l.title }));
+    for (const n of Object.keys(STORIES)) { const S = STORIES[n]; const lv = S.levels || [];
       lv.forEach((l, i) => out.push({ ep: +n, i, name: l.title || l.t || l.key })) }
     return out;
   });
@@ -58,7 +58,7 @@ async function visit(s) {
         if (s.i === 1) for (const [k, v] of Object.entries({'spider-level': 3, 'spider-ep2': 8, 'spider-ep3': 2, 'spider-ep4': 1, 'spider-ep4-best': 7, 'spider-ep5': 2,
           'spider-quiz-best-pct': 80, 'spider-ep6': 8, 'spider-ep6-stars': 12, 'spider-ep7': 2, 'spider-ep7-bank': 30, 'spider-ep9': 1})) localStorage.setItem(k, v);
         showMenu();
-      } else if (s.ep === 1) { startEp1(); enterLevel(s.i) } else startStory(s.ep, s.i) }, s);
+      } else if (s.ep === 1) EP1.startAt(s.i); else startStory(s.ep, s.i) }, s);
     await p.clock.runFor(3000); await p.waitForTimeout(50);
     if (shots && s.ep === 0) fs.writeFileSync(path.join(shots, `ep0-${String(s.i).padStart(2, '0')}.txt`),   // меню длинное — подписи всех карточек текстом
       await p.evaluate(() => [...document.querySelectorAll('.card')].map(c => c.id + ': ' + c.innerText.replace(/\s+/g, ' ')).join('\n') + '\n'));

@@ -27,6 +27,9 @@ hand-write a whole-game HTML file: it cannot be merged back. Every change goes i
    - never commit `build/`. A push to `main` deploys the site (`build/site`) to GitHub Pages.
    - Before committing, `node build.mjs` must pass without `--allow-missing`, and
      `node tools/i18n.mjs check` must say 0 / 0.
+   - `node --test tools/test/*.test.mjs` must pass (logic tests: calendar dates, episode 3 examples,
+     CSS scoping, translation keys). When you change game logic that has a test, run it; when you add
+     logic that is easy to get wrong (dates, scoring, difficulty), add a test next to the others.
    - If Playwright is available, also run `node tools/smoke.mjs` (it plays through every stage and
      fails on any JS error). If not, CI runs it on push; check the result.
 
@@ -49,6 +52,11 @@ hand-write a whole-game HTML file: it cannot be merged back. Every change goes i
 - **Episodes don't use each other's code.** An episode may use `js/core`, `js/story` and its own
   files. Shared code must not use episode code (only `main.js` may). If two episodes need the same
   thing, move it into `js/core` or `js/story`.
+- **Each episode runs in its own scope.** The build wraps the files of `js/epN/` in one function, so
+  their top-level names are private to the episode; the episode exposes itself only by registering
+  in `STORIES[N]` (episode 1: `EP1`). The files of one episode must be listed next to each other in
+  the manifest. Two episodes may use the same name, but an episode must not re-declare a shared name,
+  and no name may be declared twice in the same scope.
 - **Episode CSS applies only on that episode's screen.** The build prefixes every rule in
   `css/epN.css` with `:where([data-ep="N"])`. Write rules normally. Don't use `html`, `body` or
   `:root` there. Anything an episode shows outside its own screen (for example on a menu card)
@@ -69,9 +77,11 @@ hand-write a whole-game HTML file: it cannot be merged back. Every change goes i
 
 ## Game code conventions
 
-- In new scene code, use `later(fn, ms)` / `await wait(ms)` (see `js/story/engine.js`) instead of
-  `setTimeout`: they are cancelled when the player leaves the stage, so nothing fires on the next
-  screen. Older code still has bare `setTimeout`s; convert one when you touch it, if it is easy.
+- Delayed actions in episode code use `later(fn, ms)` / `await wait(ms)` (see `js/story/engine.js`),
+  never `setTimeout`: they are cancelled when the player leaves the stage (or presses "Сначала"), so
+  nothing fires on the next screen. Plain `setTimeout` only for removing a leftover visual effect
+  (an element or a class) that must disappear even after leaving.
+- Save progress the moment it is earned, not in a delayed callback: the callback may be cancelled.
 - Saved progress goes through the helpers in `js/core/util.js` (`lsGet`, `lsStr`, …), never
   `localStorage` directly.
 - No image or audio files: graphics are SVG/CSS in code, sound is synthesized (Web Audio), and the
