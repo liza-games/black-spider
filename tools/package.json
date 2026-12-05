@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Dev tools for the game: smoke test (Playwright). The build itself needs only node.",
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

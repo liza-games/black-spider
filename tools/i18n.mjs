@@ -1,24 +1,19 @@
-// Перевод игры: находит в src/game.html все русские тексты (в разметке и в строках JS)
+// Перевод игры: находит в исходнике (src/, см. tools/source.mjs) все русские тексты (в разметке и в строках JS)
 // и подставляет английские из src/i18n/en.json. Ключ — исходный текст строки ровно как в коде
 // (для JS — вместе с кавычками), значение — замена в том же виде.
 //
-//   node tools/i18n.mjs extract   → список всех русских текстов с номерами строк (для перевода)
-//   node tools/i18n.mjs build     → JSON {ru:{head,html,js}, en:{...}, missing:[...]} для build.py
-import {readFileSync} from 'node:fs';
+//   node tools/i18n.mjs extract   → список всех русских текстов с местом в исходнике (для перевода)
+//   node tools/i18n.mjs check     → сколько строк без перевода и сколько переводов уже не нужны
+//   node tools/i18n.mjs prune     → убрать из en.json переводы, которые больше не нужны
+// Сборка (build.mjs) вызывает buildLanguages().
+import {readFileSync, writeFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
 import {parse} from './vendor/acorn.mjs';
+import {assemble, root as rootDir} from './source.mjs';
 
-const root = new URL('..', import.meta.url);
-const src = readFileSync(new URL('src/game.html', root), 'utf8');
+const root = new URL('file://' + rootDir);
 const CYR = /[А-Яа-яЁё]/;
 
-const marker = '<svg id="web"';
-const s0 = src.indexOf('<script>'), s1 = src.indexOf('</script>');
-const mi = src.indexOf(marker);
-if (mi < 0 || s0 < mi || s1 < s0) throw new Error('unexpected layout of src/game.html');
-const head = src.slice(0, mi), html = src.slice(mi, s0), js = src.slice(s0 + 8, s1), tail = src.slice(s1 + 9);
-if (tail.trim()) throw new Error('content after </script> is not supported');
-
-const lineOf = (text, pos) => text.slice(0, pos).split('\n').length;
 
 // --- разметка: текст между тегами и значения атрибутов
 function htmlUnits(text) {
@@ -50,28 +45,56 @@ function apply(text, units, map, missing, where) {
   for (const u of units) {
     out += text.slice(pos, u.start);
     if (Object.prototype.hasOwnProperty.call(map, u.key)) out += map[u.key];
-    else { out += u.key; missing.push({where, line: lineOf(text, u.start), key: u.key}); }
+    else { out += u.key; missing.push({where: src.where(where, u.start - (where === 'js')), key: u.key}); }
     pos = u.end;
   }
   return out + text.slice(pos);
 }
 
-const hU = htmlUnits(html), jU = jsUnits(js);
-const mode = process.argv[2] || 'build';
-if (mode === 'extract') {
-  const seen = new Set(), list = [];
-  for (const [w, t, us] of [['html', html, hU], ['js', js, jU]])
-    for (const u of us) { const id = w + '\u0000' + u.key; if (seen.has(id)) continue; seen.add(id); list.push({where: w, line: lineOf(t, u.start), key: u.key}); }
-  process.stdout.write(JSON.stringify(list, null, 1));
-} else {
-  const en = JSON.parse(readFileSync(new URL('src/i18n/en.json', root), 'utf8'));
+export const enPath = new URL('src/i18n/en.json', root);
+export const readEn = () => JSON.parse(readFileSync(enPath, 'utf8'));
+// по строке на перевод, без отступов — так дифф в git показывает ровно изменённые строки
+export const writeEn = en => writeFileSync(enPath, '{\n' + Object.entries(en).map(([w, m]) => JSON.stringify(w) + ': {\n' +
+  Object.entries(m).map(([k, v]) => JSON.stringify(k) + ': ' + JSON.stringify(v)).join(',\n') + '\n}').join(',\n') + '\n}');
+
+// { ru:{html,js}, en:{html,js}, head, missing:[{where,key}], stale:{html:[...], js:[...]} }
+export function buildLanguages(src = assemble(), en = readEn()) {
+  // js начинается с перевода строки после <script> (так было всегда; смещения в where() — без него)
+  const head = src.text.slice(0, src.text.indexOf(src.markup)), html = src.markup, js = '\n' + src.js;
+  const hU = htmlUnits(html), jU = jsUnits(js);
   const missing = [];
   const out = {
     ru: {html, js},
-    en: {html: apply(html, hU, en.html || {}, missing, 'html'), js: apply(js, jU, en.js || {}, missing, 'js')},
+    en: {html: apply(html, hU, en.html || {}, missing, 'markup'), js: apply(js, jU, en.js || {}, missing, 'js')},
     head, missing
   };
   // английская сборка должна разбираться без ошибок
   parse(out.en.js, {ecmaVersion: 'latest', sourceType: 'script'});
-  process.stdout.write(JSON.stringify(out));
+  const usedH = new Set(hU.map(u => u.key)), usedJ = new Set(jU.map(u => u.key));
+  out.staleBy = {html: Object.keys(en.html || {}).filter(k => !usedH.has(k)), js: Object.keys(en.js || {}).filter(k => !usedJ.has(k))};
+  out.stale = [...out.staleBy.html, ...out.staleBy.js];
+  out.units = {html: hU, js: jU};
+  return out;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const mode = process.argv[2] || 'check';
+  const src = assemble(), data = buildLanguages(src);
+  if (mode === 'extract') {
+    // все русские тексты (по одному разу) — для перевода
+    const seen = new Set(), list = [];
+    for (const [w, part, us] of [['html', 'markup', data.units.html], ['js', 'js', data.units.js]])
+      for (const u of us) { const id = w + '\u0000' + u.key; if (seen.has(id)) continue; seen.add(id); list.push({where: w, at: src.where(part, u.start - (part === 'js')), key: u.key}); }
+    process.stdout.write(JSON.stringify(list, null, 1));
+  } else if (mode === 'prune') {
+    // убрать переводы строк, которых в игре больше нет
+    const en = readEn();
+    for (const w of ['html', 'js']) for (const k of data.staleBy[w]) delete en[w][k];
+    writeEn(en);
+    console.log(`убрано ${data.stale.length} неиспользуемых переводов`);
+  } else {
+    console.log(`без перевода: ${data.missing.length}, лишних переводов: ${data.stale.length}`);
+    for (const m of data.missing.slice(0, 40)) console.log(`  ${m.where}  ${JSON.stringify(m.key.slice(0, 90))}`);
+    process.exit(data.missing.length || data.stale.length ? 1 : 0);
+  }
 }

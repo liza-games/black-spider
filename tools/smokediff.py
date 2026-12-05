@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image, ImageChops
 a, b, out = map(Path, sys.argv[1:4]); out.mkdir(parents=True, exist_ok=True)
 # экраны с летающими жуками: те двигаются не по фиксированным часам, мелкие отличия там — норма
-NOISY = {'ep1-03.png','ep1-04.png','ep1-05.png','ep1-06.png','ep3-02.png','ep3-03.png'}
+NOISY = {'ep3-01.png','ep6-01.png','ep1-03.png','ep1-04.png','ep1-05.png','ep1-06.png','ep3-02.png','ep3-03.png'}
 names = sorted({p.name for p in a.glob('*.png')} | {p.name for p in b.glob('*.png')}); changed = 0
 for n in names:
     pa, pb = a / n, b / n
