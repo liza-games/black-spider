@@ -47,3 +47,12 @@ test('magic mode: everything open, separate progress, fake date', () => {
   assert.equal(g.advToday(), 3);
   assert.match(g.advStatus(), /^🪄 /);
 });
+
+test('progress belongs to one season: next December starts empty, January still shows this one', () => {
+  const dec26 = at('2026-12-10T12:00');
+  for (const d of [1, 2, 3]) dec26.advMark(d);
+  const saved = dec26.localStorage.dump();
+  assert.equal(at('2027-01-05T12:00', saved).advDone().size, 3);    // после праздников — тот же календарь
+  assert.equal(at('2027-12-02T12:00', saved).advDone().size, 0);    // через год — новый
+  assert.equal(at('2027-12-02T12:00', saved).advStatus(), 'Открыто 0 из 24');
+});
