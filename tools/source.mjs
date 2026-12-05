@@ -33,10 +33,26 @@ export function manifest() {
 // css/epN.css действует только на экране эпизода N (см. tools/css.mjs)
 export const cssEpisode = f => (/^css\/ep(\d+)\.css$/.exec(f) || [])[1];
 
+// Каждый эпизод (файлы js/epN/…, они должны идти в манифесте подряд) оборачивается в свою функцию:
+// его имена видны только ему самому, а наружу он отдаёт только то, что записал в STORIES (и EP1).
+// Так одинаковые имена в разных эпизодах не мешают друг другу.
+export const jsEpisode = f => (/^js\/ep(\d+)\//.exec(f) || [])[1];
+const OPEN = n => `(()=>{   // эпизод ${n}: свои имена — только внутри (tools/source.mjs)\n`, CLOSE = '})();\n';
+
 function joinParts(files) {
   let text = '';
   const spans = [];
+  let open = null;
+  const done = new Set();
+  const wrap = s => { spans.push({file: '(обёртка эпизода)', start: text.length}); text += s };
   for (const f of files) {
+    const ep = f.endsWith('.js') ? jsEpisode(f) : undefined;
+    if (ep !== open) {
+      if (open) { wrap(CLOSE); done.add(open) }
+      if (ep && done.has(ep)) throw new Error(`src/manifest.json: файлы js/ep${ep}/ должны идти подряд (${f})`);
+      if (ep) wrap(OPEN(ep));
+      open = ep;
+    }
     let t = readFileSync(join(srcDir, f), 'utf8');
     if (t && !t.endsWith('\n')) throw new Error(`${f}: file must end with a newline`);
     // каждый файл — законченный кусок кода: так файлы можно двигать и читать по отдельности
@@ -45,6 +61,7 @@ function joinParts(files) {
     spans.push({file: f, start: text.length});
     text += t;
   }
+  if (open) wrap(CLOSE);
   return {text, spans};
 }
 
@@ -69,7 +86,7 @@ export function assemble() {
     let s = spans[0];
     for (const x of spans) if (x.start <= offset) s = x; else break;
     const line = t.slice(s.start, offset).split('\n').length;
-    return `src/${s.file}:${line}`;
+    return s.file.startsWith('(') ? s.file : `src/${s.file}:${line}`;
   }
   return {text, head, css: css.text, markup: markup.text, js: js.text, where};
 }

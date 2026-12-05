@@ -75,7 +75,7 @@ function puff(x,y){
 }
 function explode(b){
   puff(b.x,b.y); removeBug(b); jolt(); streak=0;
-  setTimeout(()=>puff(B.x,B.y+H()*.3),250);
+  later(()=>puff(B.x,B.y+H()*.3),250);
   poisonSpider();
 }
 let poisonT=0;
@@ -89,7 +89,7 @@ function poisonSpider(){
   sfx.poison();
   if(LEVELS[level]?.key==='poison') addProg(-1);
   clearTimeout(poisonT);
-  poisonT=setTimeout(()=>{B.poisoned=false;B.wrap.classList.remove('poisoned');talk(B,'Фух, полегчало!')},3200);
+  poisonT=later(()=>{B.poisoned=false;B.wrap.classList.remove('poisoned');talk(B,'Фух, полегчало!')},3200);
 }
 function cureSpider(){clearTimeout(poisonT);B.poisoned=false;B.wrap.classList.remove('poisoned')}
 let spawnPause=0;   // пока Синий съедает всё — новые не прилетают
@@ -97,7 +97,7 @@ setInterval(()=>{if(spawnOn&&bugs.length<maxBugs&&performance.now()>spawnPause) 
 // новый вид букашек: старые улетают, а новые сразу прилетают втроём, чтобы их было видно
 function introBugs(kind,n=3){
   const w=rect().width; for(const b of bugs) if(!b.caught){ b.leaving=true; b.a=Math.atan2(Math.sin(b.a),Math.cos(b.a)); b.exitDir=b.x<w/2?(b.a<0?-Math.PI:Math.PI):0 }
-  [300,900,1500].slice(0,n).forEach(d=>setTimeout(()=>{ if(spawnOn) spawnBug(kind) },d));
+  [300,900,1500].slice(0,n).forEach(d=>later(()=>{ if(spawnOn) spawnBug(kind) },d));
 }
 function removeBug(b){
   b.dead=true; b.el.classList.add('gone');
@@ -131,7 +131,7 @@ function blackCatch(b){
   { const r=rect(), x=r.left+b.x, y=r.top+b.y; burst(x,y,b.K.bad?8:14,4,CRUMBS[b.k]); ringFx(x,y,b.K.bad?'#9be06a':null) }
   if(R&&R.target===b){
     R.target=null; R.state='return'; restart(R.btn,'sad');
-    setTimeout(()=>{if(R)talk(R,pick(R.cfg.sad))},700);
+    later(()=>{if(R)talk(R,pick(R.cfg.sad))},700);
   }
   if(b.K.bad){
     restart(B.btn,'shake'); restart(B.wrap,'yuck'); setTimeout(()=>B.wrap.classList.remove('yuck'),1300);
@@ -142,13 +142,13 @@ function blackCatch(b){
     // серия: быстрые поимки подряд — тон выше и похвала
     const now=performance.now(); streak=now-streakT<2600?streak+1:1; streakT=now;
     if(streak>=2) tone(660*Math.pow(1.122,Math.min(streak,10)),.12,'sine',.12,.05);
-    if([3,5,8,12].includes(streak)) setTimeout(()=>say(B,`<b>Ого!</b> ${streak} подряд!`,1100),250);
+    if([3,5,8,12].includes(streak)) later(()=>say(B,`<b>Ого!</b> ${streak} подряд!`,1100),250);
     const lk=LEVELS[level]?.key, eating=['eat','purple','red','yuck','poison','blue','green'];
     const finishing=eating.includes(lk)&&!busy&&prog+1>=LEVELS[level].goal;
     if(!finishing) talk(B,pick(b.K.says),.5); // на последней букашке говорит фразу победы
     if(eating.includes(lk)) addProg(1);
   }
-  setTimeout(()=>{if(B.state==='eating'&&!nextHunt())B.state='return'},350);
+  later(()=>{if(B.state==='eating'&&!nextHunt())B.state='return'},350);
 }
 /* Тронул зелёного паука: он подползает к чёрному и щекочет его */
 function tickle(s){
@@ -164,14 +164,14 @@ function startTickle(s){
   huntQueue.forEach(free); huntQueue.length=0;
   if(B.state==='hunt'||B.state==='eating') B.state='return';
   talk(B,pick(['Ха-ха-ха! Щекотно!','Ой, хи-хи! Хватит!','Ха-ха! Не могу!']),undefined,2600);
-  [0,700,1400,2100].forEach(d=>setTimeout(()=>{if(B.tickled)sfx.laugh()},d));
-  s.tickleT=setTimeout(()=>endTickle(s),2800);
+  [0,700,1400,2100].forEach(d=>later(()=>{if(B.tickled)sfx.laugh()},d));
+  s.tickleT=later(()=>endTickle(s),2800);
 }
 function endTickle(s){
   clearTimeout(s.tickleT); s.tickling=false; s.tickleOn=false;
   B.tickled=false; B.wrap.classList.remove('tickled');
   if(spiders.includes(s)){s.state='return';talk(s,'Хи-хи! Защекотал!')}
-  setTimeout(()=>talk(B,'Ух… насмеялся!'),900);
+  later(()=>talk(B,'Ух… насмеялся!'),900);
 }
 /* Тронул синего паука: «Брысь!», чёрный убегает вверх, синий съедает всех букашек */
 function brysh(s){
@@ -185,12 +185,12 @@ function brysh(s){
   if(B.target){free(B.target);B.target=null}
   huntQueue.forEach(free); huntQueue.length=0;
   B.state='flee';
-  setTimeout(()=>talk(B,pick(['Ой-ой! Убегаю!','Ай! Страшно!'])),500);
+  later(()=>talk(B,pick(['Ой-ой! Убегаю!','Ай! Страшно!'])),500);
   s.feastList=bugs.filter(b=>!b.dead&&!b.K.bad&&!b.K.poison);
   spawnPause=Infinity;   // новые букашки подождут, пока Синий ест; невкусные улетают
   { const w=rect().width; for(const b of bugs) if(!s.feastList.includes(b)&&!b.caught){ b.leaving=true; b.a=Math.atan2(Math.sin(b.a),Math.cos(b.a)); b.exitDir=b.x<w/2?(b.a<0?-Math.PI:Math.PI):0 } }
-  clearTimeout(s.feastT); s.feastT=setTimeout(()=>endFeast(s),9000);
-  setTimeout(()=>feastNext(s),700);
+  clearTimeout(s.feastT); s.feastT=later(()=>endFeast(s),9000);
+  later(()=>feastNext(s),700);
 }
 function feastNext(s){
   if(!spiders.includes(s)||!s.feast) return;
@@ -203,48 +203,48 @@ function endFeast(s){
   s.feast=false; clearTimeout(s.feastT);
   // пустой экран немного постоит, потом прилетят новые — сразу стайкой из трёх
   spawnPause=performance.now()+2600;
-  [2700,3100,3500].forEach(d=>setTimeout(()=>{ if(spawnOn&&episode===1&&bugs.length<maxBugs) spawnBug() },d));
+  [2700,3100,3500].forEach(d=>later(()=>{ if(spawnOn&&episode===1&&bugs.length<maxBugs) spawnBug() },d));
   if(s.target){s.target.el.classList.remove('hunted');s.target=null}
   if(spiders.includes(s)){
     s.state='return'; restart(s.btn,'laugh'); sfx.laugh();
     talk(s,s.feastList.length?'Ха-ха! Всё моё!':'Ха-ха! Испугался!');
   }
-  setTimeout(()=>{B.scared=false;if(B.state==='flee')B.state='return';
-    setTimeout(()=>talk(B,s.feastList.length?'Эх… всех съел…':'Фух, он ушёл'),400)},1200);
+  later(()=>{B.scared=false;if(B.state==='flee')B.state='return';
+    later(()=>talk(B,s.feastList.length?'Эх… всех съел…':'Фух, он ушёл'),400)},1200);
 }
 function raceScore(){
   if(!LEVELS[level]?.race||busy) return false;
   rprog++; render();
   if(rprog<LEVELS[level].goal) return false;
   busy=true;
-  setTimeout(()=>banner('Ещё раз!'),900);
-  setTimeout(()=>{prog=0;rprog=0;busy=false;render();talk(B,'Ну всё, теперь я!')},2600);
+  later(()=>banner('Ещё раз!'),900);
+  later(()=>{prog=0;rprog=0;busy=false;render();talk(B,'Ну всё, теперь я!')},2600);
   return true;
 }
 function rivalCatch(s,b){
   if(s.feast){
     s.target=null; s.state='eating'; removeBug(b); restart(s.btn,'chomp'); sfx.chomp();
     say(s,'<b>Ам!</b>',600);
-    if(raceScore()) setTimeout(()=>talk(s,'Ха-ха-ха! Я победил!'),300);
-    setTimeout(()=>feastNext(s),250);
+    if(raceScore()) later(()=>talk(s,'Ха-ха-ха! Я победил!'),300);
+    later(()=>feastNext(s),250);
     return;
   }
   if(b.K.bad){rivalYuck(s,b);return}
   s.target=null; s.state='eating'; removeBug(b); restart(s.btn,'chomp'); sfx.chomp(); s.sinceShow=(s.sinceShow||0)+1;
   let won=false;
   if(LEVELS[level]?.race&&!busy){rprog++;render();won=rprog>=LEVELS[level].goal}
-  setTimeout(()=>{
+  later(()=>{
     if(!spiders.includes(s)) return;
     restart(s.btn,'laugh'); sfx.laugh();
     talk(s,won?'Ха-ха-ха! Я победил!':pick(s.cfg.laugh).replace('Моя','Моя '+b.K.name),undefined,2200);
     restart(B.btn,'sad');
-    setTimeout(()=>say(B,bold(pick(['Эй! Это моя!','Нечестно!','Ну погоди!'])),1500),900);
+    later(()=>say(B,bold(pick(['Эй! Это моя!','Нечестно!','Ну погоди!'])),1500),900);
   },450);
   if(won){
     busy=true;
-    setTimeout(()=>banner('Ещё раз!'),900);
-    setTimeout(()=>{prog=0;rprog=0;busy=false;render();talk(B,'Ну всё, теперь я!')},2600);
+    later(()=>banner('Ещё раз!'),900);
+    later(()=>{prog=0;rprog=0;busy=false;render();talk(B,'Ну всё, теперь я!')},2600);
   }
-  setTimeout(()=>{if(s.state==='eating'&&!s.yucky)s.state='return'},1900);
+  later(()=>{if(s.state==='eating'&&!s.yucky)s.state='return'},1900);
 }
 
