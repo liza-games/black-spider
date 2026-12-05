@@ -28,8 +28,9 @@ const src = assemble();
 const layers = checkLayers();
 if (layers.length) fail('СТОП: эпизод пользуется кодом другого эпизода (общее — в js/core или js/story):\n  ' + layers.join('\n  '));
 const cc = classcheck(src);
-if (!cc.ok) fail('СТОП: новые глобальные CSS-правила для классов, которые уже используются в игре:\n' +
-  cc.bad.map(b => `  .${b.head}  (${b.at}) — переименуй (суффикс уровня) или добавь в allow в tools/classes.json`).join('\n'));
+if (!cc.ok) fail('СТОП: новое CSS-правило для классов, которые уже стоят на других элементах там, где правило действует:\n' +
+  cc.bad.map(b => { const [l, h] = b.head.includes(':') ? b.head.split(':') : ['', b.head];
+    return `  .${h}${l ? ` (эпизод ${l.slice(2)})` : ' (общий CSS — вся игра)'}  ${b.at} — переименуй или, если так и задумано, добавь «${b.head}» в allow в tools/classes.json` }).join('\n'));
 console.log(`классы: ок (${cc.heads ?? '-'} селекторов, ${cc.used ?? '-'} классов)`);
 
 const data = buildLanguages(src);

@@ -9,29 +9,22 @@
 .room.poolside{background:linear-gradient(#d8eef2 0 50%,#3d9be0 50%)}
 .room.poolside::before{content:"";position:absolute;inset:0 0 50% 0;background-image:linear-gradient(#fff 2px,transparent 2px),linear-gradient(90deg,#fff 2px,transparent 2px);background-size:30px 30px;opacity:.7}
 .room.poolside .waves{position:absolute;left:0;right:0;top:calc(50% - 4px);height:10px;background:radial-gradient(circle at 10px 10px,transparent 7px,#bfe6ff 8px,transparent 10px) 0 0/20px 10px;animation:ripple 3s linear infinite}
-.bench{position:absolute;left:8%;right:8%;bottom:20%;height:6%;background:#a8794f;border-radius:6px;box-shadow:0 14px 0 -6px #8a6040}
 .shelf{position:absolute;right:6%;top:16%;width:44%;display:flex;justify-content:space-around;align-items:flex-end;padding:0 6px 6px;border-bottom:8px solid #a8794f;border-radius:0 0 4px 4px}
 .item{width:28%;padding:0;border:0;background:none;cursor:pointer;transition:translate .7s ease-in-out,scale .7s,opacity .3s .5s}
 .item svg{width:100%;height:auto;display:block}
 .item.used{opacity:0;pointer-events:none}
-.coach{position:absolute;width:min(26vw,110px);translate:-50% -50%;pointer-events:none;z-index:4}
 .coach svg{width:100%;height:auto;display:block}
-.coach.toot svg{animation:boing .5s}
 .paddles{position:absolute;left:4%;right:4%;bottom:4%;display:flex;gap:10px;z-index:6}
 .paddles button{flex:1;font:inherit;font-family:var(--body);font-weight:800;font-size:clamp(15px,4.4vw,18px);padding:16px 6px;border-radius:16px;border:0;
   background:var(--bubble);color:var(--fg);box-shadow:0 5px 0 rgb(0 0 0/.18);cursor:pointer}
 .paddles button:active{translate:0 3px;box-shadow:0 2px 0 rgb(0 0 0/.18)}
 .paddles button.hint{outline:3px solid var(--gold);outline-offset:2px}
 .paddles button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.ripple2{position:absolute;width:60px;height:16px;margin:-8px 0 0 -30px;border:3px solid #fff;border-radius:50%;opacity:.8;pointer-events:none;animation:rip .8s ease-out forwards;z-index:2}
-@keyframes rip{to{scale:2.4 2.4;opacity:0}}
 .cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .race-go{position:absolute;inset:0;display:grid;place-items:center;z-index:7;pointer-events:none;white-space:nowrap;font-family:var(--display);font-size:clamp(26px,8.5vw,42px);color:#fff;text-shadow:0 4px 0 #1d4f8a}
 .race-go.pop{animation:pop .5s}
 .paddle .legs-l{animation:strokeL .32s ease-out}.paddle .legs-r{animation:strokeR .32s ease-out}
-.paddle{animation:surge .32s ease-out}
-@keyframes strokeL{35%{rotate:-30deg}}@keyframes strokeR{35%{rotate:30deg}}@keyframes surge{35%{translate:6px 0}}
-.walker.free{transition:none!important;left:0!important;top:0!important;translate:none!important;will-change:transform}
+@keyframes strokeL{35%{rotate:-30deg}}@keyframes strokeR{35%{rotate:30deg}}.walker.free{transition:none!important;left:0!important;top:0!important;translate:none!important;will-change:transform}
 .walker.blink{animation:blink .45s ease-in-out infinite alternate}
 @keyframes blink{to{opacity:.55}}
 .tapzone{position:absolute;left:50%;bottom:5%;translate:-50% 0;width:max-content;max-width:88%;text-align:center;z-index:6;pointer-events:none;font-weight:800;font-size:14px;color:#fff;background:rgb(0 0 0/.35);padding:6px 12px;border-radius:999px;transition:opacity .5s}
@@ -43,10 +36,7 @@
 .sw.inwc{opacity:0;transition:opacity .2s}
 .wc.shake{animation:wcshake .5s 2}
 @keyframes wcshake{25%{rotate:-8deg}75%{rotate:8deg}}
-.poo{position:fixed;z-index:30;font-size:30px;translate:-50% -50%;pointer-events:none;animation:poo 1.8s ease-out forwards}
-@keyframes poo{0%{opacity:0;scale:.3}15%{opacity:1;scale:1.2}100%{opacity:0;translate:-50% 40px;scale:1}}
 @keyframes pulse{50%{scale:1.12}}
-.cupbtn{position:absolute;width:min(24vw,104px);padding:0;border:0;background:none;cursor:pointer;z-index:6;translate:-50% -50%;transition:left .9s ease-in-out,top .9s ease-in-out,scale .9s}
 .cupbtn svg{width:100%;height:auto;display:block}
 .sbank{position:absolute;left:5%;top:5%;font-family:var(--display);font-size:clamp(20px,6vw,26px);color:#8a5a12;text-shadow:0 2px 0 #fff;z-index:3}
 .shop7{position:absolute;left:3%;right:3%;top:14%;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;z-index:3}

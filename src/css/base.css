@@ -33,7 +33,6 @@ h1{font-family:var(--display);font-weight:400;font-size:clamp(18px,5.2vw,28px);l
 .bub{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);padding:0;border-radius:50%;z-index:6;cursor:pointer;
   border:2px solid rgb(255 255 255/.85);background:radial-gradient(circle at 32% 30%,#fff 0 10%,rgb(255 255 255/.2) 11%,rgb(190 230 255/.25) 45%,rgb(255 190 240/.3) 75%,rgb(180 255 230/.35));
   box-shadow:inset -4px -6px 10px rgb(150 120 255/.25);animation:bubrise var(--t) ease-in forwards}
-@keyframes bubrise{0%{transform:translate(0,0) scale(.3)}10%{transform:translate(0,-10px) scale(1)}50%{transform:translate(calc(var(--dx)*.6),-130px) scale(1.04,.96)}100%{transform:translate(var(--dx),-300px) scale(.98,1.03);opacity:.85}}
 .bub.pop{animation:bubpop .26s ease-out forwards}
 @keyframes bubpop{to{scale:1.7;opacity:0;border-width:0}}
 .ringfx{position:fixed;width:16px;height:16px;margin:-8px;border-radius:50%;border:3px solid #fff8c0;pointer-events:none;z-index:40;animation:ringfx .45s ease-out forwards}
@@ -160,8 +159,6 @@ h1{font-family:var(--display);font-weight:400;font-size:clamp(18px,5.2vw,28px);l
 @keyframes ghost7{20%,70%{opacity:.12;scale:1.08}}
 .wobble7{animation:wobble7 .6s ease-in-out 3;transform-origin:50% 100%}
 @keyframes wobble7{25%{rotate:-18deg}75%{rotate:18deg}}
-.dizzy7{animation:dizzy7 .35s ease-in-out 4}
-@keyframes dizzy7{25%{rotate:-10deg;translate:-4px 2px}75%{rotate:10deg;translate:4px 2px}}
 @keyframes spin7{to{rotate:720deg}}
 @keyframes shake{25%{translate:-6px 0}75%{translate:6px 0}}
 
@@ -178,24 +175,14 @@ h1{font-family:var(--display);font-weight:400;font-size:clamp(18px,5.2vw,28px);l
 .purple .brow,.red .brow,.blue .brow{display:inline}
 
 .bug.scatter{pointer-events:none}
-.bug{position:absolute;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px;padding:0;border:0;background:none;
-  cursor:pointer;z-index:2;will-change:transform}
-.bug:focus-visible{outline:2px dashed var(--accent);border-radius:50%}
 .bug svg{width:100%;height:100%;overflow:visible;transition:scale .2s}
 .bug.caught svg{animation:wiggle .12s infinite}
 .bug.gone svg{scale:0}
-.bug.hunted::before{content:"";position:absolute;inset:2px;border:2px dashed var(--hc,var(--violet));border-radius:50%;opacity:.8;animation:spin 2s linear infinite}
 .flap{animation:flap .08s infinite alternate;transform-box:fill-box}
 .flapL{transform-origin:right center}.flapR{transform-origin:left center}
 .slow{animation-duration:.22s}
 .stink{animation:stink 1.4s ease-in-out infinite}
-.bug.poison::after{content:"";position:absolute;inset:-4px;border-radius:50%;pointer-events:none;
-  background:conic-gradient(var(--poison) calc(var(--p,1)*360deg),var(--track) 0);
-  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
-  mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
-.bug.poison.caught::after{display:none}
 .bug.hurry svg{animation:hurry .3s infinite}
-@keyframes hurry{50%{scale:1.15 1.15}}
 .cloud{position:absolute;left:0;top:0;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;pointer-events:none;z-index:7;
   background:radial-gradient(circle,rgb(70 120 230/.6),rgb(120 100 230/.25) 45%,transparent 70%);animation:cloud 1.4s ease-out forwards}
 @keyframes cloud{0%{scale:.2 .2;opacity:1}100%{scale:2.2 2.2;opacity:0}}
@@ -203,7 +190,6 @@ h1{font-family:var(--display);font-weight:400;font-size:clamp(18px,5.2vw,28px);l
 .poisoned .sp{animation:dizzy .7s ease-in-out infinite}
 @keyframes dizzy{0%,100%{rotate:-9deg}50%{rotate:9deg}}
 @keyframes flap{to{scale:.25 1}}
-@keyframes wiggle{50%{rotate:12deg}}
 @keyframes spin{to{rotate:360deg}}
 @keyframes stink{0%,100%{opacity:.2;translate:0 2px}50%{opacity:.9;translate:0 -3px}}
 

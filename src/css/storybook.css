@@ -17,9 +17,7 @@
 .mlabel{position:absolute;left:6px;right:6px;top:6px;padding:4px 8px;border-radius:10px;background:rgb(0 0 0/.5);color:#fff;font-weight:800;font-size:clamp(11px,3.2vw,14px);text-align:center;pointer-events:none}
 .mbar{position:absolute;left:10%;right:10%;bottom:7px;height:6px;border-radius:3px;background:rgb(255 255 255/.25);pointer-events:none}
 .mbar i{display:block;height:100%;width:0;border-radius:3px;background:#ffe27a;transition:width .15s}
-.constel{position:absolute;left:50%;top:6%;translate:-50% 0;width:min(86%,340px);z-index:7;animation:fadein 1.2s}
 .constel svg{width:100%;display:block;border-radius:12px;box-shadow:0 0 30px rgb(245 231 161/.35)}
-.constel .ctext{margin-top:6px;text-align:center;color:#fff3b0;font-weight:800;font-size:15px;text-shadow:0 1px 2px #000}
 .storybook .tx{font-family:var(--body);font-weight:800;font-size:clamp(14px,4vw,17px);line-height:1.35;min-height:5.4em;text-wrap:pretty}
 .storybook .pn{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:#8a7f6a}
 .storybook .nx{background:var(--accent);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px}

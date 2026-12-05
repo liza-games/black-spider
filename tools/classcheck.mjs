@@ -1,6 +1,6 @@
-// Проверка, что новый код не «задевает» старые уровни через общие CSS-классы.
+// Проверка, что новое CSS-правило не «задевает» чужие элементы через совпавшие имена классов.
 //
-// Стили у всей игры общие. Опасный случай: заводится правило вида `.sd{position:absolute}`
+// Общие стили (css/*.css, кроме epN) действуют во всей игре, стили эпизода — на его экране. Опасный случай: заводится правило вида `.sd{position:absolute}`
 // для класса, который уже где-то используется (в магазине эпизода 7 так «поехали» подписи).
 //
 // Как работает: в tools/classes.json лежит снимок — какие классы уже есть в игре и какие
@@ -11,7 +11,8 @@
 // После успешной проверки снимок обновляется сам.
 import {readFileSync, writeFileSync, existsSync} from 'node:fs';
 import {join} from 'node:path';
-import {root} from './source.mjs';
+import {root, srcDir, manifest, cssEpisode} from './source.mjs';
+import {layerOf} from './layers.mjs';
 
 const WORD = /^-?[A-Za-z_][\w-]*$/;
 const CLASS = /\.([A-Za-z_-][\w-]*)/g;
@@ -47,16 +48,34 @@ export function usedClasses(code) {
   return used;
 }
 
+// По слоям: правило из css/epN.css действует только в эпизоде N (tools/css.mjs), поэтому сравниваем его
+// с классами кода эпизода N и общего кода; правило из общего CSS — со всеми классами игры.
+// В снимке головы эпизодов записаны как 'ep8:advw', общие — как есть.
 export function classcheck(src, {snapPath = join(root, 'tools', 'classes.json'), write = true} = {}) {
-  const {heads, classes} = cssHeads(src.css, off => src.where('css', off));
-  const used = usedClasses(src.markup + src.js);
-  for (const c of classes) used.add(c);
+  const m = manifest(), read = f => readFileSync(join(srcDir, f), 'utf8');
+  const codeOf = layer => m.js.filter(f => layerOf(f) === layer).map(read).join('\n');
+  const sharedUsed = usedClasses(read(m.markup) + codeOf('shared'));
+  const heads = {}, used = new Set(sharedUsed), usedBy = {shared: used};
+  for (const f of m.css) {
+    const n = cssEpisode(f), layer = n ? 'ep' + n : 'shared';
+    const {heads: h, classes} = cssHeads(read(f), off => `src/${f}:${read(f).slice(0, off).split('\n').length}`);
+    classes.forEach(c => used.add(c));
+    for (const [k, at] of Object.entries(h)) heads[n ? layer + ':' + k : k] ??= at;
+  }
+  for (const f of m.js) for (const c of usedClasses(read(f))) used.add(c);
+  for (let i = 1; i <= 9; i++) usedBy['ep' + i] = new Set([...sharedUsed, ...usedClasses(codeOf('ep' + i))]);
   const snap = existsSync(snapPath) ? JSON.parse(readFileSync(snapPath, 'utf8')) : null;
   const save = s => { if (write) writeFileSync(snapPath, '{\n' + Object.entries(s).map(([k, v]) => JSON.stringify(k) + ': ' +
     (Array.isArray(v) && v.length ? '[\n' + v.map(x => JSON.stringify(x)).join(',\n') + '\n]' : JSON.stringify(v))).join(',\n') + '\n}', 'utf8') };
   if (!snap) { save({allow: [], heads: Object.keys(heads).sort(), used: [...used].sort()}); return {ok: true, created: true} }
-  const oldHeads = new Set(snap.heads || []), oldUsed = new Set(snap.used), allow = new Set(snap.allow || []);
-  const bad = Object.keys(heads).filter(h => !oldHeads.has(h) && !allow.has(h) && h.split('.').every(c => oldUsed.has(c))).sort();
+  const oldHeads = new Set(snap.heads || []), allow = new Set(snap.allow || []);
+  const oldUsed = new Set(snap.used);
+  const bad = Object.keys(heads).filter(key => {
+    if (oldHeads.has(key) || allow.has(key)) return false;
+    const [layer, h] = key.includes(':') ? key.split(':') : ['shared', key];
+    const known = layer === 'shared' ? oldUsed : usedBy[layer];
+    return h.split('.').every(c => known.has(c));
+  }).sort();
   if (bad.length) return {ok: false, bad: bad.map(h => ({head: h, at: heads[h]}))};
   save({...snap, heads: Object.keys(heads).sort(), used: [...used].sort()});
   return {ok: true, heads: Object.keys(heads).length, used: used.size};

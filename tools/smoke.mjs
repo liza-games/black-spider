@@ -66,7 +66,8 @@ async function visit(s) {
     // «обезьянка»: случайные нажатия по сцене (одинаковые от запуска к запуску) — доходим до середины уровней
     if (monkey) { let a = 777 + s.ep * 100 + s.i; const r = () => (a = (a * 1103515245 + 12345) % 2147483648) / 2147483648;
       const vp = p.viewportSize();
-      for (let k = 0; k < monkey; k++) { await p.mouse.click(vp.width * (.05 + .9 * r()), vp.height * (.2 + .75 * r())); await p.clock.runFor(150 + 500 * r()) } }
+      for (let k = 0; k < monkey; k++) { await p.mouse.click(vp.width * (.05 + .9 * r()), vp.height * (.2 + .75 * r())); await p.clock.runFor(150 + 500 * r()) }
+      if (shots) await p.screenshot({ path: path.join(shots, `ep${s.ep}-${String(s.i).padStart(2, '0')}-m.png`), animations: 'disabled' }) }
     // уйти в меню посреди сцены и промотать время: отложенное сценой не должно сработать после ухода
     if (leave && s.ep > 0) { await p.evaluate(() => showMenu()); await p.clock.runFor(5000); await p.waitForTimeout(20) }
   } catch (e) { errs.push('smoke: ' + e.message.split('\n')[0]) }

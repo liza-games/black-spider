@@ -68,6 +68,24 @@ export function checkLayers() {
     info.push({f, layer, code, refs: referenced(ast)});
   }
   const problems = [];
+  // сцены: этап эпизода (EPn=[{key:…}]) может открывать только сцену своего эпизода или общую (js/story)
+  const sceneLayer = new Map(), levelKeys = [];
+  for (const {f, layer, code} of info) {
+    const ast = parse(code, {ecmaVersion: 'latest'});
+    for (const n of ast.body) {
+      const e = n.type === 'ExpressionStatement' ? n.expression : null;
+      if (e?.type === 'AssignmentExpression' && e.left.type === 'MemberExpression' && e.left.object.name === 'SCENES') sceneLayer.set(e.left.property.name, layer);
+      if (e?.type === 'CallExpression' && e.callee.property?.name === 'assign' && e.arguments[0]?.name === 'SCENES')
+        for (const p of e.arguments[1].properties) sceneLayer.set(p.key.name, layer);
+      if (n.type === 'VariableDeclaration') for (const d of n.declarations) if (/^EP\d+$/.test(d.id.name) && d.init?.type === 'ArrayExpression')
+        for (const el of d.init.elements) { const k = el.properties?.find(p => p.key.name === 'key'); if (k) levelKeys.push({f, layer, key: k.value.value, pos: k.start, code}) }
+    }
+  }
+  for (const {f, layer, key, pos, code} of levelKeys) {
+    const l = sceneLayer.get(key);
+    if (!l) problems.push(`src/${f}:${code.slice(0, pos).split('\n').length} stage '${key}' has no SCENES.${key}`);
+    else if (l !== layer && l !== 'shared') problems.push(`src/${f}:${code.slice(0, pos).split('\n').length} stage '${key}' uses a scene from ${l} (move it to js/story)`);
+  }
   for (const {f, layer, code, refs} of info) {
     if (layer === 'shared') {
       // общий код не должен знать про конкретные эпизоды (кроме main.js, который всё запускает)

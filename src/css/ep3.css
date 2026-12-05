@@ -1,0 +1,13 @@
+/* ep3: правила этого файла действуют только на экране эпизода 3 — сборка дописывает к селекторам :where([data-ep="3"]) */
+.isle.wave{animation:islewave 1.2s ease-in-out}
+@keyframes islewave{30%{scale:1.08}60%{scale:.98}}
+.boat .hit{position:absolute;inset:0;border:0;background:none;padding:0;cursor:pointer}
+.boat .hit:disabled{cursor:default}
+.basket{position:absolute;left:13%;top:44%;translate:-50% 0;width:17%;padding:0;border:0;background:none;cursor:pointer}
+.pa{position:absolute;width:30px;height:30px;translate:-50% -50%;pointer-events:none}
+.turtle{position:absolute;left:0;top:0;width:min(30vw,130px);translate:-50% -50%;z-index:2;pointer-events:none;transition:left 1.3s ease-out,top 1.3s ease-out}
+@keyframes tbob{50%{translate:0 4px;rotate:2deg}}
+.fbub{position:absolute;width:9px;height:9px;margin:-4px;border-radius:50%;border:2px solid rgb(255 255 255/.85);z-index:3;pointer-events:none;animation:fbub 1.4s ease-out forwards}
+@keyframes fbub{to{translate:0 -60px;opacity:0;scale:1.4}}
+.beach{position:absolute;left:-10%;right:-10%;bottom:0;height:52%;background:var(--sand);border-radius:50% 50% 0 0/22% 22% 0 0;z-index:1}
+.palm{position:absolute;right:6%;bottom:30%;width:min(40vw,170px);z-index:2}

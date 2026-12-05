@@ -1,0 +1,16 @@
+/* ep1: правила этого файла действуют только на экране эпизода 1 — сборка дописывает к селекторам :where([data-ep="1"]) */
+.dizzy7{animation:dizzy7 .35s ease-in-out 4}
+@keyframes dizzy7{25%{rotate:-10deg;translate:-4px 2px}75%{rotate:10deg;translate:4px 2px}}
+.bug{position:absolute;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px;padding:0;border:0;background:none;
+  cursor:pointer;z-index:2;will-change:transform}
+.bug:focus-visible{outline:2px dashed var(--accent);border-radius:50%}
+.bug.hunted::before{content:"";position:absolute;inset:2px;border:2px dashed var(--hc,var(--violet));border-radius:50%;opacity:.8;animation:spin 2s linear infinite}
+.bug.poison::after{content:"";position:absolute;inset:-4px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(var(--poison) calc(var(--p,1)*360deg),var(--track) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
+.bug.poison.caught::after{display:none}
+@keyframes hurry{50%{scale:1.15 1.15}}
+@keyframes wiggle{50%{rotate:12deg}}
+.poo{position:fixed;z-index:30;font-size:30px;translate:-50% -50%;pointer-events:none;animation:poo 1.8s ease-out forwards}
+@keyframes poo{0%{opacity:0;scale:.3}15%{opacity:1;scale:1.2}100%{opacity:0;translate:-50% 40px;scale:1}}

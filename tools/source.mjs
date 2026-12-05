@@ -11,6 +11,7 @@ import {readFileSync, readdirSync, statSync} from 'node:fs';
 import {join, relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parse} from './vendor/acorn.mjs';
+import {scope} from './css.mjs';
 
 export const root = fileURLToPath(new URL('..', import.meta.url));
 export const srcDir = join(root, 'src');
@@ -29,14 +30,18 @@ export function manifest() {
   return JSON.parse(readFileSync(join(srcDir, 'manifest.json'), 'utf8'));
 }
 
+// css/epN.css действует только на экране эпизода N (см. tools/css.mjs)
+export const cssEpisode = f => (/^css\/ep(\d+)\.css$/.exec(f) || [])[1];
+
 function joinParts(files) {
   let text = '';
   const spans = [];
   for (const f of files) {
-    const t = readFileSync(join(srcDir, f), 'utf8');
+    let t = readFileSync(join(srcDir, f), 'utf8');
     if (t && !t.endsWith('\n')) throw new Error(`${f}: file must end with a newline`);
     // каждый файл — законченный кусок кода: так файлы можно двигать и читать по отдельности
     if (f.endsWith('.js')) try { parse(t, {ecmaVersion: 'latest'}) } catch (e) { throw new Error(`src/${f}: ${e.message}`) }
+    if (cssEpisode(f)) t = scope(t, cssEpisode(f), 'src/' + f);
     spans.push({file: f, start: text.length});
     text += t;
   }

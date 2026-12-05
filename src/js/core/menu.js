@@ -7,7 +7,7 @@ let episode=0;   // что на экране: 0 — меню, 1 — эпизод
 let EP1=null;
 function showScreen(ep){
   if(ep!==episode&&!(ep===0&&menuMusicLater)) playMusic(ep);   // у меню тоже своя мелодия (после звезды — чуть позже)
-  episode=ep;
+  episode=ep; document.documentElement.dataset.ep=ep;   // CSS эпизода (css/epN.css) действует только при своём data-ep
   $('menu').hidden=ep!==0; $('stage').hidden=ep!==1; $('stage2').hidden=ep<2;
 }
 function showMenu(){

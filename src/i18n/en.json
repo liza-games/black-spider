@@ -337,7 +337,6 @@
 "'И я тебя, мама!'": "'I love you too, Mum!'",
 "'Сладких снов, паучок!'": "'Sweet dreams, little spider!'",
 "'Спокойной ночи, папа!'": "'Good night, Dad!'",
-"`<div class=\"bed\" id=\"r-bed\">${SVG.bed}</div>\n      <button class=\"lamp\" id=\"r-lamp\" aria-label=\"Лампа\">${SVG.lamp}</button>\n      <div class=\"cover\" id=\"r-cover\"><div class=\"bubble\"></div>${SVG.blanket(true)}</div>`": "`<div class=\"bed\" id=\"r-bed\">${SVG.bed}</div>\n      <button class=\"lamp\" id=\"r-lamp\" aria-label=\"Lamp\">${SVG.lamp}</button>\n      <div class=\"cover\" id=\"r-cover\"><div class=\"bubble\"></div>${SVG.blanket(true)}</div>`",
 "'Выключи свет — нажми на лампу'": "'Turn off the light — tap the lamp'",
 "'Как хорошо в кроватке…'": "'It\\'s so cosy in bed…'",
 "'Спокойной ночи…'": "'Good night…'",
@@ -1607,6 +1606,7 @@
 "'Я всех победил! Вот это снежная битва!'": "'I beat everyone! What a snowball fight!'",
 "'Друг выглядывает из-за крепости — нажми на него, и паук кинет снежок!'": "'A friend peeks out from the snow fort — tap him and the spider throws a snowball!'",
 "'Снежная битва! Сразимся со всеми по очереди!'": "\"Snowball fight! Let's take everyone on, one by one!\"",
-"`Этап ${f+1} из ${S.levels.length}`": "`Stage ${f+1} of ${S.levels.length}`"
+"`Этап ${f+1} из ${S.levels.length}`": "`Stage ${f+1} of ${S.levels.length}`",
+"`<div class=\"bed\" id=\"r-bed\">${SVG.bed}</div>\n    <button class=\"lamp\" id=\"r-lamp\" aria-label=\"Лампа\">${SVG.lamp}</button>\n    <div class=\"cover\" id=\"r-cover\"><div class=\"bubble\"></div>${SVG.blanket(true)}</div>`": "`<div class=\"bed\" id=\"r-bed\">${SVG.bed}</div>\n    <button class=\"lamp\" id=\"r-lamp\" aria-label=\"Lamp\">${SVG.lamp}</button>\n    <div class=\"cover\" id=\"r-cover\"><div class=\"bubble\"></div>${SVG.blanket(true)}</div>`"
 }
 }
