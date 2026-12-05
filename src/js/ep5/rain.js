@@ -219,9 +219,7 @@ SCENES.quiz=function(alive){
       <div class="q" style="text-align:center;min-height:0">С первого раза правильно ${first} из ${QUIZ5.length}</div>
       <div class="opts"><button class="brave" id="r-again">Пройти квиз ещё раз</button></div>`;
     restart(qc,'swap'); seat();
-    const t0=performance.now();
-    (function count(){ const k=Math.min(1,(performance.now()-t0)/1200); if(!$('r-pct'))return;
-      $('r-pct').textContent=Math.round(pct*k)+'%'; if(k<1) requestAnimationFrame(count) })();
+    tween(1200,k=>{ const e=$('r-pct'); if(e) e.textContent=Math.round(pct*k)+'%' });
     later(()=>{ if(!alive())return;
       restart(S2.btn,'jump'); sfx.fanfare(); banner(pct+'%');
       for(let k=0;k<4;k++) later(()=>burst(rand(.15,.85)*innerWidth,rand(.25,.5)*innerHeight,55,10),k*300);

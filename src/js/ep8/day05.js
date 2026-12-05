@@ -67,17 +67,17 @@ SCENES.adv5=function(alive){
     m=0; tug(); over=false; up=false; posP(P.x||.55,false); later(popup,900);
   }
   function arc(a,b,D,done){
-    const e=document.createElement('div'); e.className='snowball'; room.appendChild(e); const t0=performance.now();
-    (function fl(now){ const k=Math.min(1,(now-t0)/D), x=a.x+(b.x-a.x)*k, y=a.y+(b.y-a.y)*k-Math.sin(Math.PI*k)*s.height*.18;
-      e.style.transform=`translate(${x-9}px,${y-9}px)`; if(k<1) requestAnimationFrame(fl); else { e.remove(); done() } })(t0);
+    const e=document.createElement('div'); e.className='snowball'; room.appendChild(e);
+    tween(D,k=>{ const x=a.x+(b.x-a.x)*k, y=a.y+(b.y-a.y)*k-Math.sin(Math.PI*k)*s.height*.18; e.style.transform=`translate(${x-9}px,${y-9}px)` })
+      .then(()=>{ e.remove(); done() });
   }
   // снежок летит дугой от нашего паука к пальцу
   function throwTo(tx,ty,hit){
     const b=document.createElement('div'); b.className='snowball'; room.appendChild(b);
-    const a=anchor(S2.btn,.5,.3), t0=performance.now(), D=380;
+    const a=anchor(S2.btn,.5,.3), D=380;
     sfx.whoosh();
-    (function fl(now){ const k=Math.min(1,(now-t0)/D), x=a.x+(tx-a.x)*k, y=a.y+(ty-a.y)*k-Math.sin(Math.PI*k)*s.height*.18;
-      b.style.transform=`translate(${x-9}px,${y-9}px)`; if(k<1) requestAnimationFrame(fl); else { b.remove(); hit() } })(t0);
+    tween(D,k=>{ const x=a.x+(tx-a.x)*k, y=a.y+(ty-a.y)*k-Math.sin(Math.PI*k)*s.height*.18; b.style.transform=`translate(${x-9}px,${y-9}px)` })
+      .then(()=>{ b.remove(); hit() });
   }
   handlers2={ down(e,p){
     if(over) return;

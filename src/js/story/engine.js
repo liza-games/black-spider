@@ -30,6 +30,15 @@ function closeScope(){ scope?.dispose(); scope=null; sceneId++ }
 // вне сцены (её уже закрыли) откладывать нечего — такой вызов просто ничего не делает
 function later(fn,ms){ return scope?scope.later(fn,ms):0 }
 const wait=ms=>new Promise(r=>later(r,ms));
+// Плавное движение, которое принадлежит сцене: step(q, k) вызывается сразу и потом каждый кадр,
+// k — доля времени от 0 до 1, q — она же после ease. Обещание исполняется, когда k дошло до 1.
+// Если сцену закрыли, кадры прекращаются и обещание не исполняется — код после await дальше не идёт.
+const EASE={linear:k=>k, out:k=>1-(1-k)**2, inOut:k=>k<.5?2*k*k:1-(-2*k+2)**2/2};
+function tween(ms,step,ease=EASE.linear){
+  const alive=scope, t0=performance.now();
+  return new Promise(res=>{ if(!alive) return;
+    (function frame(){ if(!alive()) return; const k=Math.min(1,(performance.now()-t0)/ms); step(ease(k),k); k<1?requestAnimationFrame(frame):res() })() });
+}
 const rr=()=>room.getBoundingClientRect();
 function anchor(el,fx,fy){const r=el.getBoundingClientRect(),s=rr();return{x:r.left-s.left+r.width*fx,y:r.top-s.top+r.height*fy}}
 function put(t,p){t.wrap.style.left=p.x+'px';t.wrap.style.top=p.y+'px'}
@@ -73,15 +82,24 @@ function talkerFor(el,opts){const t={wrap:el,bubble:el.querySelector('.bubble'),
 function placeEl(el,p,instant){if(instant)el.classList.add('noanim');el.style.left=p.x+'px';el.style.top=p.y+'px';
   if(instant)requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('noanim')))}
 
+// Шапка этапа — общая для всех эпизодов (и для первого): точки этапов, надписи, видимость полосок.
+// at — номер этапа, of — сколько их; когда этапы кончились (at>=of), показывает done=[надзаголовок, задание,
+// подсказка] и звезду конца эпизода и возвращает true. Полоски и счёт эпизод заполняет сам.
+function stageHud({n,at,of,task,hint,done}){
+  const st=$('steps'); if(st.children.length!==of) st.innerHTML='<i></i>'.repeat(of);
+  [...st.children].forEach((d,i)=>{ d.className=i<at?'done':i===at?'now':'' });
+  const fin=at>=of;
+  $('bars').style.visibility=$('count').style.visibility=fin?'hidden':'';   /* место остаётся — сцена в конце не прыгает */
+  $('replay').hidden=true; if(fin) showEndStar(); else endShown=false;
+  if(fin){ [$('eyebrow').textContent,$('task').textContent,$('hint').textContent]=done; return true }
+  $('eyebrow').textContent=`Эпизод ${n} · этап ${at+1} из ${of}`;
+  $('task').textContent=task; $('hint').textContent=hint;
+  return false;
+}
 function render2(){
-  $('steps').innerHTML=EPX.map((_,i)=>`<i class="${i<l2?'done':i===l2?'now':''}"></i>`).join('');
-  const fin=l2>=EPX.length;
-  $('bars').style.visibility=$('count').style.visibility=fin?'hidden':'';   /* место остаётся — сцена в конце не прыгает */ $('replay').hidden=true; if(fin) showEndStar(); else endShown=false;
-  $('barRivalWrap').hidden=true;
-  if(fin){$('eyebrow').textContent=`Эпизод ${EPS.n} пройден`;$('task').textContent=EPS.fin[0];$('hint').textContent=EPS.fin[1];return}
   const L=EPX[l2];
-  $('eyebrow').textContent=`Эпизод ${EPS.n} · этап ${l2+1} из ${EPX.length}`;
-  $('task').textContent=L.title; $('hint').textContent=hint2;
+  $('barRivalWrap').hidden=true;
+  if(stageHud({n:EPS.n,at:l2,of:EPX.length,task:L?.title,hint:hint2,done:[`Эпизод ${EPS.n} пройден`,EPS.fin[0],EPS.fin[1]]})) return;
   EPS.hud?.();
   $('barMe').style.width=Math.min(100,p2/L.goal*100)+'%';
   $('count').innerHTML=`<b>${Math.min(p2,L.goal)}</b> / ${L.goal}${L.unit?' '+L.unit:''}`;

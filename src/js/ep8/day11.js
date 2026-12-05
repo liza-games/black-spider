@@ -31,9 +31,8 @@ SCENES.adv11=function(alive){
   S2=makeMain('small'); wearAll(S2,['santa']); const s=rr(); put(S2,{x:s.width*.12,y:s.height*.9});
   const pap=$('r-pap'), papw=$('r-papw'), shape=$('r-shape'), g=$('r-g'), holes=$('r-holes'), tools=$('r-tools'), openB=$('r-open'), flk=$('r-flk');
   let f=0, stage='', th=360, fi=0, busy=false, form='circle', H=[];
-  const vb=(a,ms)=>{ const from=pap.getAttribute('viewBox').split(' ').map(Number), t0=performance.now();
-    return new Promise(res=>(function st(){ const k=Math.min(1,(performance.now()-t0)/ms), q=k<.5?2*k*k:1-(-2*k+2)**2/2;
-      pap.setAttribute('viewBox',from.map((v,i)=>(v+(a[i]-v)*q).toFixed(2)).join(' ')); k<1?requestAnimationFrame(st):res() })()) };
+  const vb=(a,ms)=>{ const from=pap.getAttribute('viewBox').split(' ').map(Number);
+    return tween(ms,q=>pap.setAttribute('viewBox',from.map((v,i)=>(v+(a[i]-v)*q).toFixed(2)).join(' ')),EASE.inOut) };
   function pick11(k){ form=k; tools.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k)) }
   tools.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ pick11(b.dataset.k); tone(900,.05,'sine',0,.03) } });
   function begin(){
@@ -47,9 +46,8 @@ SCENES.adv11=function(alive){
       if(over>0) papw.style.width=Math.max(120,papw.offsetWidth-over)+'px' });
   }
   async function fold(){
-    const F=FL[f], next=F.folds[fi++], from=th, t0=performance.now(); busy=true; sfx.page();
-    await new Promise(res=>(function st(){ if(!alive()) return; const k=Math.min(1,(performance.now()-t0)/450), q=1-(1-k)**2, a=from+(next-from)*q;
-      shape.setAttribute('d',sector(a)); g.setAttribute('transform',`rotate(${(-a/2).toFixed(1)})`); k<1?requestAnimationFrame(st):res() })());
+    const F=FL[f], next=F.folds[fi++], from=th; busy=true; sfx.page();
+    await tween(450,q=>{ const a=from+(next-from)*q; shape.setAttribute('d',sector(a)); g.setAttribute('transform',`rotate(${(-a/2).toFixed(1)})`) },EASE.out);
     th=next;
     if(fi===F.folds.length){ g.removeAttribute('transform'); shape.setAttribute('d',wedgeD(th)); noise(.2,5000,2500,.05); await vb(F.vb,600); if(!alive()) return; stage='cut';
       tools.classList.remove('hid'); openB.classList.remove('hid'); restart(tools,'pop');
