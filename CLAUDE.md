@@ -5,7 +5,7 @@ The README (in Russian) describes the game and has the full developer notes.
 
 ## The one rule
 
-**`src/` is the source of truth. Never edit generated files** (`build/`, `index.html`), and never
+**`src/` is the source of truth. Never edit generated files** (anything in `build/`), and never
 hand-write a whole-game HTML file: it cannot be merged back. Every change goes into the files under
 `src/`, then you build.
 
@@ -22,9 +22,9 @@ hand-write a whole-game HTML file: it cannot be merged back. Every change goes i
    - While a change is in progress and translations are not done yet, `node build.mjs --allow-missing`
      still builds (untranslated strings stay Russian in the English version).
 5. When the user is happy, commit and push:
-   - `src/...` (your changes), plus `index.html` and `tools/classes.json` if the build changed
-     them (CI fails if they are stale);
-   - never commit `build/`.
+   - `src/...` (your changes), plus `tools/classes.json` if the build changed it (CI fails if it
+     is stale);
+   - never commit `build/`. A push to `main` deploys the site (`build/site`) to GitHub Pages.
    - Before committing, `node build.mjs` must pass without `--allow-missing`, and
      `node tools/i18n.mjs check` must say 0 / 0.
    - If Playwright is available, also run `node tools/smoke.mjs` (it plays through every stage and
