@@ -27,6 +27,9 @@ hand-write a whole-game HTML file: it cannot be merged back. Every change goes i
    - never commit `build/`. A push to `main` deploys the site (`build/site`) to GitHub Pages.
    - Before committing, `node build.mjs` must pass without `--allow-missing`, and
      `node tools/i18n.mjs check` must say 0 / 0.
+   - `node --test tools/test/*.test.mjs` must pass (logic tests: calendar dates, episode 3 examples,
+     CSS scoping, translation keys). When you change game logic that has a test, run it; when you add
+     logic that is easy to get wrong (dates, scoring, difficulty), add a test next to the others.
    - If Playwright is available, also run `node tools/smoke.mjs` (it plays through every stage and
      fails on any JS error). If not, CI runs it on push; check the result.
 

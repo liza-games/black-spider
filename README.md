@@ -71,6 +71,7 @@ python3 -m http.server -d build/site 8000
 ```
 node build.mjs                    # проверки + сборка в build/ (сайт — build/site)
 node tools/i18n.mjs check         # переводы: чего не хватает, что лишнее (extract, prune — см. файл)
+node --test tools/test/*.test.mjs # тесты логики (без браузера)
 node tools/smoke.mjs              # проходит все эпизоды в браузере и ловит ошибки JS
 ```
 
@@ -130,6 +131,17 @@ node tools/smoke.mjs              # проходит все эпизоды в б
 переводы. Разбор JS — вложенный парсер acorn (MIT, `tools/vendor`).
 
 ### Тесты
+
+`tools/test/*.test.mjs` — тесты логики на встроенном в Node `node:test`, без браузера и без зависимостей:
+даты адвент-календаря, примеры и сложность эпизода 3, CSS эпизодов, правила ключей перевода.
+`tools/test/load.mjs` загружает нужные файлы игры в отдельный контекст (с `localStorage` в памяти и
+подменённой датой) и отдаёт нужные имена:
+
+```
+const g = load(['js/core/util.js', 'js/ep8/calendar.js'], ['advToday'], {now: '2026-12-05'});
+g.advToday()   // → 5
+```
+
 
 `tools/smoke.mjs` открывает `build/site/index.html` в Chromium, проходит каждый этап каждого эпизода и меню и
 падает на любой ошибке JS. Время в игре подменяется, так что прогон повторяемый.

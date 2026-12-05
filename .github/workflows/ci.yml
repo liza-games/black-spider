@@ -22,6 +22,8 @@ jobs:
         run: git diff --exit-code -- tools/classes.json || (echo "::error::run 'node build.mjs' and commit tools/classes.json"; exit 1)
       - name: Translations complete, no stale entries
         run: node tools/i18n.mjs check
+      - name: Logic tests
+        run: node --test tools/test/*.test.mjs
       - name: Install Playwright
         working-directory: tools
         run: npm ci && npx playwright install --with-deps chromium
