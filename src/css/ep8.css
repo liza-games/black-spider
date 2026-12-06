@@ -190,3 +190,12 @@
 .guide{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-dasharray:1 8;opacity:.9}
 .guide.iced{stroke-dasharray:none;stroke-width:6;opacity:1}
 .gbwrap{position:absolute;left:50%;top:12%;width:min(78%,52vh);aspect-ratio:1;translate:-50% 0;z-index:2;touch-action:none}
+/* день 7: цветные снежинки для друзей и снежные ангелы */
+.want7{position:absolute;translate:-50% -50%;z-index:5;pointer-events:none;font-size:34px;line-height:1;color:var(--tc);text-shadow:0 0 8px var(--tc),0 0 2px #fff;animation:want7 1.2s ease-in-out infinite}
+@keyframes want7{50%{translate:-50% -62%;scale:1.12}}
+.flake.tint7{color:var(--tc);text-shadow:0 0 8px var(--tc),0 0 2px #fff}
+.angel7{position:absolute;width:min(30%,150px);aspect-ratio:1;translate:-50% -48%;z-index:1;pointer-events:none;opacity:calc(.15 + var(--k,0)*.85);scale:calc(.7 + var(--k,0)*.35);transition:opacity .3s,scale .3s}
+.angel7 svg{width:100%;height:100%;display:block}
+.lie7{rotate:180deg;transform-origin:50% 50%;transition:rotate .5s}
+.lie7.flap7{animation:flap7 .5s}
+@keyframes flap7{30%{scale:1.15 .9}60%{scale:.9 1.1}}

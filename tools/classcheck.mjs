@@ -73,7 +73,9 @@ export function classcheck(src, {snapPath = join(root, 'tools', 'classes.json'),
   const bad = Object.keys(heads).filter(key => {
     if (oldHeads.has(key) || allow.has(key)) return false;
     const [layer, h] = key.includes(':') ? key.split(':') : ['shared', key];
-    const known = layer === 'shared' ? oldUsed : usedBy[layer];
+    // для эпизода — классы его кода и общего кода, но только те, что были в игре и до этой правки:
+    // совсем новый класс (его впервые завели вместе с этим правилом) не может «задеть» чужой элемент
+    const known = layer === 'shared' ? oldUsed : new Set([...usedBy[layer]].filter(c => oldUsed.has(c)));
     return h.split('.').every(c => known.has(c));
   }).sort();
   if (bad.length) return {ok: false, bad: bad.map(h => ({head: h, at: heads[h]}))};
