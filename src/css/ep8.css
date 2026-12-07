@@ -199,3 +199,5 @@
 .lie7{rotate:180deg;transform-origin:50% 50%;transition:rotate .5s}
 .lie7.flap7{animation:flap7 .5s}
 @keyframes flap7{30%{scale:1.15 .9}60%{scale:.9 1.1}}
+/* день 8: таймер, пока убегаешь от Зелёного */
+.timer8{position:absolute;top:3%;left:50%;translate:-50% 0;z-index:6;padding:4px 14px;border-radius:999px;background:#fff;color:#2f9e44;font:800 20px var(--body);box-shadow:0 3px 8px #0002}

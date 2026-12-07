@@ -1,5 +1,8 @@
 
-/* ---- День 8. Каток: паук катается за пальцем. Три части: собрать звёздочки, проехать фигуру-сердечко по точкам, догнать Фиолетового ---- */
+/* ---- День 8. Каток: паук катается за пальцем и смотрит туда, куда едет. Части: собрать звёздочки, проехать сердечко по точкам,
+   потом друзья: нарядить Фиолетового (подобрать украшение и догнать),
+   догнать Красного (самый быстрый, всё время удирает; рядом с пауком иногда поскальзывается),
+   и убегать от Зелёного (теперь он водит и щекочет — продержись, пока не кончится время) ---- */
 SCENES.adv8=function(alive){
   room.className='room rink';
   room.innerHTML=`<canvas class="cv" id="r-cv"></canvas>`;
@@ -36,11 +39,55 @@ SCENES.adv8=function(alive){
       pv.x=s.width*.85; pv.y=s.height*.2; later(()=>alive()&&P&&talk2(P,'Не догонишь! Я самый быстрый на льду!',2000),1200);
       later(()=>alive()&&spawnItem(),900) }
   }
-  window._rink={st,pv,toTag:()=>{ st.got=8; hi=HEART.length; p2=18; render2(); nextPart('tag') }};   // для автопроверки
+  // зрачки: сдвигаем к направлению взгляда
+  function look(w,a){ if(!w.pl) return; const c=Math.cos(a)*3.5, d=Math.sin(a)*3.5;
+    w.pl.setAttribute('cx',(90+c).toFixed(1)); w.pl.setAttribute('cy',(82+d).toFixed(1)); w.pr.setAttribute('cx',(110+c).toFixed(1)); w.pr.setAttribute('cy',(82+d).toFixed(1)) }
+  // ---- друзья после Фиолетового: Красный (догнать дважды) и Зелёный (продержаться, пока он ловит) ----
+  let F=null, stunMe=0; const TIME8=12;
+  function friend(kind){
+    if(P){ P.wrap.remove(); P=null }
+    if(F){ F.w.wrap.remove(); F=null }
+    const red=kind==='red', w=makeWalker(kind+' small free',{pitch:red?1.05:1.4,rate:1.15,who:kind,voice:1,label:red?'Красный паук':'Зелёный паук'});
+    wearAll(w,['santa']); w.wrap.style.width=sw*.9+'px'; w.dots=true;
+    F={kind,w,on:true,x:s.width*(red?.85:.15),y:s.height*.2,vx:0,vy:0,ang:0,think:0,run:2.4,rest:0,immune:1,got:0,left:TIME8};
+    st.part=kind;
+    if(red){ talk2(S2,'А вот и Красный! Он самый быстрый — догони его два раза!',2600); setHint('Красный очень быстрый — загоняй его к бортику!');
+      later(()=>alive()&&talk2(w,'Догони, если сможешь! Вжух!',1800),1400) }
+    else { talk2(S2,'Ой, Зелёный! Теперь он водит — убегай, а то защекочет!',2600); setHint('Убегай от Зелёного, пока не кончится время!');
+      const t=document.createElement('div'); t.className='timer8'; t.id='r-timer8'; room.appendChild(t); F.immune=2.5;
+      later(()=>alive()&&talk2(w,'Хи-хи! Сейчас защекочу!',1800),1400) }
+  }
+  function runFriend(dt){
+    const f=F, near=Math.hypot(f.x-st.x,f.y-st.y)<sw*.6; f.immune=Math.max(0,f.immune-dt);
+    if(f.kind==='red'){
+      // всё время удирает, быстрее Фиолетового; когда паук совсем рядом — иногда поскальзывается на миг
+      f.slipT=(f.slipT||0)-dt;
+      if(f.rest<=0&&f.slipT<=0&&Math.hypot(f.x-st.x,f.y-st.y)<sw*1.5){ f.slipT=1.6; if(Math.random()<.45){ f.rest=.6; restart(f.w.btn,'shake'); tone(300,.2,'sine',0,.04,160); if(Math.random()<.5) talk2(f.w,pick(['Ой, скользко!','Ай, лёд!']),700) } }
+      if(f.rest>0){ f.rest-=dt; f.vx*=Math.pow(.2,dt); f.vy*=Math.pow(.2,dt) }
+      else { f.think-=dt;
+        if(f.think<=0){ f.think=.2; const R=Math.min(s.width,s.height)*.28; let bs=-1e9;
+          for(let k=0;k<16;k++){ const a=k/16*Math.PI*2, x=f.x+Math.cos(a)*R, y=f.y+Math.sin(a)*R, edge=Math.min(Math.min(x,s.width-x)/s.width,Math.min(y,s.height-y)/s.height);
+            const sc=Math.hypot(x-st.x,y-st.y)-(edge<.14?(.14-edge)*s.width*9:0)+Math.cos(a-f.ang)*R*.25; if(sc>bs){bs=sc;f.best=a} } f.ang=f.best }
+        const spd=.64*s.width; f.vx+=(Math.cos(f.ang)*spd-f.vx)*3*dt; f.vy+=(Math.sin(f.ang)*spd-f.vy)*3*dt }
+      if(near&&f.immune<=0){ f.got++; f.immune=2; f.rest=0; f.vx=(f.x-st.x)*6; f.vy=(f.y-st.y)*6; sparkle(f.x,f.y,24); restart(f.w.btn,'shake'); sfx.pop(); add2(1,false);
+        if(f.got<2) talk2(f.w,'Ай! Поймал! Ну, ещё разок!',1600);
+        else { f.on=false; st.part='wait'; talk2(f.w,'Ты быстрее меня! Вот это да!',2000); later(()=>alive()&&friend('green'),2400) } } }
+    else {
+      // Зелёный догоняет паука; поймал — щекочет: паук хохочет и на миг замирает, а время откатывается назад
+      const ang=Math.atan2(st.y-f.y,st.x-f.x), spd=(f.immune>0?.15:.45)*s.width; f.vx+=(Math.cos(ang)*spd-f.vx)*2*dt; f.vy+=(Math.sin(ang)*spd-f.vy)*2*dt;
+      f.left-=dt; const tm=$('r-timer8'); if(tm) tm.textContent='⏱ '+Math.max(0,Math.ceil(f.left));
+      if(near&&f.immune<=0){ f.immune=2.2; stunMe=1.2; f.left=Math.min(TIME8,f.left+3); restart(S2.btn,'dance7'); [900,1150,1000,1250].forEach((h,q)=>tone(h,.07,'square',q*.12,.02));
+        talk2(S2,pick(['Ха-ха-ха! Щекотно!','Хи-хи-хи! Не могу!','Ой, хи-хи!']),1200); talk2(f.w,'Хи-хи, попался!',1000); f.vx=(f.x-st.x)*5; f.vy=(f.y-st.y)*5 }
+      if(f.left<=0){ f.on=false; st.part='done'; $('r-timer8')?.remove(); add2(1,false); talk2(f.w,'Хи-хи! Ты слишком быстрый! Сдаюсь!',2000); later(()=>alive()&&add2(0),2200) } }
+    f.x=Math.max(sw*.4,Math.min(s.width-sw*.4,f.x+f.vx*dt)); f.y=Math.max(sw*.4,Math.min(s.height-sw*.3,f.y+f.vy*dt));
+    f.w.btn.style.rotate=Math.max(-20,Math.min(20,f.vx*.06)).toFixed(1)+'deg'; f.w.wrap.style.transform=`translate(${(f.x-sw*.45).toFixed(1)}px,${(f.y-sw*.45).toFixed(1)}px)`;
+    f.w.wrap.style.opacity=f.immune>0&&f.kind==='red'?.55+.45*Math.round(st.t*8%1):1 }
+  window._rink={st,pv,friend:k=>{ p2=21; render2(); friend(k) },foe:()=>F,item:()=>item,carry:()=>carry,P:()=>P,toTag:()=>{ st.got=8; hi=HEART.length; p2=18; render2(); nextPart('tag') }};   // для автопроверки
   let last=performance.now(), swish=0;
   (function frame(now){
     if(!alive()) return; const dt=Math.min(.04,(now-last)/1000); last=now; st.t+=dt;
-    if(st.tx!==null){ st.vx+=(st.tx-st.x)*3.2*dt; st.vy+=(st.ty-st.y)*3.2*dt }
+    stunMe=Math.max(0,stunMe-dt);
+    if(st.tx!==null&&stunMe<=0){ st.vx+=(st.tx-st.x)*3.2*dt; st.vy+=(st.ty-st.y)*3.2*dt }
     st.vx*=Math.pow(.35,dt); st.vy*=Math.pow(.35,dt); st.x+=st.vx*dt; st.y+=st.vy*dt;
     st.x=Math.max(sw*.4,Math.min(s.width-sw*.4,st.x)); st.y=Math.max(sw*.4,Math.min(s.height-sw*.3,st.y));
     const sp=Math.hypot(st.vx,st.vy); if(sp>40){ st.trail.push({x:st.x,y:st.y+sw*.25}); swish+=sp*dt; if(swish>90){ swish=0; noise(.12,5000,3000,.02,0,'bandpass',2) } }
@@ -84,9 +131,10 @@ SCENES.adv8=function(alive){
         sparkle(pv.x,pv.y,26); restart(P.btn,'shake'); sfx.pop();
         S2.wrap.querySelector('.carry')?.remove(); { const r=rr(); burst(r.left+pv.x,r.top+pv.y,30,6,['#ff9ab8','#ffe27a','#fff','#c77dff']) }
         const said=carry.say; carry=null; wornN++; add2(1,false);
-        if(p2<EPX[l2].goal){ talk2(P,said,1600); later(()=>alive()&&spawnItem(),1200) }
-        else { talk2(P,'Я самый нарядный на катке! Сдаюсь, ты победил!',2200); st.part='done'; P.dots=false; later(()=>alive()&&add2(0),1800) } }
-      P.btn.style.rotate=Math.max(-20,Math.min(20,pv.vx*.06)).toFixed(1)+'deg'; P.wrap.style.transform=`translate(${(pv.x-sw*.45).toFixed(1)}px,${(pv.y-sw*.45).toFixed(1)}px)`;
+        if(wornN<WEAR.length){ talk2(P,said,1600); later(()=>alive()&&spawnItem(),1200) }
+        else { talk2(P,'Я самый нарядный на катке! Сдаюсь, ты победил!',2200); st.part='wait'; P.dots=false; later(()=>alive()&&friend('red'),2400) } }
+
+      look(P,Math.atan2(st.y-pv.y,st.x-pv.x)); P.btn.style.rotate=Math.max(-20,Math.min(20,pv.vx*.06)).toFixed(1)+'deg'; P.wrap.style.transform=`translate(${(pv.x-sw*.45).toFixed(1)}px,${(pv.y-sw*.45).toFixed(1)}px)`;
       P.wrap.style.opacity=pv.immune>0?.55+.45*Math.round(st.t*8%1):1 }
     // рисуем: следы коньков, звёзды, точки сердечка
     g.clearRect(0,0,s.width,s.height);
@@ -100,6 +148,10 @@ SCENES.adv8=function(alive){
       if(hi>=HEART.length){ g.strokeStyle='#ff5a8a'; g.lineWidth=4; g.shadowColor='#ff9ab8'; g.shadowBlur=12; g.beginPath(); HEART.forEach((h,i)=>i?g.lineTo(h.x,h.y):g.moveTo(h.x,h.y)); g.closePath(); g.stroke(); g.shadowBlur=0 }
       HEART.forEach((h,i)=>{ const next=i===hi, r=next?9+3*Math.sin(st.t*8):6; g.fillStyle=h.on?'#ff5a8a':next?'#ffd23a':'rgb(255 255 255/.9)'; g.beginPath(); g.arc(h.x,h.y,r,0,7); g.fill();
         if(next){ g.strokeStyle='#ffd23a'; g.lineWidth=2; g.beginPath(); g.arc(h.x,h.y,r+6,0,7); g.stroke() } }) }
+    // глаза смотрят на палец, а если палец убран — туда, куда едем
+    { const ax=st.tx!==null?st.tx-st.x:st.vx, ay=st.tx!==null?st.ty-st.y:st.vy;
+      if(Math.hypot(ax,ay)>4) look(S2,Math.atan2(ay,ax)) }
+    if(F&&F.on){ const a=F.kind==='green'?Math.atan2(st.y-F.y,st.x-F.x):Math.atan2(F.vy,F.vx); look(F.w,a); runFriend(dt) }
     const tilt=Math.max(-20,Math.min(20,st.vx*.06));
     S2.btn.style.rotate=tilt.toFixed(1)+'deg'; S2.wrap.style.transform=`translate(${(st.x-sw/2).toFixed(1)}px,${(st.y-sw*.5).toFixed(1)}px)`;
     requestAnimationFrame(frame);

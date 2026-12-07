@@ -1623,7 +1623,18 @@
 "Не та! Мне {0}!": "Not that one! I want {0}!",
 "Ням! Спасибо!": "Yum! Thank you!",
 "Моя любимая!": "My favourite!",
-"Холодненькая! Ура!": "Nice and cold! Hooray!"
+"Холодненькая! Ура!": "Nice and cold! Hooray!",
+"А вот и Красный! Он самый быстрый — догони его два раза!": "Here comes Red! He's the fastest — catch him twice!",
+"Догони, если сможешь! Вжух!": "Catch me if you can! Whoosh!",
+"Ой, Зелёный! Теперь он водит — убегай, а то защекочет!": "Oh, Green! Now he's it — run, or he'll tickle you!",
+"Убегай от Зелёного, пока не кончится время!": "Run from Green until the time runs out!",
+"Хи-хи! Сейчас защекочу!": "Hee-hee! I'm going to tickle you!",
+"Ай! Поймал! Ну, ещё разок!": "Ow! You got me! Once more!",
+"Хи-хи-хи! Не могу!": "Hee-hee-hee! I can't!",
+"Ой, хи-хи!": "Oh, hee-hee!",
+"Хи-хи, попался!": "Hee-hee, gotcha!",
+"Хи-хи! Ты слишком быстрый! Сдаюсь!": "Hee-hee! You're too fast! I give up!",
+"Красный очень быстрый — загоняй его к бортику!": "Red is very fast — chase him into the boards!"
 },
 "code": {
 "`${NUMF[v.berries]} ${plural(v.berries,'спелую ягодку','спелые ягодки','спелых ягодок')} ${B.gen}`": "`${NUMF[v.berries]} ripe ${B.gen}`",
