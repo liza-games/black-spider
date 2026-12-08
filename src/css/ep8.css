@@ -201,3 +201,12 @@
 @keyframes flap7{30%{scale:1.15 .9}60%{scale:.9 1.1}}
 /* день 8: таймер, пока убегаешь от Зелёного */
 .timer8{position:absolute;top:3%;left:50%;translate:-50% 0;z-index:6;padding:4px 14px;border-radius:999px;background:#fff;color:#2f9e44;font:800 20px var(--body);box-shadow:0 3px 8px #0002}
+/* день 9: мешочки с кормом у друзей и птички на головах */
+.bag9{position:absolute;translate:-50% -50%;z-index:2;width:58px;height:62px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 3px 4px #0003);transition:left .9s ease-in-out,top .9s ease-in-out}
+.bag9 svg{position:absolute;inset:0;width:100%;height:100%}
+.bag9 span{position:absolute;left:50%;top:60%;translate:-50% -50%;font-size:24px;line-height:1}
+.bag9:active{scale:.94}
+.perch9{position:absolute;width:min(16%,70px);translate:-50% -60%;z-index:6;animation:pop .4s}
+.perch9 svg{width:100%;display:block}
+.pile9{position:absolute;left:34%;top:33.5%;translate:-50% 0;z-index:2;display:flex;gap:0;pointer-events:none}
+.pile9 i{font-style:normal;font-size:18px;line-height:1;margin:0 -3px}.pile9 i:nth-child(2){translate:0 -6px}
