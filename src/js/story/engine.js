@@ -46,7 +46,15 @@ function walk(t,p,ms=950){t.btn.classList.add('crawl');put(t,p);return wait(ms).
 function standPos(fx,t){const s=rr(),h=t.wrap.offsetWidth*.85;return{x:s.width*fx,y:s.height*.8-h*.5}}
 function talk2(t,text,ms){
   if(t.dots){ speak(text,t.pitch,t.rate,t.who,t.voice,{start:()=>say(t,'',60000,true),end:()=>{ clearTimeout(t.hideT); t.bubble.classList.remove('show') }}); return }
-  say(t,bold(text),ms);speak(text,t.pitch,t.rate,t.who,t.voice)}
+  say(t,bold(short2(text)),ms);speak(text,t.pitch,t.rate,t.who,t.voice)}
+/* облачко не должно закрывать игру: в нём только начало фразы (целыми предложениями, ~45 букв),
+   а целиком фразу произносит голос. Подробности — в подсказке над сценой (setHint). */
+function short2(text){
+  const parts=text.split(/(?<=[!?.…])\s+/); let out=parts[0];
+  for(let i=1;i<parts.length&&out.length+parts[i].length<=45;i++) out+=' '+parts[i];
+  return out }
+// нажал на сцену — облачка сразу прячутся, чтобы не мешали (ответ на нажатие появится уже после)
+room.addEventListener('pointerdown',()=>room.querySelectorAll('.bubble.show').forEach(b=>b.classList.remove('show')),true);
 function tapme(el,on){if(el)el.classList.toggle('tapme',on)}
 function clampDom(s){
   const bb=s.bubble; if(!bb||!bb.classList.contains('show')) return;
