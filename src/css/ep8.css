@@ -226,3 +226,7 @@
 @keyframes zoom13{from{opacity:0;transform:scale(3.2);transform-origin:12% 28%}25%{opacity:1}to{opacity:1;transform:scale(1);transform-origin:12% 28%}}
 .wee13{position:absolute;left:50%;top:16%;translate:-50% 0;font:400 clamp(26px,9vw,44px) var(--display);color:#fff;text-shadow:0 3px 12px #0005;opacity:0;scale:.4;transition:opacity .3s,scale .5s cubic-bezier(.3,1.6,.5,1)}
 .fin13.wee .wee13{opacity:1;scale:1}
+/* день 11: окошко для снежинок — четыре стекла в деревянной раме */
+.win11{position:absolute;left:50%;top:3%;translate:-50% 0;width:min(92%,60vh);aspect-ratio:1.9;display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;padding:7px;border-radius:10px;
+  background:#b07a4a;box-shadow:0 6px 0 #8a5a32,0 10px 22px #0003;z-index:3}
+.win11 i{background:linear-gradient(160deg,#2f4f86,#4c74b8 60%,#7fa3d8);border-radius:4px;box-shadow:inset 0 0 0 2px #0002}

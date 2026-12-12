@@ -1,5 +1,7 @@
 
-/* ---- День 11. Снежинки из бумаги (2 штуки): тапами сложить круглый лист, выбрать форму дырочек, навырезать сколько хочешь
+/* ---- День 11. Снежинки из бумаги для друзей: Зелёный, Красный и Фиолетовый заказывают по снежинке своего цвета.
+   Зелёный хихикает («щекотно!»), Красный торопит, Фиолетовый хвастается. В конце снежинки висят на окошке.
+   Было: Снежинки из бумаги (2 штуки): тапами сложить круглый лист, выбрать форму дырочек, навырезать сколько хочешь
    и развернуть в любой момент. Первая — шестилучевая (сгиб на 12 частей), вторая — восьмилучевая (сгиб на 8 частей).
    Готовая снежинка рисуется на canvas в полном разрешении экрана — без масок, поэтому чёткая на iPhone ---- */
 SCENES.adv11=function(alive){
@@ -7,9 +9,9 @@ SCENES.adv11=function(alive){
   const NS='http://www.w3.org/2000/svg', D2R=Math.PI/180, R=90;
   const P=(r,deg)=>`${(r*Math.cos(deg*D2R)).toFixed(2)} ${(r*Math.sin(deg*D2R)).toFixed(2)}`;
   // три снежинки: у каждой свой цвет, своё число лучей и свой набор формочек
-  const FL=[{col:'#ffffff',edge:'#9fc4e0',m:6,folds:[180,60,30],vb:[-8,-8,106,62],forms:['circle','diamond','tri']},
-            {col:'#e2382c',edge:'#a8231a',m:8,folds:[180,90,45,22.5],vb:[-8,-8,106,48],forms:['heart','star','circle']},
-            {col:'#ffd23a',edge:'#c99a12',m:5,folds:[180,72,36],vb:[-8,-8,106,70],forms:['moon','plus','drop'],notch:.5}];
+  const FL=[{col:'#8fdc9a',edge:'#2f9e44',m:6,who:'green',folds:[180,60,30],vb:[-8,-8,106,62],forms:['circle','diamond','tri']},
+            {col:'#e2382c',edge:'#a8231a',m:8,who:'red',folds:[180,90,45,22.5],vb:[-8,-8,106,48],forms:['heart','star','circle']},
+            {col:'#c39af5',edge:'#6b2fc0',m:5,who:'purple',folds:[180,72,36],vb:[-8,-8,106,70],forms:['moon','plus','drop'],notch:.5}];
   // формы дырочек: точки многоугольника в единицах радиуса (круг — отдельно)
   const SH={
     circle:null,
@@ -29,6 +31,11 @@ SCENES.adv11=function(alive){
     <div class="tools11" id="r-tools">${Object.keys(SH).map(k=>`<button data-k="${k}" aria-label="Форма"><svg viewBox="-1.6 -1.6 3.2 3.2">${k==='circle'?'<circle r="1.1"/>':`<polygon points="${SH[k].map(p=>p.join(',')).join(' ')}"/>`}</svg></button>`).join('')}</div>
     <button class="open11" id="r-open">Развернуть!</button></div><canvas class="flk11" id="r-flk" hidden></canvas><div class="shelf11" id="r-shelf"></div>`;
   S2=makeMain('small'); wearAll(S2,['santa']); const s=rr(); put(S2,{x:s.width*.12,y:s.height*.9});
+  // друзья-заказчики стоят внизу справа; тот, чью снежинку делаем, подпрыгивает
+  const FR={green:{col:'#2f9e44',pitch:1.4,x:.47},red:{col:'#d62a1e',pitch:1.05,x:.68},purple:{col:'#8a3fe0',pitch:1.7,x:.89}};
+  Object.entries(FR).forEach(([c,F])=>{ F.w=makeWalker(c+' small',{pitch:F.pitch,rate:1.15,who:c,voice:1,label:''}); F.w.wrap.classList.add('tiny9'); wearAll(F.w,['santa']); put(F.w,{x:s.width*F.x,y:s.height*.9}) });
+  const fr=()=>FR[FL[f].who], line=(c,t,ms=1600)=>{ const F=FR[c]; restart(F.w.btn,'jump'); advChip(F.w,t,ms,F.col) };
+  let cuts=0, hurryT=0;
   const pap=$('r-pap'), papw=$('r-papw'), shape=$('r-shape'), g=$('r-g'), holes=$('r-holes'), tools=$('r-tools'), openB=$('r-open'), flk=$('r-flk');
   let f=0, stage='', th=360, fi=0, busy=false, form='circle', H=[];
   const vb=(a,ms)=>{ const from=pap.getAttribute('viewBox').split(' ').map(Number);
@@ -39,10 +46,12 @@ SCENES.adv11=function(alive){
     const F=FL[f]; stage='fold'; th=360; fi=0; H=[]; holes.innerHTML=''; shape.setAttribute('fill',F.col); shape.setAttribute('stroke',F.edge); shape.setAttribute('d',sector(360));
     pap.setAttribute('viewBox','-100 -100 200 200'); g.removeAttribute('transform'); papw.classList.remove('gone'); flk.hidden=true; tools.classList.add('hid'); openB.classList.add('hid');
     tools.querySelectorAll('button').forEach(b=>b.style.display=F.forms.includes(b.dataset.k)?'':'none'); pick11(F.forms[0]);
-    talk2(S2,['Вот круглый листок! Нажимай на него — сложим.','А теперь красная! Её сложим по-другому — будет восемь лучиков!','И последняя — жёлтая! У неё будет пять лучиков, как у звёздочки!'][f],2600);
+    cuts=0; clearTimeout(hurryT);
+    talk2(S2,['Зелёный просит зелёную снежинку! Нажимай на листок — сложим.','Красный хочет красную, с восемью лучиками! Только быстрее — он торопится!','А Фиолетовый — фиолетовую, с пятью лучиками, как у звёздочки!'][f],2800);
+    later(()=>alive()&&line(FL[f].who,['Хи-хи! Мне зелёную!','Мне! Мне! Быстрее!','А мне — самую красивую!'][f]),2600);
     setHint('Нажимай на бумагу — она сложится');
-    // на низких экранах уменьшаем лист, чтобы кнопки не заезжали под облачко паука (оно внизу, ~110px)
-    requestAnimationFrame(()=>{ const rm=rr(), col=room.querySelector('.col11').getBoundingClientRect(), over=col.bottom-(rm.bottom-118);
+    // на низких экранах уменьшаем лист, чтобы кнопки не заезжали под облачко паука (оно над пауком внизу, ~150px)
+    requestAnimationFrame(()=>{ const rm=rr(), col=room.querySelector('.col11').getBoundingClientRect(), over=col.bottom-(rm.bottom-150);
       if(over>0) papw.style.width=Math.max(120,papw.offsetWidth-over)+'px' });
   }
   async function fold(){
@@ -52,7 +61,9 @@ SCENES.adv11=function(alive){
     if(fi===F.folds.length){ g.removeAttribute('transform'); shape.setAttribute('d',wedgeD(th)); noise(.2,5000,2500,.05); await vb(F.vb,600); if(!alive()) return; stage='cut';
       tools.classList.remove('hid'); openB.classList.remove('hid'); restart(tools,'pop');
       setHint('Выбери форму и нажимай на бумагу — вырезай дырочки. Можно и по краям!');
-      talk2(S2,'Выбирай форму и вырезай! Развернуть можно когда захочешь.',2600) }
+      if(f===0) talk2(S2,'Выбирай форму и вырезай! Развернуть можно когда захочешь.',2600); // объясняем только в первый раз
+      // Красный торопит, пока режем
+      if(FL[f].who==='red') (function hurry(){ hurryT=later(()=>{ if(!alive()||stage!=='cut') return; line('red',pick(['Быстрее!','Ну скоро?','Я уже жду-жду!']),1300); hurry() },rand(3500,5000)) })() }
     busy=false;
   }
   pap.addEventListener('pointerdown',e=>{
@@ -68,6 +79,9 @@ SCENES.adv11=function(alive){
     else { c=document.createElementNS(NS,'polygon'); c.setAttribute('points',SH[form].map(([a,b])=>`${(x+a*r0).toFixed(1)},${(y+b*r0).toFixed(1)}`).join(' ')) }
     c.setAttribute('fill','#000'); holes.appendChild(c);
     noise(.07,5000,3000,.05); tone(1500,.04,'square',0,.015);
+    cuts++; const who=FL[f].who;
+    if(who==='green'&&cuts%3===1) line('green',pick(['Хи-хи! Щекотно!','Хи-хи-хи!','Ой, щекотно!']),1200);
+    if(who==='purple'&&cuts===3) line('purple','Ещё дырочек! Чтобы красивее!',1500);
   });
   // рисуем снежинку на canvas: клин с вырезанными дырочками, повёрнутый и отражённый m раз
   function draw(){
@@ -87,8 +101,10 @@ SCENES.adv11=function(alive){
     if(!H.length){ say(S2,'Сначала вырежи хоть одну дырочку!',1200); restart(openB,'shake'); return }
     stage='open'; tools.classList.add('hid'); openB.classList.add('hid'); papw.classList.add('gone'); sfx.page(); await wait(350); if(!alive()) return;
     flk.hidden=false; flk.style.filter=`drop-shadow(0 0 .6px ${FL[f].edge}) drop-shadow(0 3px 5px #0002)`; draw(); restart(flk,'unf11'); taDa(); const r=flk.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,40,6,['#fff','#9fd0f5','#ffe27a']);
-    talk2(S2,pick(['Ух ты! Какая красивая снежинка!','Красота! Ни одной такой больше нет!','Вот это узор!']),2000); add2(1,false);
-    await wait(2600); if(!alive()) return;
+    talk2(S2,pick(['Ух ты! Какая красивая снежинка!','Красота! Ни одной такой больше нет!','Вот это узор!']),2000); add2(1,false); clearTimeout(hurryT);
+    const who=FL[f].who; later(()=>alive()&&line(who,{green:'Хи-хи! Моя! Зелёная!',red:'Ура! Самая быстрая снежинка!',purple:'Смотрите все! У меня лучше всех!'}[who],1800),900);
+    if(who==='purple') later(()=>alive()&&line('green','Хи-хи! И у меня красивая!',1500),2300);
+    await wait(who==='purple'?3600:2600); if(!alive()) return;
     const mini=document.createElement('img'); mini.src=flk.toDataURL(); $('r-shelf').appendChild(mini); IMGS.push(mini.src);
     if(++f<FL.length) begin(); else gallery();
   };
@@ -110,7 +126,15 @@ SCENES.adv11=function(alive){
     talk2(S2,'Какие красивые! Потрогай их: можно двигать и крутить!',2800);
     setHint('Двигай снежинки пальцем и крути их тапом. Налюбуешься — нажми «Готово!»');
     const done=document.createElement('button'); done.className='open11 done11'; done.textContent='Готово!'; later(()=>{ if(alive()){ room.appendChild(done); restart(done,'pop') } },3200);
-    done.onclick=()=>{ done.remove(); talk2(S2,'Повесим их на окошко!',1600); room.querySelectorAll('.gal11').forEach((d,i)=>{ d.style.transition='left .8s,top .8s,width .8s'; d.style.top=(s.height*.04)+'px'; d.style.left=(s.width*(.08+i*.3))+'px'; d.style.width=(s.width*.26)+'px' }); later(()=>alive()&&add2(0),1400) };
+    // «Готово!» — появляется окошко, снежинки прилипают к стёклам, друзья любуются
+    done.onclick=async ()=>{ done.remove(); talk2(S2,'Повесим их на окошко!',1600); setHint('Снежинки для друзей — на окошке!');
+      const win=document.createElement('div'); win.className='win11'; win.innerHTML='<i></i><i></i><i></i>'; room.appendChild(win); restart(win,'pop');
+      await wait(500); if(!alive()) return; const wr=win.getBoundingClientRect(), st=rr();
+      room.querySelectorAll('.gal11').forEach((d,i)=>{ const pane=win.children[i].getBoundingClientRect(), W=Math.min(pane.width,pane.height)*.82;
+        d.style.transition='left .8s,top .8s,width .8s'; d.style.width=W+'px'; d.style.left=(pane.left-st.left+(pane.width-W)/2)+'px'; d.style.top=(pane.top-st.top+(pane.height-W)/2)+'px'; d.style.pointerEvents='none' });
+      await wait(1000); if(!alive()) return; tone(1318,.12,'sine',0,.04); tone(1760,.18,'sine',.12,.04);
+      [['green','Хи-хи! Как красиво!'],['red','Ура! Моя самая яркая!'],['purple','А моя — самая-самая!']].forEach(([c,t],k)=>later(()=>alive()&&line(c,t,1300),k*1400));
+      await wait(4400); if(alive()) add2(0) };
   };
   begin();
 };
