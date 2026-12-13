@@ -7,7 +7,7 @@ const plural=(n,one,few,many)=>{if(LANG==='en') return n===1?one:many; const a=n
      level                           — эпизод 1: этап
      ep2 … ep9                       — эпизоды 2–9: этап (STORIES[n].store)
      ep4-hid, ep4-best               — сказка: спрятанные звёздочки, лучший результат
-     ep5-v / ep5-v-en, quiz-best-pct — книжка про дождик: вариант книжки, лучший результат квиза
+     ep5-v / ep5-v-en, quiz-best-pct — книжки паучка: какая книжка и её вариант, лучший результат квиза
      skill-<op>                      — эпизод 3: уровень в сложении/вычитании/умножении
      ep6-stars, ep6-stars-run        — бассейн: звёзды за эпизод и в текущем прохождении
      ep7-bank, ep7-items, ep7-medals — олимпиада: копилка, покупки, медали

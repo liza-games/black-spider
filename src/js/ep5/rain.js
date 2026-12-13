@@ -1,5 +1,8 @@
 /* =====================================================================
-   ЭПИЗОД 5 — КНИЖКА «ПАУЧОК И ДОЖДИК» И КВИЗ ИЗ 10 ВОПРОСОВ
+   ЭПИЗОД 5 — КНИЖКИ ПАУЧКА И КВИЗ ПО НИМ
+   Каждый раз (с первой главы) выбирается случайная книжка — не та, что была в прошлый раз,
+   и детали в ней тоже случайные. Книжки регистрируются в TALES5: этот файл — «Паучок и дождик»
+   и всё общее; остальные книжки — в соседних файлах эпизода.
    ===================================================================== */
 const EP5=[
   {key:'rain1',title:'Глава 1. Тучка',          goal:6, unit:'стр.',     done:'Сейчас будет дождик!'},
@@ -10,6 +13,16 @@ STORIES[5]={n:5,levels:EP5,store:'spider-ep5',fin:['Квиз пройден!',''
   status(){ const e=lsGet('spider-ep5',0), best=lsGet('spider-quiz-best-pct',-1);
     return e>=EP5.length?`Пройден ✓${best>=0?` · лучший результат ${best}%`:''}`:e===2?`Квиз${best>=0?` · лучший результат ${best}%`:''}`:e>0?'Глава 2 из 2':'Начать' }
 };
+// все книжки: {title, ch:[глава 1, глава 2], done:[после главы 1, после главы 2], newV(), book(v) — 12 страниц, quiz(v) — вопросы с номером страницы pg}
+const TALES5={};
+// общие помощники для книжек
+const rnd5=a=>a[Math.floor(Math.random()*a.length)], rint5=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const others5=(pool,right,k=2)=>pool.filter(x=>x!==right).sort(()=>Math.random()-.5).slice(0,k);
+const nums5=(n,lo,hi,words)=>others5([n-2,n-1,n+1,n+2].filter(x=>x>=lo&&x<=hi).map(x=>cap(words[x])),null);
+// друзья паучка — улитка, божья коровка и кузнечик — со случайными именами и приметами
+const friends5=()=>({snail:rnd5(['Тоня','Соня','Нюша']),lady:rnd5(['Мила','Ника','Тася']),hopper:rnd5(['Гоша','Кеша','Тёма']),
+  color:rnd5(['red','orange','yellow']),spots:rint5(2,7),instr:rnd5(['violin','pipe','drum','guitar']),tree:'maple'});
+const instrAns5=()=>['На скрипочке','На дудочке','На барабане','На гитаре'];
 const R5={ // дневные кирпичики, поле 160 × 90
   sky:grey=>`<rect width="160" height="90" fill="${grey?'#a9bccd':'#bfe6f5'}"/><rect y="76" width="160" height="14" fill="#8fc45a"/><path d="M0 76 q8 -5 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0" fill="#8fc45a"/>`,
   cloud:(x,y,s=1,grey=true)=>tap('cloud',`<g fill="${grey?'#8e9aa8':'#fff'}"><ellipse cx="${x}" cy="${y}" rx="${26*s}" ry="${11*s}"/><ellipse cx="${x-12*s}" cy="${y-7*s}" rx="${13*s}" ry="${10*s}"/><ellipse cx="${x+8*s}" cy="${y-10*s}" rx="${15*s}" ry="${12*s}"/></g>`),
@@ -56,19 +69,26 @@ const TREES={maple:{loc:'клёне',ans:'На клёне'},oak:{loc:'дубе',
 const INSTR={violin:{ins:'со скрипочкой',on:'на скрипочке',ans:'На скрипочке'},pipe:{ins:'с дудочкой',on:'на дудочке',ans:'На дудочке'},drum:{ins:'с барабаном',on:'на барабане',ans:'На барабане'},guitar:{ins:'с гитарой',on:'на гитаре',ans:'На гитаре'}};
 const NUMF=['ноль','одна','две','три','четыре','пять','шесть','семь','восемь','девять','десять','одиннадцать','двенадцать']; // женский род: ягодки, точки
 const NUMQ=['ноль','один','два','три','четыре','пять','шесть','семь','восемь','девять','десять','одиннадцать','двенадцать'];
-function newV5(){
-  const rnd=a=>a[Math.floor(Math.random()*a.length)];
-  return {snail:rnd(['Тоня','Соня','Нюша']),lady:rnd(['Мила','Ника','Тася']),hopper:rnd(['Гоша','Кеша','Тёма']),
-    tree:rnd(Object.keys(TREES)),berry:rnd(Object.keys(BERRY)),berries:2+Math.floor(Math.random()*4),
-    color:rnd(Object.keys(LADY_COLORS)),spots:2+Math.floor(Math.random()*6),instr:rnd(Object.keys(INSTR)),
-    shelter:rnd(['leaf','mushroom']),rainbow:5+Math.floor(Math.random()*3),n:9+Math.floor(Math.random()*4)};
+function newRainV(){
+  const rnd=rnd5;
+  return {...friends5(),tree:rnd(Object.keys(TREES)),berry:rnd(Object.keys(BERRY)),berries:2+Math.floor(Math.random()*4),
+    shelter:rnd(['leaf','mushroom']),rainbow:5+Math.floor(Math.random()*3)};
 }
-let V5=newV5(), BOOK5=[], QUIZ5=[];
+// новая книжка: случайная, но не та же, что в прошлый раз
+function newV5(last){
+  const keys=Object.keys(TALES5), k=rnd5(keys.length>1?keys.filter(x=>x!==last):keys);
+  return {...TALES5[k].newV(),tale:k,n:9+Math.floor(Math.random()*4)};
+}
+let V5={}, BOOK5=[], QUIZ5=[];
 const V5KEY=LANG==='en'?'spider-ep5-v-en':'spider-ep5-v';   // имена героев на своём языке
 function ensureV5(fresh){
-  const v=fresh?null:lsJSON(V5KEY,null);
-  V5=v&&v.snail?v:newV5(); lsSetJSON(V5KEY,V5);
-  BOOK5=makeBook5(V5); QUIZ5=makeQuiz5(V5);
+  const old=lsJSON(V5KEY,null); if(old&&old.snail&&!old.tale) old.tale='rain';   // сохранено до того, как книжек стало много
+  V5=!fresh&&old&&TALES5[old.tale]?old:newV5(old&&old.tale); lsSetJSON(V5KEY,V5);
+  const T5=TALES5[V5.tale]; BOOK5=T5.book(V5);
+  // случайные v.n вопросов, по порядку книжки
+  const all=T5.quiz(V5), keep=new Set(all.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,V5.n));
+  QUIZ5=all.filter((_,i)=>keep.has(i));
+  EP5[0].title=`Глава 1. ${T5.ch[0]}`; EP5[1].title=`Глава 2. ${T5.ch[1]}`; EP5[0].done=T5.done[0]; EP5[1].done=T5.done[1];
 }
 function makeBook5(v){
   const sh=v.shelter==='leaf', shelter=(x,y,s,t)=>sh?R5.leaf(x,y,s,t):R5.mushroom(x,y,s,t);
@@ -128,10 +148,9 @@ function makeQuiz5(v){
     {q:'Что появилось на небе после дождя?',a:'Радуга',w:['Звёзды','Самолёт'],pg:10},
     {q:'Сколько цветов было у радуги?',a:cap(NUMQ[v.rainbow]),w:nums(v.rainbow,3,9,NUMQ),pg:10}
   ];
-  // случайные v.n вопросов, по порядку книжки
-  const keep=new Set(all.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,v.n));
-  return all.filter((_,i)=>keep.has(i));
+  return all;
 }
+TALES5.rain={title:'Паучок и дождик',ch:['Тучка','Радуга'],done:['Сейчас будет дождик!','А теперь вопросы!'],newV:newRainV,book:makeBook5,quiz:makeQuiz5};
 Object.assign(POKES,{
   cloud:{say:['Туча-туча!','Сейчас пойдёт дождик!'],snd:()=>tone(160,.5,'sine',0,.06,110)},
   rain:{say:['Кап-кап-кап!','Дождик идёт!'],snd:()=>{for(let i=0;i<6;i++)tone(rand(1200,1900),.05,'sine',i*.08,.03)}},
@@ -146,8 +165,9 @@ Object.assign(POKES,{
   berries:{say:()=>[`${cap(NUMF[V5.berries])} ${plural(V5.berries,'ягодка','ягодки','ягодок')} ${BERRY[V5.berry].gen}!`,'Ням!'],snd:()=>sfx.chomp()},
   notes:{say:['Ля-ля-ля!','Музыка!'],snd:()=>[659,784,880,784].forEach((f,i)=>tone(f,.15,'triangle',i*.13,.05))}
 });
-SCENES.rain1=alive=>{ensureV5(true); taleScene(alive,0,6,BOOK5)};
-SCENES.rain2=alive=>{ensureV5(false); taleScene(alive,6,6,BOOK5)};
+// глава 1 всегда открывает новую книжку; заголовок и полоска обновляются под неё
+SCENES.rain1=alive=>{ensureV5(true); render2(); taleScene(alive,0,6,BOOK5)};
+SCENES.rain2=alive=>{ensureV5(false); render2(); taleScene(alive,6,6,BOOK5)};
 
 SCENES.quiz=function(alive){
   ensureV5(false); EPX[l2].goal=QUIZ5.length; render2();   // полоска прогресса под случайное число вопросов
